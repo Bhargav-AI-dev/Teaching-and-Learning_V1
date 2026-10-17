@@ -1,0 +1,20 @@
+Velocity GLB import report: Velocity_TrackTurnout
+Source: Assets/Game_Assets/Velocity/Track.glb (48252260 bytes, SHA-256 E5EAD734FFB4C4263E3D7B6651D5F4F853A3A2B7FEE4293750E7BD183D94D4B3, read only)
+Uniform scale: 1   recentre bottom: True
+Included mesh nodes:
+  + rail_intersection_straight_railroad_modular_0 -> mesh 0 'rail_intersection_straight_railroad_modular_0'
+  + rail_intersection_turn_railroad_modular_0 -> mesh 1 'rail_intersection_turn_railroad_modular_0'
+Excluded nodes:
+  (none)
+Material groups:
+  railroad_modular: 46424 vertices, 39252 triangles
+Total triangles: 39252
+Final bounds (m): centre (0.000, 0.177, 0.000) size (9.952, 0.354, 12.595)
+Textures:
+  Velocity_TrackTurnout_img0_Color.jpg: source 4096x4096 -> copy 1024x1024, import max 1024, Android max 1024 ASTC 6x6, mipmaps on
+  Velocity_TrackTurnout_img1_Linear.png: source 4096x4096 -> copy 1024x1024, import max 1024, Android max 1024 ASTC 6x6, mipmaps on
+  Velocity_TrackTurnout_img2_Normal.png: source 4096x4096 -> copy 1024x1024, import max 1024, Android max 1024 ASTC 6x6, mipmaps on
+Notes:
+  extension 'KHR_materials_specular' ignored (optional, not needed for the static meshes)
+  material 'railroad_modular': metallicRoughness texture not mapped (URP channel layout differs); factors used
+Prefab: Assets/Game_Assets/Velocity/TrainVelocityVR/Generated/Prefabs/Velocity_TrackTurnout.prefab

@@ -1,0 +1,21 @@
+Velocity GLB import report: Velocity_Track1Straight
+Source: Assets/Game_Assets/Velocity/Track_1.glb (1142308 bytes, SHA-256 702E839C3CFBFFF937D15C3370A60C9C103BB2CD48EE94ABCDC97D94B8BC3699, read only)
+Uniform scale: 1   recentre bottom: True
+Included mesh nodes:
+  + Object_2 -> mesh 0 'Object_0'
+  + Object_3 -> mesh 1 'Object_1'
+Excluded nodes:
+  - Object_4 (not in include list)
+  - Object_5 (not in include list)
+  - Object_6 (not in include list)
+Material groups:
+  ShpalaMat.001: 4512 vertices, 2256 triangles
+  SliedeMat.001: 2590 vertices, 2272 triangles
+Total triangles: 4528
+Final bounds (m): centre (0.000, 0.152, 0.000) size (2.422, 0.304, 123.640)
+Textures:
+  Velocity_Track1Straight_img0_Color.jpg: source 512x512 -> copy 512x512, import max 512, Android max 512 ASTC 6x6, mipmaps on
+  Velocity_Track1Straight_img1_Color.jpg: source 512x256 -> copy 512x256, import max 512, Android max 512 ASTC 6x6, mipmaps on
+Notes:
+  extension 'KHR_materials_specular' ignored (optional, not needed for the static meshes)
+Prefab: Assets/Game_Assets/Velocity/TrainVelocityVR/Generated/Prefabs/Velocity_Track1Straight.prefab

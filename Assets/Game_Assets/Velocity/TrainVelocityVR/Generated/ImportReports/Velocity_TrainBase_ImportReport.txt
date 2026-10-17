@@ -1,0 +1,55 @@
+Velocity GLB import report: Velocity_TrainBase
+Source: Assets/Game_Assets/Velocity/tangara_sydney_trains_t_set.glb (9947568 bytes, SHA-256 3E30002FE004C2F6409AE4FFE431C43A83B6090DA62B8890A97413661E325DCA, read only)
+Uniform scale: 1   recentre bottom: True
+Included mesh nodes:
+  + Object_4 -> mesh 0 'Object_0'
+  + Object_5 -> mesh 1 'Object_1'
+  + Object_6 -> mesh 2 'Object_2'
+  + Object_7 -> mesh 3 'Object_3'
+  + Object_8 -> mesh 4 'Object_4'
+  + Object_9 -> mesh 5 'Object_5'
+  + Object_10 -> mesh 6 'Object_6'
+  + Object_28 -> mesh 20 'Object_20' offset (0.00, 0.00, -22.78)
+  + Object_29 -> mesh 21 'Object_21' offset (0.00, 0.00, -22.78)
+  + Object_30 -> mesh 22 'Object_22' offset (0.00, 0.00, -22.78)
+  + Object_31 -> mesh 23 'Object_23' offset (0.00, 0.00, -22.78)
+  + Object_32 -> mesh 24 'Object_24' offset (0.00, 0.00, -22.78)
+  + Object_33 -> mesh 25 'Object_25' offset (0.00, 0.00, -22.78)
+  + Object_34 -> mesh 26 'Object_26' offset (0.00, 0.00, -22.78)
+Excluded nodes:
+  - Cube.001_4
+  -   Object_12
+  -   Object_13
+  -   Object_14
+  -   Object_15
+  -   Object_16
+  -   Object_17
+  - Plane_5
+  -   Object_19
+  - Cube.002_6
+  -   Object_21
+  -   Object_22
+  -   Object_23
+  -   Object_24
+  -   Object_25
+  -   Object_26
+Material groups:
+  TrainBody: 3192 vertices, 2016 triangles
+  TrainHead: 790 vertices, 492 triangles
+  Windows: 2318 vertices, 1364 triangles
+  TrainRear: 2104 vertices, 1354 triangles
+  TrainUnderside: 882 vertices, 556 triangles
+  TrainTopSide: 940 vertices, 688 triangles
+  TrainVents: 48 vertices, 32 triangles
+Total triangles: 6502
+Final bounds (m): centre (0.000, 1.588, 0.000) size (1.769, 3.176, 23.816)
+Textures:
+  Velocity_TrainBase_img0_Color.jpg: source 2048x2048 -> copy 2048x2048, import max 2048, Android max 1024 ASTC 6x6, mipmaps on
+  Velocity_TrainBase_img1_Color.jpg: source 1024x512 -> copy 1024x512, import max 2048, Android max 1024 ASTC 6x6, mipmaps on
+  Velocity_TrainBase_img2_Color.jpg: source 2048x2048 -> copy 2048x2048, import max 2048, Android max 1024 ASTC 6x6, mipmaps on
+  Velocity_TrainBase_img3_Color.jpg: source 2048x2048 -> copy 2048x2048, import max 2048, Android max 1024 ASTC 6x6, mipmaps on
+  Velocity_TrainBase_img4_Color.jpg: source 1024x512 -> copy 1024x512, import max 2048, Android max 1024 ASTC 6x6, mipmaps on
+  Velocity_TrainBase_img5_Color.jpg: source 512x256 -> copy 512x256, import max 2048, Android max 1024 ASTC 6x6, mipmaps on
+  Velocity_TrainBase_img6_Color.jpg: source 2048x2048 -> copy 2048x2048, import max 2048, Android max 1024 ASTC 6x6, mipmaps on
+Notes:
+Prefab: Assets/Game_Assets/Velocity/TrainVelocityVR/Generated/Prefabs/Velocity_TrainBase.prefab
