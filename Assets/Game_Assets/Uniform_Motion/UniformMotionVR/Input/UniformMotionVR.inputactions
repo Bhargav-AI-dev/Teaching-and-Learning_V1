@@ -1,0 +1,537 @@
+{
+    "name":  "UniformMotionVR",
+    "maps":  [
+                 {
+                     "name":  "UniformMotionXR",
+                     "id":  "32c7df26-1b17-482a-8e15-66855b188c96",
+                     "actions":  [
+                                     {
+                                         "name":  "GripLeft",
+                                         "type":  "Button",
+                                         "id":  "63403e6d-fa89-4b15-9dd2-65477464b212",
+                                         "expectedControlType":  "Button",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  false
+                                     },
+                                     {
+                                         "name":  "GripRight",
+                                         "type":  "Button",
+                                         "id":  "b4ed34ee-27a3-4d93-9b5f-944b4f230e94",
+                                         "expectedControlType":  "Button",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  false
+                                     },
+                                     {
+                                         "name":  "TriggerLeft",
+                                         "type":  "Button",
+                                         "id":  "b1e88f4d-b2bd-4160-a78c-84c42e53c5f8",
+                                         "expectedControlType":  "Button",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  false
+                                     },
+                                     {
+                                         "name":  "TriggerRight",
+                                         "type":  "Button",
+                                         "id":  "a445de75-02c2-4a76-bb70-30094e269802",
+                                         "expectedControlType":  "Button",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  false
+                                     },
+                                     {
+                                         "name":  "Confirm",
+                                         "type":  "Button",
+                                         "id":  "b64044d7-2e02-4bb6-b75b-45bfb8430c5e",
+                                         "expectedControlType":  "Button",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  false
+                                     },
+                                     {
+                                         "name":  "Reset",
+                                         "type":  "Button",
+                                         "id":  "8aabb5c9-9782-4a1a-9d43-0adfc8af99c6",
+                                         "expectedControlType":  "Button",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  false
+                                     },
+                                     {
+                                         "name":  "Hint",
+                                         "type":  "Button",
+                                         "id":  "55ccf112-3972-4e0c-b742-1ce7ff875542",
+                                         "expectedControlType":  "Button",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  false
+                                     },
+                                     {
+                                         "name":  "Pause",
+                                         "type":  "Button",
+                                         "id":  "78a000cf-13a0-4688-89d2-4e7a3d8091d2",
+                                         "expectedControlType":  "Button",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  false
+                                     },
+                                     {
+                                         "name":  "Move",
+                                         "type":  "Value",
+                                         "id":  "45177221-2fc6-47b3-9f9c-b8cda2685d71",
+                                         "expectedControlType":  "Vector2",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  true
+                                     },
+                                     {
+                                         "name":  "Turn",
+                                         "type":  "Value",
+                                         "id":  "e87312b5-723d-475f-9dbe-effa84516bdd",
+                                         "expectedControlType":  "Vector2",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  true
+                                     }
+                                 ],
+                     "bindings":  [
+                                      {
+                                          "name":  "",
+                                          "id":  "37d84895-8493-4848-9a9f-b230e6fde3ac",
+                                          "path":  "\u003cXRController\u003e{LeftHand}/gripPressed",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "GripLeft",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "c53a15c9-9d7b-4bb1-b047-31795e730e59",
+                                          "path":  "\u003cXRController\u003e{RightHand}/gripPressed",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "GripRight",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "735910c0-d266-4bc2-a113-da00ed72b557",
+                                          "path":  "\u003cXRController\u003e{LeftHand}/triggerPressed",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "TriggerLeft",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "8bdfa270-f43a-47d6-bb07-b69cb49f1d06",
+                                          "path":  "\u003cXRController\u003e{RightHand}/triggerPressed",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "TriggerRight",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "dd775320-6522-40e1-b74a-6e1030a38242",
+                                          "path":  "\u003cXRController\u003e{RightHand}/primaryButton",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "Confirm",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "1ff9733e-6e70-4348-848a-1fe84fa0e56d",
+                                          "path":  "\u003cXRController\u003e{RightHand}/secondaryButton",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "Reset",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "eeef0f22-29b8-4b7b-bd9c-e892ee830bdc",
+                                          "path":  "\u003cXRController\u003e{LeftHand}/primaryButton",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "Hint",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "f75e620d-7f7b-4b33-8361-eb31a67bceb9",
+                                          "path":  "\u003cXRController\u003e{LeftHand}/menu",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "Pause",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "68c517e4-9a2c-4cde-878f-86946e339df8",
+                                          "path":  "\u003cXRController\u003e{LeftHand}/menuButton",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "Pause",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "1972499b-511e-4e60-becb-58b493876532",
+                                          "path":  "\u003cXRController\u003e{LeftHand}/primary2DAxis",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "Move",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "4e646038-9744-46ce-96ad-239256527631",
+                                          "path":  "\u003cXRController\u003e{RightHand}/primary2DAxis",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "Turn",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      }
+                                  ]
+                 },
+                 {
+                     "name":  "UniformMotionDesktop",
+                     "id":  "d4508ccf-82ed-4da0-9ee9-28c53761bf7c",
+                     "actions":  [
+                                     {
+                                         "name":  "Grab",
+                                         "type":  "Button",
+                                         "id":  "a68bfa6e-a3a7-43da-b8a7-7e8d95edaa1a",
+                                         "expectedControlType":  "Button",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  false
+                                     },
+                                     {
+                                         "name":  "Confirm",
+                                         "type":  "Button",
+                                         "id":  "792a6334-862a-40f4-9783-e76df9051341",
+                                         "expectedControlType":  "Button",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  false
+                                     },
+                                     {
+                                         "name":  "Reset",
+                                         "type":  "Button",
+                                         "id":  "1a079468-09e8-4a0a-b550-ca42895ad886",
+                                         "expectedControlType":  "Button",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  false
+                                     },
+                                     {
+                                         "name":  "Pause",
+                                         "type":  "Button",
+                                         "id":  "b580b393-e66a-40a7-a9ee-10189bad0974",
+                                         "expectedControlType":  "Button",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  false
+                                     },
+                                     {
+                                         "name":  "Hint",
+                                         "type":  "Button",
+                                         "id":  "a74a0d69-9994-4280-9586-c0caaa118d9b",
+                                         "expectedControlType":  "Button",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  false
+                                     },
+                                     {
+                                         "name":  "NudgeLeft",
+                                         "type":  "Button",
+                                         "id":  "bd8e6629-059d-4566-a2fe-7410cc91e6e9",
+                                         "expectedControlType":  "Button",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  false
+                                     },
+                                     {
+                                         "name":  "NudgeRight",
+                                         "type":  "Button",
+                                         "id":  "ee359ea1-9288-4dba-be22-2d313b14771b",
+                                         "expectedControlType":  "Button",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  false
+                                     },
+                                     {
+                                         "name":  "Press",
+                                         "type":  "Button",
+                                         "id":  "71a2441e-b9b2-41c0-9f18-88f4bb365bb1",
+                                         "expectedControlType":  "Button",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  false
+                                     },
+                                     {
+                                         "name":  "Point",
+                                         "type":  "Value",
+                                         "id":  "b80b780b-0b40-4aa0-814a-75dbd5e5463a",
+                                         "expectedControlType":  "Vector2",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  true
+                                     },
+                                     {
+                                         "name":  "Look",
+                                         "type":  "Button",
+                                         "id":  "96081d26-83cb-4dd1-8d16-677a4e7823a7",
+                                         "expectedControlType":  "Button",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  false
+                                     },
+                                     {
+                                         "name":  "MoveForward",
+                                         "type":  "Button",
+                                         "id":  "490905f6-4fd8-4412-97ff-b94c50385fdb",
+                                         "expectedControlType":  "Button",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  false
+                                     },
+                                     {
+                                         "name":  "MoveBack",
+                                         "type":  "Button",
+                                         "id":  "22a82fd6-41d0-4cb6-b1b3-d45a9739df72",
+                                         "expectedControlType":  "Button",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  false
+                                     },
+                                     {
+                                         "name":  "MoveLeft",
+                                         "type":  "Button",
+                                         "id":  "9eb50850-2582-4abb-babe-c9f187c63b75",
+                                         "expectedControlType":  "Button",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  false
+                                     },
+                                     {
+                                         "name":  "MoveRight",
+                                         "type":  "Button",
+                                         "id":  "c547d06f-2080-4c38-bd59-145e392a329d",
+                                         "expectedControlType":  "Button",
+                                         "processors":  "",
+                                         "interactions":  "",
+                                         "initialStateCheck":  false
+                                     }
+                                 ],
+                     "bindings":  [
+                                      {
+                                          "name":  "",
+                                          "id":  "1a068b8a-eb10-480e-94e0-f31069c0805c",
+                                          "path":  "\u003cKeyboard\u003e/e",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "Grab",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "df5c702d-691e-4667-9fc7-cc86bd56b4da",
+                                          "path":  "\u003cKeyboard\u003e/enter",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "Confirm",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "58a52bee-77ca-4e02-9b90-3104fe334fbb",
+                                          "path":  "\u003cKeyboard\u003e/numpadEnter",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "Confirm",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "fca96794-cfda-4f39-b7c3-b22e0a75cd7d",
+                                          "path":  "\u003cKeyboard\u003e/r",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "Reset",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "4b7a2ea7-bd5f-4263-8191-55d38ce9771e",
+                                          "path":  "\u003cKeyboard\u003e/p",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "Pause",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "cb01f5ee-dd66-4f9f-af7b-53528103d312",
+                                          "path":  "\u003cKeyboard\u003e/escape",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "Pause",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "c7a9f5f5-424a-48f8-a6ca-f577156b7025",
+                                          "path":  "\u003cKeyboard\u003e/h",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "Hint",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "9b402443-ea4c-4934-ab94-984183fc4982",
+                                          "path":  "\u003cKeyboard\u003e/leftArrow",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "NudgeLeft",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "f679f579-bae0-4136-8435-0719e8a488ea",
+                                          "path":  "\u003cKeyboard\u003e/rightArrow",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "NudgeRight",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "b1897e45-0954-4289-a453-32fc39a7a50a",
+                                          "path":  "\u003cMouse\u003e/leftButton",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "Press",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "ee4e4a56-4a34-4aea-b764-bfad58ecdac5",
+                                          "path":  "\u003cMouse\u003e/position",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "Point",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "ab6f0c46-2859-4732-8f48-e46c9087c9cc",
+                                          "path":  "\u003cMouse\u003e/rightButton",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "Look",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "d4e877a1-3270-4887-9e8f-afc2e26060f1",
+                                          "path":  "\u003cKeyboard\u003e/w",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "MoveForward",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "6569cb0f-f045-42c7-b2a5-cffaf87bc7fe",
+                                          "path":  "\u003cKeyboard\u003e/s",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "MoveBack",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "6c0e716c-ec30-4a6b-9312-aabd13691e61",
+                                          "path":  "\u003cKeyboard\u003e/a",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "MoveLeft",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      },
+                                      {
+                                          "name":  "",
+                                          "id":  "0198ce9d-b849-49ce-9159-978d87fd64be",
+                                          "path":  "\u003cKeyboard\u003e/d",
+                                          "interactions":  "",
+                                          "processors":  "",
+                                          "groups":  "",
+                                          "action":  "MoveRight",
+                                          "isComposite":  false,
+                                          "isPartOfComposite":  false
+                                      }
+                                  ]
+                 }
+             ],
+    "controlSchemes":  [
+
+                       ]
+}

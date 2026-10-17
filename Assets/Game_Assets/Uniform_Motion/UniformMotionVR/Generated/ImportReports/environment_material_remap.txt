@@ -1,0 +1,68 @@
+legacy material (Standard, untouched) -> new URP/Lit copy
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/FBX/Materials/Brown.10.mat -> Assets/Game_Assets/Uniform_Motion/UniformMotionVR/Generated/Materials/Environment/UM_Env_Brown_10.mat  colour #BA873D
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/FBX/Materials/Yellow.3.mat -> Assets/Game_Assets/Uniform_Motion/UniformMotionVR/Generated/Materials/Environment/UM_Env_Yellow_3.mat  colour #CFBA5E
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/FBX/Materials/Green.13.mat -> Assets/Game_Assets/Uniform_Motion/UniformMotionVR/Generated/Materials/Environment/UM_Env_Green_13.mat  colour #345915
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/FBX/Materials/Orange.3.mat -> Assets/Game_Assets/Uniform_Motion/UniformMotionVR/Generated/Materials/Environment/UM_Env_Orange_3.mat  colour #CC661D
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/FBX/Materials/Brown.14.mat -> Assets/Game_Assets/Uniform_Motion/UniformMotionVR/Generated/Materials/Environment/UM_Env_Brown_14.mat  colour #4D2009
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/FBX/Materials/Brown.15.mat -> Assets/Game_Assets/Uniform_Motion/UniformMotionVR/Generated/Materials/Environment/UM_Env_Brown_15.mat  colour #CC7C25
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/FBX/Materials/Green.10.mat -> Assets/Game_Assets/Uniform_Motion/UniformMotionVR/Generated/Materials/Environment/UM_Env_Green_10.mat  colour #096D03
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/FBX/Materials/Brown.2.mat -> Assets/Game_Assets/Uniform_Motion/UniformMotionVR/Generated/Materials/Environment/UM_Env_Brown_2.mat  colour #A65512
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/FBX/Materials/Brown.3.mat -> Assets/Game_Assets/Uniform_Motion/UniformMotionVR/Generated/Materials/Environment/UM_Env_Brown_3.mat  colour #E59E2B
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/FBX/Materials/Green.11.mat -> Assets/Game_Assets/Uniform_Motion/UniformMotionVR/Generated/Materials/Environment/UM_Env_Green_11.mat  colour #226D0D
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/FBX/Materials/Green.12.mat -> Assets/Game_Assets/Uniform_Motion/UniformMotionVR/Generated/Materials/Environment/UM_Env_Green_12.mat  colour #777413
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/FBX/Materials/Brown.8.mat -> Assets/Game_Assets/Uniform_Motion/UniformMotionVR/Generated/Materials/Environment/UM_Env_Brown_8.mat  colour #773606
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/FBX/Materials/Green.1.mat -> Assets/Game_Assets/Uniform_Motion/UniformMotionVR/Generated/Materials/Environment/UM_Env_Green_1.mat  colour #20770A
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/FBX/Materials/Brown.9.mat -> Assets/Game_Assets/Uniform_Motion/UniformMotionVR/Generated/Materials/Environment/UM_Env_Brown_9.mat  colour #4B2309
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/FBX/Materials/Green.4.mat -> Assets/Game_Assets/Uniform_Motion/UniformMotionVR/Generated/Materials/Environment/UM_Env_Green_4.mat  colour #0C4902
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/FBX/Materials/Green.5.mat -> Assets/Game_Assets/Uniform_Motion/UniformMotionVR/Generated/Materials/Environment/UM_Env_Green_5.mat  colour #1F6B00
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/FBX/Materials/Purple.1.mat -> Assets/Game_Assets/Uniform_Motion/UniformMotionVR/Generated/Materials/Environment/UM_Env_Purple_1.mat  colour #BF15FF
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/FBX/Materials/Green.6.mat -> Assets/Game_Assets/Uniform_Motion/UniformMotionVR/Generated/Materials/Environment/UM_Env_Green_6.mat  colour #246707
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/FBX/Materials/Yellow.2.mat -> Assets/Game_Assets/Uniform_Motion/UniformMotionVR/Generated/Materials/Environment/UM_Env_Yellow_2.mat  colour #D2A736
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/FBX/Materials/Green.7.mat -> Assets/Game_Assets/Uniform_Motion/UniformMotionVR/Generated/Materials/Environment/UM_Env_Green_7.mat  colour #74A152
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/FBX/Materials/Purple.2.mat -> Assets/Game_Assets/Uniform_Motion/UniformMotionVR/Generated/Materials/Environment/UM_Env_Purple_2.mat  colour #CC18A0
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/FBX/Materials/Pink.1.mat -> Assets/Game_Assets/Uniform_Motion/UniformMotionVR/Generated/Materials/Environment/UM_Env_Pink_1.mat  colour #942750
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/FBX/Materials/Green.8.mat -> Assets/Game_Assets/Uniform_Motion/UniformMotionVR/Generated/Materials/Environment/UM_Env_Green_8.mat  colour #5E890C
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/FBX/Materials/Green.9.mat -> Assets/Game_Assets/Uniform_Motion/UniformMotionVR/Generated/Materials/Environment/UM_Env_Green_9.mat  colour #3B7B0E
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/FBX/Materials/Gray.2.mat -> Assets/Game_Assets/Uniform_Motion/UniformMotionVR/Generated/Materials/Environment/UM_Env_Gray_2.mat  colour #898989
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/FBX/Materials/Gray.3.mat -> Assets/Game_Assets/Uniform_Motion/UniformMotionVR/Generated/Materials/Environment/UM_Env_Gray_3.mat  colour #4D4D4D
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/FBX/Materials/Gray.1.mat -> Assets/Game_Assets/Uniform_Motion/UniformMotionVR/Generated/Materials/Environment/UM_Env_Gray_1.mat  colour #555757
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/FBX/Materials/Gray.4.mat -> Assets/Game_Assets/Uniform_Motion/UniformMotionVR/Generated/Materials/Environment/UM_Env_Gray_4.mat  colour #3E3E3E
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/FBX/Materials/Brown.5.mat -> Assets/Game_Assets/Uniform_Motion/UniformMotionVR/Generated/Materials/Environment/UM_Env_Brown_5.mat  colour #290902
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/FBX/Materials/Brown.6.mat -> Assets/Game_Assets/Uniform_Motion/UniformMotionVR/Generated/Materials/Environment/UM_Env_Brown_6.mat  colour #7F510D
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/FBX/Materials/Brown.4.mat -> Assets/Game_Assets/Uniform_Motion/UniformMotionVR/Generated/Materials/Environment/UM_Env_Brown_4.mat  colour #2B1102
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/FBX/Materials/Brown.7.mat -> Assets/Game_Assets/Uniform_Motion/UniformMotionVR/Generated/Materials/Environment/UM_Env_Brown_7.mat  colour #502B07
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/FBX/Materials/Green.2.mat -> Assets/Game_Assets/Uniform_Motion/UniformMotionVR/Generated/Materials/Environment/UM_Env_Green_2.mat  colour #12A008
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/FBX/Materials/Green.3.mat -> Assets/Game_Assets/Uniform_Motion/UniformMotionVR/Generated/Materials/Environment/UM_Env_Green_3.mat  colour #3E8B2A
+
+supplied environment prefabs used:
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/Prefabs/Terrain_1.prefab
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/Prefabs/Terrain_2.prefab
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/Prefabs/Environment_1.prefab
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/Prefabs/Mounting_1.prefab
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/Prefabs/Mounting_2.prefab
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/Prefabs/Mounting_3.prefab
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/Prefabs/Tree_1.prefab
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/Prefabs/Tree_2.prefab
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/Prefabs/Tree_3.prefab
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/Prefabs/Bush_1.prefab
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/Prefabs/Bush_2.prefab
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/Prefabs/Bush_3.prefab
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/Prefabs/Plant_1.prefab
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/Prefabs/Plant_2.prefab
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/Prefabs/Plant_3.prefab
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/Prefabs/Plant_4.prefab
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/Prefabs/Plant_5.prefab
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/Prefabs/Plant_6.prefab
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/Prefabs/Plant_7.prefab
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/Prefabs/Rock_2.prefab
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/Prefabs/Rock_3.prefab
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/Prefabs/Rock_5.prefab
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/Prefabs/Rock_4.prefab
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/Prefabs/Rock_6.prefab
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/Prefabs/Rock_1.prefab
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/Prefabs/Stone_1.prefab
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/Prefabs/Log_1.prefab
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/Prefabs/Log_2.prefab
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/Prefabs/Log_3.prefab
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/Prefabs/Grass_1.prefab
+Assets/Game_Assets/Uniform_Motion/LowPoly Environment Pack/Prefabs/Grass_2.prefab

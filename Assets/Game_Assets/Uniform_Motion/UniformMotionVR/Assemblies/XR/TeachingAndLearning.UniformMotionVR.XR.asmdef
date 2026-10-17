@@ -1,0 +1,25 @@
+{
+    "name": "TeachingAndLearning.UniformMotionVR.XR",
+    "rootNamespace": "TeachingAndLearning.UniformMotionVR",
+    "references": [
+        "TeachingAndLearning.UniformMotionVR",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "UNIFORM_MOTION_XR_PACKAGES"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.xr.management",
+            "expression": "4.0.0",
+            "define": "UNIFORM_MOTION_XR_PACKAGES"
+        }
+    ],
+    "noEngineReferences": false
+}

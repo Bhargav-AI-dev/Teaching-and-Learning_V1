@@ -1,0 +1,12 @@
+prefab Assets/Game_Assets/Uniform_Motion/UniformMotionVR/Prefabs/Gameplay/UM_Ball_L1_Red.prefab
+prefab Assets/Game_Assets/Uniform_Motion/UniformMotionVR/Prefabs/Gameplay/UM_Ball_L2_Blue.prefab
+prefab Assets/Game_Assets/Uniform_Motion/UniformMotionVR/Prefabs/Gameplay/UM_Ball_L3_Yellow.prefab
+target FBX normalised: raw (5.693, 5.693, 0.391) -> scale 0.17564, rotation (0.00, 0.00, 0.00), face thickness 0.069 m
+prefab Assets/Game_Assets/Uniform_Motion/UniformMotionVR/Prefabs/Gameplay/UM_StandTarget.prefab
+target FBX normalised: raw (5.693, 5.693, 0.391) -> scale 0.17564, rotation (0.00, 0.00, 0.00), face thickness 0.069 m
+prefab Assets/Game_Assets/Uniform_Motion/UniformMotionVR/Prefabs/Gameplay/UM_RailTarget.prefab
+target FBX normalised: raw (5.693, 5.693, 0.391) -> scale 0.17564, rotation (0.00, 0.00, 0.00), face thickness 0.069 m
+prefab Assets/Game_Assets/Uniform_Motion/UniformMotionVR/Generated/Prefabs/UM_TargetFace.prefab
+prefab Assets/Game_Assets/Uniform_Motion/UniformMotionVR/Generated/Prefabs/UM_Footprint.prefab
+prefab Assets/Game_Assets/Uniform_Motion/UniformMotionVR/Prefabs/XR/UM_HandProxy_L.prefab
+prefab Assets/Game_Assets/Uniform_Motion/UniformMotionVR/Prefabs/XR/UM_HandProxy_R.prefab

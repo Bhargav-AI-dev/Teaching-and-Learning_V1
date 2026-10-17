@@ -1,0 +1,36 @@
+{
+    "name": "TeachingAndLearning.UniformMotionVR.Editor",
+    "rootNamespace": "TeachingAndLearning.UniformMotionVR.EditorTools",
+    "references": [
+        "TeachingAndLearning.UniformMotionVR",
+        "TeachingAndLearning.UniformMotionVR.XR",
+        "Unity.TextMeshPro",
+        "Unity.InputSystem",
+        "Unity.XR.CoreUtils",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Core.Runtime",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [
+        {
+            "name": "com.unity.xr.core-utils",
+            "expression": "2.0.0",
+            "define": "UNIFORM_MOTION_XR_CORE_UTILS"
+        },
+        {
+            "name": "com.unity.xr.management",
+            "expression": "4.0.0",
+            "define": "UNIFORM_MOTION_XR_PACKAGES"
+        }
+    ],
+    "noEngineReferences": false
+}

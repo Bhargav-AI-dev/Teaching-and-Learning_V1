@@ -1,0 +1,12 @@
+Uniform Motion VR - ball GLB import report
+source: Assets/Game_Assets/Uniform_Motion/Juggling ball by Poly by Google - cYbPVv0xBbK.glb (read only)
+sha256: 43A995E91949A9F1C7F8555D1658B37F16D1838E990C4E7DA73B942041900385
+bytes: 11644, glTF container version 2, JSON 3616 B, BIN 8000 B
+node: Node, mesh: Node-Mesh, primitives: 4
+  primitive 0: 60 triangles, base colour #03125C
+  primitive 1: 60 triangles, base colour #BA7808
+  primitive 2: 60 triangles, base colour #00300F
+  primitive 3: 60 triangles, base colour #D90305
+source bounds: (1.6681, 1.4889, 1.6313) -> normalised radius 0.1 m (scale 0.1199)
+conversion: X mirrored (right- to left-handed), winding reversed, flat-shaded face normals, tangents recalculated
+output: Assets/Game_Assets/Uniform_Motion/UniformMotionVR/Generated/Imported/Ball/UM_JugglingBall.asset (720 vertices, 4 submeshes); level tints: red (L1), blue (L2), yellow (L3)

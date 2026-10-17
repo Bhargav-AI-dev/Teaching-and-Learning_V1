@@ -1,0 +1,14 @@
+Uniform Motion VR - archery target archive report
+archive: Assets/Game_Assets/Uniform_Motion/archery-target-low-poly/source/archery target.rar (read only)
+sha256: 8799CA9CCAC2091171DA151B8A3DD642B64AEC9057056B725977E65B24FAE299
+destination: Assets/Game_Assets/Uniform_Motion/UniformMotionVR/Generated/Imported/ArcheryTargetSource
+already extracted (reused)
+  ok  Archery Target.fbx  4869068 B
+  ok  Archery Target.obj  1331872 B
+  ok  Archery Target.mtl  451 B
+  ok  textures/Archery Target_Target_BaseColor.png  1807135 B
+  ok  textures/Archery Target_Target_Height.png  12816 B
+  ok  textures/Archery Target_Target_Metallic.png  8243 B
+  ok  textures/Archery Target_Target_Normal.png  1078285 B
+  ok  textures/Archery Target_Target_Roughness.png  1395363 B
+FBX importer: materials none (new URP material assigned by the prefab factory), no animation/cameras/lights
