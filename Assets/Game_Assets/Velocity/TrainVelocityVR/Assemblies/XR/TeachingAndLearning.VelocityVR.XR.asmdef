@@ -1,0 +1,25 @@
+{
+    "name": "TeachingAndLearning.VelocityVR.XR",
+    "rootNamespace": "TeachingAndLearning.VelocityVR",
+    "references": [
+        "TeachingAndLearning.VelocityVR",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "VELOCITY_XR_PACKAGES"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.xr.management",
+            "expression": "4.0.0",
+            "define": "VELOCITY_XR_PACKAGES"
+        }
+    ],
+    "noEngineReferences": false
+}

@@ -1,0 +1,35 @@
+{
+    "name": "TeachingAndLearning.VelocityVR.Editor",
+    "rootNamespace": "TeachingAndLearning.VelocityVR.EditorTools",
+    "references": [
+        "TeachingAndLearning.VelocityVR",
+        "TeachingAndLearning.VelocityVR.XR",
+        "Unity.TextMeshPro",
+        "Unity.InputSystem",
+        "Unity.XR.CoreUtils",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Core.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [
+        {
+            "name": "com.unity.xr.core-utils",
+            "expression": "2.0.0",
+            "define": "VELOCITY_XR_CORE_UTILS"
+        },
+        {
+            "name": "com.unity.xr.management",
+            "expression": "4.0.0",
+            "define": "VELOCITY_XR_PACKAGES"
+        }
+    ],
+    "noEngineReferences": false
+}
