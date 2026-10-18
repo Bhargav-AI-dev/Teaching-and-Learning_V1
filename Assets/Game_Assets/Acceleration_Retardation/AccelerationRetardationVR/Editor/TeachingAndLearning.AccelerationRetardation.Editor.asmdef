@@ -1,0 +1,23 @@
+{
+    "name": "TeachingAndLearning.AccelerationRetardation.Editor",
+    "rootNamespace": "TeachingAndLearning.AccelerationRetardation.EditorTools",
+    "references": [
+        "TeachingAndLearning.AccelerationRetardation.Runtime",
+        "Unity.TextMeshPro",
+        "Unity.InputSystem",
+        "Unity.XR.CoreUtils",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Core.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
