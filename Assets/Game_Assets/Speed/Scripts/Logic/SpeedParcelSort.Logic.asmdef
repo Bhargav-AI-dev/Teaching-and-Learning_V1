@@ -1,0 +1,14 @@
+{
+    "name": "SpeedParcelSort.Logic",
+    "rootNamespace": "SpeedParcelSort",
+    "references": [],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}
