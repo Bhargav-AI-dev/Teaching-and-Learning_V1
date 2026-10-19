@@ -17,6 +17,15 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Rest_and_Motion.unity
     guid: 890db39ccb210384d877306d0774014f
+  - enabled: 1
+    path: Assets/Scenes/Velocity.unity
+    guid: 5034aff4896de0d48ace87fe151fc0c0
+  - enabled: 1
+    path: Assets/Scenes/Unfirom_Motion.unity
+    guid: b9632d612a66b6741ba0d0388943a8a3
+  - enabled: 1
+    path: Assets/Scenes/Acceleration_Retardation.unity
+    guid: 96fcc4370f11ecb48ae9fd08e827ab6f
   m_configObjects:
     Unity.XR.Oculus.Settings: {fileID: 11400000, guid: efc6706f473390546a44a4490f021e82, type: 2}
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
