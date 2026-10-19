@@ -1,0 +1,9 @@
+{
+    "name": "TeachingAndLearning.VRLaunch.PlayModeTests",
+    "references": [ "TeachingAndLearning.VRLaunch.Runtime", "UnityEngine.TestRunner", "UnityEditor.TestRunner" ],
+    "includePlatforms": [],
+    "overrideReferences": true,
+    "precompiledReferences": [ "nunit.framework.dll" ],
+    "autoReferenced": false,
+    "defineConstraints": [ "UNITY_INCLUDE_TESTS" ]
+}
