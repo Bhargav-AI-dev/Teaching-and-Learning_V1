@@ -1,0 +1,77 @@
+{
+    "schema": 1,
+    "module": "toy_motion",
+    "sessionId": "20261101T000804Z",
+    "studentId": "s9",
+    "studentName": "Nine",
+    "planId": "s9-default",
+    "startedUtc": "2026-11-01T00:08:04Z",
+    "endedUtc": "2026-11-01T00:08:04Z",
+    "status": "ended",
+    "seconds": 0.0,
+    "startLevel": 0,
+    "attempts": [
+        {
+            "level": 0,
+            "variantId": "1a",
+            "success": false,
+            "reason": "too_fast",
+            "headline": "",
+            "detail": "",
+            "atSeconds": 0.0,
+            "editSeconds": 0.0,
+            "edits": 2,
+            "replays": 0,
+            "pauses": 0,
+            "hintShown": true,
+            "values": [
+                {
+                    "name": "speed",
+                    "value": 4.5
+                }
+            ]
+        },
+        {
+            "level": 0,
+            "variantId": "1b",
+            "success": true,
+            "reason": "",
+            "headline": "",
+            "detail": "",
+            "atSeconds": 0.0,
+            "editSeconds": 0.0,
+            "edits": 0,
+            "replays": 0,
+            "pauses": 0,
+            "hintShown": false,
+            "values": []
+        }
+    ],
+    "quizzes": [
+        {
+            "questionIds": [
+                "q1",
+                "q2"
+            ],
+            "concepts": [
+                "uniform",
+                "graphs"
+            ],
+            "prompts": [
+                "",
+                ""
+            ],
+            "answers": [
+                1,
+                -1
+            ],
+            "correct": [
+                true,
+                false
+            ],
+            "score": 1,
+            "route": "Practise:2",
+            "atSeconds": 0.0
+        }
+    ]
+}
