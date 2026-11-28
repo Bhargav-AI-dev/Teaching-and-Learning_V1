@@ -1,0 +1,131 @@
+{
+  "schema": 1,
+  "questions": [
+    {
+      "id": "rise-steeper", "concept": "rising", "level": 1, "difficulty": 1,
+      "prompt": "What does a steeper upward graph segment make the car do?",
+      "options": ["Move away from the start faster", "Remain at the same distance", "Move back toward the start"],
+      "correct": 0,
+      "explanation": "A steeper rise means more metres every second, so the car moves away faster."
+    },
+    {
+      "id": "rise-stop-point", "concept": "rising", "level": 1, "difficulty": 1,
+      "prompt": "Your graph's last point is at {L1.goal} m. Where does the car stop?",
+      "options": ["At 0 m", "At {L1.goal} m", "Past {L1.goal} m"],
+      "correct": 1,
+      "explanation": "The last point's distance is where the car ends up."
+    },
+    {
+      "id": "rise-away", "concept": "rising", "level": 1, "difficulty": 2,
+      "prompt": "A graph line goes up from left to right. Which way is the car moving?",
+      "options": ["Toward the start", "It is not moving", "Away from the start"],
+      "correct": 2,
+      "explanation": "Distance from the start grows as time passes, so the car moves away."
+    },
+    {
+      "id": "rise-two-lines", "concept": "rising", "level": 1, "difficulty": 3,
+      "prompt": "Line A rises 40 m in 4 s. Line B rises 40 m in 8 s. What is true?",
+      "options": ["A and B are equally fast", "A is faster and steeper", "B is faster and steeper"],
+      "correct": 1,
+      "explanation": "The same distance in less time is a steeper line and a higher speed."
+    },
+    {
+      "id": "flat-wait", "concept": "flat", "level": 2, "difficulty": 1,
+      "prompt": "The graph remains at 40 m from 6 s to 9 s. What does the car do?",
+      "options": ["Moves forward for three seconds", "Waits at 40 m for three seconds", "Returns to the start"],
+      "correct": 1,
+      "explanation": "A flat line means the distance does not change: the car is standing still."
+    },
+    {
+      "id": "flat-pad", "concept": "flat", "level": 2, "difficulty": 2,
+      "prompt": "To wait on the {L2.waitPad} m sync pad, what must the graph do?",
+      "options": ["Stay flat at {L2.waitPad} m", "Keep rising past {L2.waitPad} m", "Fall back to 0 m"],
+      "correct": 0,
+      "explanation": "Waiting means the distance stays the same, so the line is flat at the pad's distance."
+    },
+    {
+      "id": "flat-leave", "concept": "flat", "level": 2, "difficulty": 2,
+      "prompt": "The bridge opens at {L2.bridgeOpen} s. When should the flat part of the graph end?",
+      "options": ["Before {L2.bridgeOpen} s", "At {L2.bridgeOpen} s or later", "It should never end"],
+      "correct": 1,
+      "explanation": "Leaving the pad before the bridge opens means arriving at a closed bridge."
+    },
+    {
+      "id": "flat-speed-zero", "concept": "flat", "level": 2, "difficulty": 3,
+      "prompt": "What is the car's speed during a flat segment of the graph?",
+      "options": ["Zero", "The same as before the flat part", "It is moving backwards"],
+      "correct": 0,
+      "explanation": "Slope is speed. A flat line has no slope, so the speed is zero."
+    },
+    {
+      "id": "fall-return", "concept": "falling", "level": 3, "difficulty": 1,
+      "prompt": "The graph falls from 60 m to 20 m as time increases. What does this mean?",
+      "options": ["The car moves back toward the start", "The car remains at 60 m", "The car instantly resets"],
+      "correct": 0,
+      "explanation": "Distance from the start is getting smaller, so the car comes back."
+    },
+    {
+      "id": "fall-target", "concept": "falling", "level": 3, "difficulty": 2,
+      "prompt": "The car turns back at {L3.turnaround} m and must stop at {L3.goal} m. How far does it drive back?",
+      "options": ["{L3.goal} m", "{L3.turnaround} m", "{L3.back} m"],
+      "correct": 2,
+      "explanation": "Driving back covers the gap between the turnaround and the return target."
+    },
+    {
+      "id": "fall-not-time", "concept": "falling", "level": 3, "difficulty": 2,
+      "prompt": "Why can the graph go down but never go left (back in time)?",
+      "options": ["The car cannot reverse", "Time only moves forward", "The road ends at 80 m"],
+      "correct": 1,
+      "explanation": "The car can come back along the road, but time always increases."
+    },
+    {
+      "id": "fall-steep", "concept": "falling", "level": 3, "difficulty": 3,
+      "prompt": "Two falling lines both drop 40 m. One takes 2 s, the other 8 s. Which return is faster?",
+      "options": ["The one taking 8 s", "Both are the same", "The one taking 2 s"],
+      "correct": 2,
+      "explanation": "A steeper fall covers the distance in less time, so the car returns faster."
+    },
+    {
+      "id": "speed-slope", "concept": "speed", "level": 1, "difficulty": 2,
+      "prompt": "A line rises from 0 m to 40 m between 0 s and 4 s. What is the car's speed?",
+      "options": ["4 m/s", "10 m/s", "40 m/s"],
+      "correct": 1,
+      "explanation": "Speed = distance / time = 40 m / 4 s = 10 m/s."
+    },
+    {
+      "id": "speed-limit", "concept": "speed", "level": 1, "difficulty": 3,
+      "prompt": "The speed limit is 5 m/s. What is the earliest the car can reach 40 m from the start?",
+      "options": ["5 s", "8 s", "40 s"],
+      "correct": 1,
+      "explanation": "Time = distance / speed = 40 m / 5 m/s = 8 s."
+    },
+    {
+      "id": "speed-return", "concept": "speed", "level": 3, "difficulty": 3,
+      "prompt": "The graph falls from 60 m to 20 m between 10 s and 14 s. How fast does the car come back?",
+      "options": ["10 m/s", "4 m/s", "40 m/s"],
+      "correct": 0,
+      "explanation": "It covers 40 m in 4 s, so 10 m/s toward the start."
+    },
+    {
+      "id": "read-position", "concept": "reading", "level": 1, "difficulty": 1,
+      "prompt": "What does a point at (6 s, 30 m) on the graph tell you?",
+      "options": ["The car is 30 m from the start at 6 s", "The car moves at 30 m/s", "The car stops for 6 s"],
+      "correct": 0,
+      "explanation": "Each point is a time (across) and a distance from the start (up)."
+    },
+    {
+      "id": "read-wait-length", "concept": "reading", "level": 2, "difficulty": 2,
+      "prompt": "A flat line at {L2.waitPad} m starts at 3 s and lasts {L2.waitTime} s. Which part of the graph shows the wait?",
+      "options": ["Its height", "Its length along the time axis", "Its colour"],
+      "correct": 1,
+      "explanation": "How long the car waits is how far the flat line stretches along time."
+    },
+    {
+      "id": "read-shape", "concept": "reading", "level": 3, "difficulty": 2,
+      "prompt": "A graph goes up, stays flat, then goes down. What does the car do?",
+      "options": ["Goes out, waits, comes back", "Waits, goes out, comes back", "Goes out three times"],
+      "correct": 0,
+      "explanation": "Rise = moves away, flat = waits, fall = comes back toward the start."
+    }
+  ]
+}
