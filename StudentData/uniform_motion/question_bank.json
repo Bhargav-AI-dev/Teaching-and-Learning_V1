@@ -1,0 +1,124 @@
+{
+  "questions": [
+    {
+      "id": "UM_Quiz_Q1_UniformMotion",
+      "concept": "constant_velocity",
+      "level": 2,
+      "difficulty": 1,
+      "prompt": "Uniform motion in a straight line means the object...",
+      "options": [
+        "Covers equal distances in equal times, in one direction",
+        "Moves along a curved path",
+        "Gets faster every second"
+      ],
+      "correct": 0
+    },
+    {
+      "id": "UM_Quiz_Q2_Displacement",
+      "concept": "travel_time",
+      "level": 1,
+      "difficulty": 1,
+      "prompt": "A target moves at 2 m/s for 3 s. How far does it move?",
+      "options": [
+        "5 m",
+        "6 m",
+        "1.5 m"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "UM_Quiz_Q3_FuturePosition",
+      "concept": "future_position",
+      "level": 3,
+      "difficulty": 2,
+      "prompt": "A target starts at 2 m and moves at +2 m/s for 3 s. Where does it end up?",
+      "options": [
+        "6 m",
+        "8 m",
+        "3 m"
+      ],
+      "correct": 1
+    },
+    {
+      "id": "UM_Quiz_CV_EqualSteps",
+      "concept": "constant_velocity",
+      "level": 2,
+      "difficulty": 1,
+      "prompt": "A cart moves 3 m every second, always to the right. What kind of motion is this?",
+      "options": ["Uniform motion", "Accelerated motion", "At rest"],
+      "correct": 0
+    },
+    {
+      "id": "UM_Quiz_CV_Steps",
+      "concept": "constant_velocity",
+      "level": 2,
+      "difficulty": 2,
+      "prompt": "A ball's positions after each second are 0 m, 2 m, 4 m and 7 m. Is its motion uniform?",
+      "options": ["Yes, it keeps moving forward", "No, the last step is longer", "Yes, every step is 2 m"],
+      "correct": 1
+    },
+    {
+      "id": "UM_Quiz_CV_Circle",
+      "concept": "constant_velocity",
+      "level": 2,
+      "difficulty": 3,
+      "prompt": "A toy train runs round a circular track at a steady 2 m/s. Is its velocity constant?",
+      "options": ["Yes, the speed never changes", "No, its direction keeps changing", "Yes, every lap is the same"],
+      "correct": 1
+    },
+    {
+      "id": "UM_Quiz_TT_Time",
+      "concept": "travel_time",
+      "level": 1,
+      "difficulty": 1,
+      "prompt": "A target moves at 3 m/s. How long does it take to move 12 m?",
+      "options": ["4 s", "36 s", "15 s"],
+      "correct": 0
+    },
+    {
+      "id": "UM_Quiz_TT_Distance",
+      "concept": "travel_time",
+      "level": 1,
+      "difficulty": 2,
+      "prompt": "A ball rolls at 2.5 m/s for 4 s. How far does it go?",
+      "options": ["6.5 m", "10 m", "1.6 m"],
+      "correct": 1
+    },
+    {
+      "id": "UM_Quiz_TT_Speed",
+      "concept": "travel_time",
+      "level": 1,
+      "difficulty": 3,
+      "prompt": "A target covers 9 m in 1.5 s at a steady speed. What is its speed?",
+      "options": ["13.5 m/s", "6 m/s", "7.5 m/s"],
+      "correct": 1
+    },
+    {
+      "id": "UM_Quiz_FP_Forward",
+      "concept": "future_position",
+      "level": 3,
+      "difficulty": 1,
+      "prompt": "A target starts at 1 m and moves at +3 m/s for 2 s. Where does it end up?",
+      "options": ["6 m", "7 m", "4 m"],
+      "correct": 1
+    },
+    {
+      "id": "UM_Quiz_FP_Negative",
+      "concept": "future_position",
+      "level": 3,
+      "difficulty": 2,
+      "prompt": "A target starts at 8 m and moves at −2 m/s for 3 s. Where does it end up?",
+      "options": ["2 m", "14 m", "6 m"],
+      "correct": 0
+    },
+    {
+      "id": "UM_Quiz_FP_Reach",
+      "concept": "future_position",
+      "level": 3,
+      "difficulty": 3,
+      "prompt": "A target starts at 3 m and moves at +1.5 m/s. When does it reach 9 m?",
+      "options": ["6 s", "4 s", "2 s"],
+      "correct": 1
+    }
+  ]
+}
