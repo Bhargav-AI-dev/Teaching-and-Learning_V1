@@ -1,0 +1,124 @@
+{
+  "questions": [
+    {
+      "id": "Q1_SameDirection",
+      "concept": "same_direction",
+      "level": 1,
+      "difficulty": 1,
+      "prompt": "Two trains travel east over the same 300 m. Train A takes 20 s and Train B takes 10 s. Which train has the greater velocity?",
+      "options": ["Train A", "Train B", "They are equal"],
+      "correct": 1,
+      "explanation": "Same distance in less time: Train B, 300 / 10 = 30 m/s east."
+    },
+    {
+      "id": "Q2_PerpendicularDirections",
+      "concept": "different_direction",
+      "level": 2,
+      "difficulty": 1,
+      "prompt": "Train A moves east at 10 m/s and Train B moves north at 10 m/s. Do they have the same velocity?",
+      "options": ["Yes, the speeds are equal", "No, the directions differ", "Yes, both are moving"],
+      "correct": 1,
+      "explanation": "Velocity includes direction, so east and north velocities differ."
+    },
+    {
+      "id": "Q3_OppositeDirections",
+      "concept": "opposite_direction",
+      "level": 3,
+      "difficulty": 2,
+      "prompt": "Train A moves east at 10 m/s and Train B moves west toward it at 10 m/s. How quickly does the gap between them close?",
+      "options": ["0 m/s", "10 m/s", "20 m/s"],
+      "correct": 2,
+      "explanation": "Opposite directions: 10 + 10 = 20 m/s."
+    },
+    {
+      "id": "V_Same_Faster",
+      "concept": "same_direction",
+      "level": 1,
+      "difficulty": 1,
+      "prompt": "Two trains head east over the same 200 m. Train A takes 10 s and Train B takes 20 s. Which train has the greater velocity?",
+      "options": ["Train A", "Train B", "They are equal"],
+      "correct": 0,
+      "explanation": "Same distance in less time: Train A, 200 / 10 = 20 m/s east."
+    },
+    {
+      "id": "V_Same_CatchUp",
+      "concept": "same_direction",
+      "level": 1,
+      "difficulty": 2,
+      "prompt": "Train A moves east at 25 m/s behind Train B, which moves east at 15 m/s. How quickly does Train A close the gap?",
+      "options": ["40 m/s", "10 m/s", "25 m/s"],
+      "correct": 1,
+      "explanation": "Same direction: subtract the velocities, 25 - 15 = 10 m/s."
+    },
+    {
+      "id": "V_Same_Equal",
+      "concept": "same_direction",
+      "level": 1,
+      "difficulty": 3,
+      "prompt": "Train A goes 150 m east in 5 s. Train B goes 90 m east in 3 s. How do their velocities compare?",
+      "options": ["Train A is faster", "Train B is faster", "They are equal"],
+      "correct": 2,
+      "explanation": "150 / 5 = 30 m/s east and 90 / 3 = 30 m/s east: the same velocity."
+    },
+    {
+      "id": "V_Diff_NorthSouth",
+      "concept": "different_direction",
+      "level": 2,
+      "difficulty": 1,
+      "prompt": "One train moves north at 20 m/s and another moves south at 20 m/s. Do they have the same velocity?",
+      "options": ["Yes, the speeds are equal", "No, the directions differ", "Only on the same track"],
+      "correct": 1,
+      "explanation": "Velocity includes direction: 20 m/s north is not the same as 20 m/s south."
+    },
+    {
+      "id": "V_Diff_Describe",
+      "concept": "different_direction",
+      "level": 2,
+      "difficulty": 2,
+      "prompt": "Which of these describes a velocity, not just a speed?",
+      "options": ["30 m/s", "30 m/s east", "30 m"],
+      "correct": 1,
+      "explanation": "A velocity needs a speed and a direction: 30 m/s east."
+    },
+    {
+      "id": "V_Diff_Turn",
+      "concept": "different_direction",
+      "level": 2,
+      "difficulty": 3,
+      "prompt": "A train keeps a steady 15 m/s but turns from heading east to heading north. Did its velocity change?",
+      "options": ["No, its speed stayed 15 m/s", "Yes, its direction changed", "Only if it slowed down"],
+      "correct": 1,
+      "explanation": "A change of direction changes the velocity, even at the same speed."
+    },
+    {
+      "id": "V_Opp_Gap",
+      "concept": "opposite_direction",
+      "level": 3,
+      "difficulty": 1,
+      "prompt": "Train A moves east at 15 m/s and Train B moves west toward it at 5 m/s. How quickly does the gap between them close?",
+      "options": ["10 m/s", "20 m/s", "15 m/s"],
+      "correct": 1,
+      "explanation": "Opposite directions: add the speeds, 15 + 5 = 20 m/s."
+    },
+    {
+      "id": "V_Opp_Meet",
+      "concept": "opposite_direction",
+      "level": 3,
+      "difficulty": 2,
+      "prompt": "Two trains 600 m apart head toward each other at 10 m/s and 20 m/s. When do they meet?",
+      "options": ["20 s", "60 s", "30 s"],
+      "correct": 0,
+      "explanation": "They close at 10 + 20 = 30 m/s, so they meet after 600 / 30 = 20 s."
+    },
+    {
+      "id": "V_Opp_Apart",
+      "concept": "opposite_direction",
+      "level": 3,
+      "difficulty": 3,
+      "prompt": "Two trains leave the same station, one east at 12 m/s and one west at 8 m/s. How far apart are they after 10 s?",
+      "options": ["40 m", "200 m", "120 m"],
+      "correct": 1,
+      "explanation": "Moving apart in opposite directions: (12 + 8) x 10 = 200 m."
+    }
+  ]
+}
