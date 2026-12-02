@@ -1,0 +1,139 @@
+{
+  "questions": [
+    {
+      "id": "Q-V-1",
+      "concept": "apply_equations",
+      "level": 2,
+      "difficulty": 1,
+      "prompt": "u = 3 m/s, a = 2 m/s², t = 4 s. Find v.",
+      "options": [
+        "11 m/s",
+        "24 m/s",
+        "8 m/s",
+        "9 m/s"
+      ],
+      "correct": 0,
+      "explanation": "v = 3 + (2)(4) = 11 m/s"
+    },
+    {
+      "id": "Q-V-2",
+      "concept": "apply_equations",
+      "level": 2,
+      "difficulty": 2,
+      "prompt": "u = 2 m/s, a = 3 m/s², t = 5 s. Find v.",
+      "options": [
+        "17 m/s",
+        "30 m/s",
+        "15 m/s",
+        "10 m/s"
+      ],
+      "correct": 0,
+      "explanation": "v = 2 + (3)(5) = 17 m/s"
+    },
+    {
+      "id": "Q-V-3",
+      "concept": "apply_equations",
+      "level": 2,
+      "difficulty": 1,
+      "prompt": "u = 5 m/s, a = 2 m/s², t = 3 s. Find v.",
+      "options": [
+        "11 m/s",
+        "30 m/s",
+        "6 m/s",
+        "10 m/s"
+      ],
+      "correct": 0,
+      "explanation": "v = 5 + (2)(3) = 11 m/s"
+    },
+    {
+      "id": "Q-D-1",
+      "concept": "apply_equations",
+      "level": 2,
+      "difficulty": 2,
+      "prompt": "u = 2 m/s, a = 2 m/s², t = 3 s. Find s.",
+      "options": [
+        "15 m",
+        "24 m",
+        "9 m",
+        "6 m"
+      ],
+      "correct": 0,
+      "explanation": "s = (2)(3) + ½(2)(3)² = 6 + 9 = 15 m"
+    },
+    {
+      "id": "Q-D-2",
+      "concept": "apply_equations",
+      "level": 2,
+      "difficulty": 1,
+      "prompt": "u = 3 m/s, a = 2 m/s², t = 2 s. Find s.",
+      "options": [
+        "10 m",
+        "14 m",
+        "4 m",
+        "6 m"
+      ],
+      "correct": 0,
+      "explanation": "s = (3)(2) + ½(2)(2)² = 6 + 4 = 10 m"
+    },
+    {
+      "id": "Q-D-3",
+      "concept": "apply_equations",
+      "level": 2,
+      "difficulty": 3,
+      "prompt": "u = 1 m/s, a = 4 m/s², t = 2 s. Find s.",
+      "options": [
+        "10 m",
+        "18 m",
+        "8 m",
+        "2 m"
+      ],
+      "correct": 0,
+      "explanation": "s = (1)(2) + ½(4)(2)² = 2 + 8 = 10 m"
+    },
+    {
+      "id": "Q-N-1",
+      "concept": "choose_equation",
+      "level": 3,
+      "difficulty": 2,
+      "prompt": "u = 6 m/s, a = 2 m/s², s = 16 m, moving forward the whole time. Which equation finds v without time?",
+      "options": [
+        "v² = u² + 2as",
+        "v = u + at",
+        "s = ut + ½at²",
+        "v = u + 2as"
+      ],
+      "correct": 0,
+      "explanation": "v² = 36 + 64 = 100, so v = +10 m/s"
+    },
+    {
+      "id": "Q-N-2",
+      "concept": "choose_equation",
+      "level": 3,
+      "difficulty": 3,
+      "prompt": "u = 4 m/s, a = 3 m/s², s = 8 m, moving forward the whole time. Which equation finds v without time?",
+      "options": [
+        "v² = u² + 2as",
+        "v = u + at",
+        "s = ut + ½at²",
+        "v = u + 2as"
+      ],
+      "correct": 0,
+      "explanation": "v² = 16 + 48 = 64, so v = +8 m/s"
+    },
+    {
+      "id": "Q-N-3",
+      "concept": "choose_equation",
+      "level": 3,
+      "difficulty": 1,
+      "prompt": "u = 0 m/s, a = 2 m/s², s = 25 m, moving forward the whole time. Which equation finds v without time?",
+      "options": [
+        "v² = u² + 2as",
+        "v = u + at",
+        "s = ut + ½at²",
+        "v = u + 2as"
+      ],
+      "correct": 0,
+      "explanation": "v² = 0 + 100 = 100, so v = +10 m/s"
+    }
+  ]
+}
