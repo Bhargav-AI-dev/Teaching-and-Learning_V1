@@ -1,0 +1,46 @@
+{
+  "questions": [
+    {
+      "id": "final_L1",
+      "concept": "non_uniform_motion",
+      "level": 1,
+      "difficulty": 1,
+      "prompt": "In Level 1, equal 10 m gaps took different times (short on the drop, long at the top). What kind of motion was it?",
+      "options": [
+        "Non-uniform: equal distances took unequal times",
+        "Uniform: every gap was the same distance",
+        "The cart was at rest between the gates"
+      ],
+      "correct": 0,
+      "explanation": "Equal distances in unequal times means the speed changed: non-uniform motion. The game asks this with the student's own gate readings."
+    },
+    {
+      "id": "final_L2",
+      "concept": "fastest_part",
+      "level": 2,
+      "difficulty": 2,
+      "prompt": "In Level 2, where did one 1-second interval cover the greatest distance?",
+      "options": [
+        "On the big drop",
+        "Climbing to the crest",
+        "On the lift"
+      ],
+      "correct": 0,
+      "explanation": "The speed was highest at the bottom of the big drop, so one second covered the most distance there. The game asks this with the student's own marker readings."
+    },
+    {
+      "id": "final_L3",
+      "concept": "uniform_part",
+      "level": 3,
+      "difficulty": 2,
+      "prompt": "In Level 3's steady run, every second covered about the same distance. During the steady run the motion was...",
+      "options": [
+        "Uniform: equal distances in equal times",
+        "Speeding up",
+        "Slowing down"
+      ],
+      "correct": 0,
+      "explanation": "Equal distances in equal times means constant speed: uniform motion during the steady run. The game asks this with the student's own steady-run readings."
+    }
+  ]
+}
