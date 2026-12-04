@@ -1,0 +1,130 @@
+{
+  "questions": [
+    {
+      "id": "slope_a",
+      "concept": "slope",
+      "level": 2,
+      "difficulty": 2,
+      "prompt": "The car goes from 0 to 20 m/s in 4 s.\nAcceleration = change in speed ÷ time.\nWhat is the acceleration?",
+      "options": [
+        "5 m/s²",
+        "20 m/s²",
+        "80 m/s²",
+        "0.2 m/s²"
+      ],
+      "correct": 0,
+      "explanation": "Acceleration = 20 ÷ 4 = 5 m/s².",
+      "tags": [
+        "correct",
+        "reads-the-height",
+        "multiplies",
+        "inverts-the-ratio"
+      ]
+    },
+    {
+      "id": "area_a",
+      "concept": "area",
+      "level": 3,
+      "difficulty": 2,
+      "prompt": "The bike goes at a steady 15 m/s for 6 s.\nDistance = speed × time.\nHow far does it go?",
+      "options": [
+        "90 m",
+        "21 m",
+        "2.5 m",
+        "15 m"
+      ],
+      "correct": 0,
+      "explanation": "Distance = 15 × 6 = 90 m.",
+      "tags": [
+        "correct",
+        "whole-rectangle",
+        "ignores-the-triangle",
+        "reads-the-height"
+      ]
+    },
+    {
+      "id": "crossing_a",
+      "concept": "crossing",
+      "level": 1,
+      "difficulty": 2,
+      "prompt": "The bike goes at a steady 20 m/s. The car starts at 0 m/s and speeds up by 4 m/s every second.\nThe lines cross when the speeds are equal: time = speed ÷ acceleration.\nWhen do the lines cross?",
+      "options": [
+        "5 s",
+        "80 s",
+        "24 s",
+        "16 s"
+      ],
+      "correct": 0,
+      "explanation": "Time = 20 ÷ 4 = 5 s. At 5 s they have the same speed, not the same place: the bike is ahead.",
+      "tags": [
+        "correct",
+        "crossing-means-same-place",
+        "crossing-means-overtaking",
+        "crossing-means-rest"
+      ]
+    },
+    {
+      "id": "slope_b",
+      "concept": "slope",
+      "level": 2,
+      "difficulty": 2,
+      "prompt": "The bike goes from 0 to 30 m/s in 5 s.\nAcceleration = change in speed ÷ time.\nWhat is the acceleration?",
+      "options": [
+        "6 m/s²",
+        "30 m/s²",
+        "150 m/s²",
+        "0.17 m/s²"
+      ],
+      "correct": 0,
+      "explanation": "Acceleration = 30 ÷ 5 = 6 m/s².",
+      "tags": [
+        "correct",
+        "reads-the-height",
+        "multiplies",
+        "inverts-the-ratio"
+      ]
+    },
+    {
+      "id": "area_b",
+      "concept": "area",
+      "level": 3,
+      "difficulty": 2,
+      "prompt": "The train goes at a steady 25 m/s for 8 s.\nDistance = speed × time.\nHow far does it go?",
+      "options": [
+        "200 m",
+        "33 m",
+        "3.1 m",
+        "25 m"
+      ],
+      "correct": 0,
+      "explanation": "Distance = 25 × 8 = 200 m.",
+      "tags": [
+        "correct",
+        "whole-rectangle",
+        "ignores-the-triangle",
+        "reads-the-height"
+      ]
+    },
+    {
+      "id": "crossing_b",
+      "concept": "crossing",
+      "level": 1,
+      "difficulty": 2,
+      "prompt": "The train goes at a steady 24 m/s. The car starts at 0 m/s and speeds up by 4 m/s every second.\nThe lines cross when the speeds are equal: time = speed ÷ acceleration.\nWhen do the lines cross?",
+      "options": [
+        "6 s",
+        "96 s",
+        "28 s",
+        "20 s"
+      ],
+      "correct": 0,
+      "explanation": "Time = 24 ÷ 4 = 6 s. At 6 s they have the same speed, not the same place: the train is ahead.",
+      "tags": [
+        "correct",
+        "crossing-means-same-place",
+        "crossing-means-overtaking",
+        "crossing-means-rest"
+      ]
+    }
+  ]
+}
