@@ -1,0 +1,116 @@
+{
+  "questions": [
+    {
+      "id": "w1",
+      "concept": "speed_formula",
+      "level": 1,
+      "difficulty": 1,
+      "prompt": "A box takes 5 seconds to move 2 m. What is its speed?",
+      "options": [
+        "0.2 m/s",
+        "0.4 m/s",
+        "0.6 m/s",
+        "0.8 m/s",
+        "1.0 m/s"
+      ],
+      "correct": 1,
+      "explanation": "Speed = distance / time = 2 m / 5 s = 0.4 m/s."
+    },
+    {
+      "id": "w2",
+      "concept": "speed_formula",
+      "level": 1,
+      "difficulty": 1,
+      "prompt": "A box moves 4 m in 4 seconds. What is its speed?",
+      "options": [
+        "0.2 m/s",
+        "0.4 m/s",
+        "0.6 m/s",
+        "0.8 m/s",
+        "1.0 m/s"
+      ],
+      "correct": 4,
+      "explanation": "Speed = distance / time = 4 m / 4 s = 1.0 m/s."
+    },
+    {
+      "id": "w3",
+      "concept": "speed_formula",
+      "level": 1,
+      "difficulty": 2,
+      "prompt": "A box moves 3 m in 5 seconds. What is its speed?",
+      "options": [
+        "0.2 m/s",
+        "0.4 m/s",
+        "0.6 m/s",
+        "0.8 m/s",
+        "1.0 m/s"
+      ],
+      "correct": 2,
+      "explanation": "Speed = distance / time = 3 m / 5 s = 0.6 m/s."
+    },
+    {
+      "id": "w4",
+      "concept": "speed_decimals",
+      "level": 1,
+      "difficulty": 2,
+      "prompt": "A box moves 1.6 m in 2 seconds. What is its speed?",
+      "options": [
+        "0.2 m/s",
+        "0.4 m/s",
+        "0.6 m/s",
+        "0.8 m/s",
+        "1.0 m/s"
+      ],
+      "correct": 3,
+      "explanation": "Speed = distance / time = 1.6 m / 2 s = 0.8 m/s."
+    },
+    {
+      "id": "w5",
+      "concept": "speed_formula",
+      "level": 1,
+      "difficulty": 1,
+      "prompt": "A box moves 2 m in 10 seconds. What is its speed?",
+      "options": [
+        "0.2 m/s",
+        "0.4 m/s",
+        "0.6 m/s",
+        "0.8 m/s",
+        "1.0 m/s"
+      ],
+      "correct": 0,
+      "explanation": "Speed = distance / time = 2 m / 10 s = 0.2 m/s."
+    },
+    {
+      "id": "w6",
+      "concept": "speed_decimals",
+      "level": 1,
+      "difficulty": 3,
+      "prompt": "A box moves 1.2 m in 3 seconds. What is its speed?",
+      "options": [
+        "0.2 m/s",
+        "0.4 m/s",
+        "0.6 m/s",
+        "0.8 m/s",
+        "1.0 m/s"
+      ],
+      "correct": 1,
+      "explanation": "Speed = distance / time = 1.2 m / 3 s = 0.4 m/s."
+    },
+    {
+      "id": "w7",
+      "concept": "speed_decimals",
+      "level": 1,
+      "difficulty": 3,
+      "prompt": "Which speed covers 2 m in 2.5 seconds?",
+      "options": [
+        "0.2 m/s",
+        "0.4 m/s",
+        "0.6 m/s",
+        "0.8 m/s",
+        "1.0 m/s"
+      ],
+      "correct": 3,
+      "explanation": "Speed = distance / time = 2 m / 2.5 s = 0.8 m/s."
+    }
+  ]
+}
