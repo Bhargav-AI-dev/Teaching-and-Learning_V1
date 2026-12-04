@@ -1,0 +1,34 @@
+{
+  "questions": [
+    {
+      "id": "rescue_speed",
+      "concept": "constant_speed",
+      "level": 2,
+      "difficulty": 1,
+      "prompt": "The rocket covered 300 m in 6 s. What speed is needed (m/s)?",
+      "options": ["50 m/s", "294 m/s", "100 m/s"],
+      "correct": 0,
+      "explanation": "Speed = distance / time = 300 / 6 = 50 m/s. The game generates this kind of rescue question with its own numbers."
+    },
+    {
+      "id": "rescue_average",
+      "concept": "uniform_acceleration",
+      "level": 1,
+      "difficulty": 2,
+      "prompt": "The rocket speeds up steadily from rest to 60 m/s. What is its average speed?",
+      "options": ["30 m/s", "60 m/s", "120 m/s"],
+      "correct": 0,
+      "explanation": "Average speed = (0 + 60) / 2 = 30 m/s. The game generates this kind of rescue question with its own numbers."
+    },
+    {
+      "id": "rescue_distance",
+      "concept": "constant_speed",
+      "level": 2,
+      "difficulty": 1,
+      "prompt": "The rocket flies at 40 m/s for 6 s. How far does it go?",
+      "options": ["240 m", "46 m", "340 m"],
+      "correct": 0,
+      "explanation": "Distance = speed x time = 40 x 6 = 240 m. The game generates this kind of rescue question with its own numbers."
+    }
+  ]
+}
