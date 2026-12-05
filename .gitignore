@@ -41,3 +41,17 @@
 Backups/
 Work/
 
+
+# Personalisation agent (Agent/): secrets, local environment, caches
+Agent/.env
+Agent/.venv/
+Agent/.pytest_cache/
+Agent/.qodo/
+**/__pycache__/
+
+# Student data written by the game and the agent (keep roster.json and question_bank.json in git)
+StudentData/students/
+StudentData/class_summary.json
+StudentData/**/*.tmp
+# Gameplay recordings (MotionLab) live in StudentData/students/<id>/recordings/, already ignored above; never commit videos
+StudentData/**/*.mp4
