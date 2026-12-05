@@ -1,0 +1,56 @@
+{
+  "students": [
+    {
+      "id": "s01",
+      "name": "Student 1"
+    },
+    {
+      "id": "s02",
+      "name": "Student 2"
+    },
+    {
+      "id": "s03",
+      "name": "Student 3"
+    },
+    {
+      "id": "student_01",
+      "name": "student_01"
+    },
+    {
+      "id": "student_02",
+      "name": "student_02"
+    },
+    {
+      "id": "student_03",
+      "name": "student_03"
+    },
+    {
+      "id": "student_05",
+      "name": "student_05"
+    },
+    {
+      "id": "student_04",
+      "name": "student_04"
+    },
+    {
+      "id": "student_06",
+      "name": "student_06"
+    },
+    {
+      "id": "student_07",
+      "name": "student_07"
+    },
+    {
+      "id": "student_08",
+      "name": "student_08"
+    },
+    {
+      "id": "student_09",
+      "name": "student_09"
+    },
+    {
+      "id": "student_10",
+      "name": "student_10"
+    }
+  ]
+}
