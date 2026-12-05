@@ -1,7 +1,7 @@
 {
     "name": "TeachingAndLearning.VRLaunch.Runtime",
     "rootNamespace": "TeachingAndLearning.VRLaunch",
-    "references": [ "Unity.XR.Management", "Unity.InputSystem" ],
+    "references": [ "Unity.XR.Management", "Unity.InputSystem", "Unity.XR.CoreUtils", "Unity.TextMeshPro" ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

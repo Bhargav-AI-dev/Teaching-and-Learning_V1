@@ -13,10 +13,10 @@ namespace TeachingAndLearning.VRLaunch
     {
         public GameObject simulator;
 
-        /// <summary>Test hook; null means "ask XRSettings".</summary>
+        /// <summary>Test hook; null means "ask VrSession".</summary>
         public static System.Func<bool> HeadsetOverride;
 
-        public static bool HeadsetActive { get { return HeadsetOverride != null ? HeadsetOverride() : XRSettings.isDeviceActive; } }
+        public static bool HeadsetActive { get { return HeadsetOverride != null ? HeadsetOverride() : VrSession.HeadsetPresent; } }
 
         public bool SimulatorEnabled { get; private set; }
 

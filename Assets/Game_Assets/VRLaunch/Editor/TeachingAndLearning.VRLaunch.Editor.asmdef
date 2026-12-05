@@ -1,7 +1,7 @@
 {
     "name": "TeachingAndLearning.VRLaunch.Editor",
     "rootNamespace": "TeachingAndLearning.VRLaunch.EditorTools",
-    "references": [ "TeachingAndLearning.VRLaunch.Runtime", "Unity.InputSystem", "Unity.XR.CoreUtils", "Unity.XR.Management" ],
+    "references": [ "TeachingAndLearning.VRLaunch.Runtime", "Unity.InputSystem", "Unity.XR.CoreUtils", "Unity.XR.Management", "Unity.XR.OpenXR" ],
     "includePlatforms": [ "Editor" ],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

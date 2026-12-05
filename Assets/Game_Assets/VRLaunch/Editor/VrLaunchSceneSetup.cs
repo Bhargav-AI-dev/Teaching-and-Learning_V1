@@ -65,6 +65,8 @@ namespace TeachingAndLearning.VRLaunch.EditorTools
         {
             var scene = EditorSceneManager.OpenScene(DirectionOrigin, OpenSceneMode.Single);
             if (scene.GetRootGameObjects().Any(g => g.name == RigName)) return "Direction_Origin: rig already present";
+            // It now holds a copy of the Number Line Playground, which brings its own XR Interaction Toolkit rig.
+            if (scene.GetRootGameObjects().Any(g => g.GetComponentInChildren<XROrigin>(true) != null)) return "Direction_Origin: has its own XR Origin";
             var cam = scene.GetRootGameObjects().Select(g => g.GetComponent<Camera>()).FirstOrDefault(c => c != null);
             if (cam == null) return "Direction_Origin: no root camera found";
             var pos = cam.transform.position;
