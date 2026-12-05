@@ -47,7 +47,7 @@ namespace NumberLinePlayground.Level1
         }
 
         public string HintFor(int variant) =>
-            (hint ?? "").Replace("{d}", SideLength(variant).ToString(CultureInfo.InvariantCulture));
+            ActionKey.Say(hint ?? "").Replace("{d}", SideLength(variant).ToString(CultureInfo.InvariantCulture));
     }
 
     /// What one finished level reports back to the flow.

@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
+using TeachingAndLearning.StudentData;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -68,6 +69,13 @@ namespace NumberLinePlayground.Level1
         readonly List<int> wrong = new List<int>();
         readonly int[] attempts = new int[QuizBank.QuestionCount];
 
+        // Student data (StudentData/students/<id>/direction_origin/sessions/*.json). null for a guest: nothing is recorded.
+        public const string ModuleKey = "direction_origin";
+        static readonly string[] QuestionConcepts = { "origin", "direction_sign", "length_between_positions" };
+        RosterEntry student;
+        ModuleSessionLogger logger;
+        int playingLevel, playingRound;
+
         // ---------------------------------------------------------------------------------------------------------
         void Awake()
         {
@@ -75,9 +83,9 @@ namespace NumberLinePlayground.Level1
             if (startButton != null) startButton.onClick.AddListener(() => startPressed = true);
             if (continueButton != null) continueButton.onClick.AddListener(() => continuePressed = true);
             if (resultButton != null) resultButton.onClick.AddListener(() => resultPressed = true);
-            // G presses these too, so a level can be played from the keyboard alone.
-            Label(startButton, "START  (G)");
-            Label(continueButton, "CONTINUE  (G)");
+            // G (A or X on a Quest controller) presses these too, so a level can be played without pointing.
+            Label(startButton, "START  (" + ActionKey.Name + ")");
+            Label(continueButton, "CONTINUE  (" + ActionKey.Name + ")");
             for (int i = 0; i < optionButtons.Length; i++)
             {
                 int k = i;
@@ -92,27 +100,34 @@ namespace NumberLinePlayground.Level1
             if (label != null) label.text = text;
         }
 
-        static bool GPressed()
-        {
-            var keyboard = UnityEngine.InputSystem.Keyboard.current;
-            return keyboard != null && keyboard.gKey.wasPressedThisFrame;
-        }
+        static bool GPressed() => ActionKey.PressedThisFrame();
 
         void OnDestroy()
         {
             if (level != null) level.Completed -= OnLevelCompleted;
+            logger?.End(SessionStatus.Incomplete);
         }
 
-        // Started here rather than in Awake, so every other script has woken up first.
+        void OnApplicationQuit() => logger?.End(SessionStatus.Incomplete);
+
+        // Started here rather than in Awake, so every other script has woken up first. The student is known first
+        // (picked by Motion Lab, or asked in the headset when a class roster exists), as in the other modules.
         void Start()
         {
-            StartCoroutine(Run());
+            StudentPrompt.WhenChosen(who =>
+            {
+                student = who;
+                StartCoroutine(Run());
+            });
         }
 
         void OnLevelCompleted(LevelStats stats)
         {
             lastStats = stats;
             levelDone = true;
+            logger?.Attempt(playingLevel, "round" + playingRound, true, "", false,
+                new NamedValue("stars", stats.stars), new NamedValue("pathMeters", stats.path),
+                new NamedValue("displacementMeters", stats.displacement));
         }
 
         // ---- the sequence -------------------------------------------------------------------------------------
@@ -121,6 +136,7 @@ namespace NumberLinePlayground.Level1
             int levelCount = Concept.Levels.Length;
             while (true)                                       // PLAY AGAIN begins the topic over
             {
+                if (logger == null || !logger.Open) logger = ModuleSessionLogger.Begin(ModuleKey, student);   // one session per play-through
                 System.Array.Clear(attempts, 0, attempts.Length);
                 level.Configure(Concept.Levels[0], 0);         // the scene behind the topic name is already Level 1
                 yield return ShowTopic();
@@ -138,7 +154,11 @@ namespace NumberLinePlayground.Level1
                     yield return Quiz(toAsk, round);
                     int firstToReplay = RetryRules.FirstLevelToReplay(wrong.Count, levelCount);
                     yield return ShowQuizResult(toAsk.Count, wrong.Count, firstToReplay, levelCount);
-                    if (firstToReplay == 0) break;             // all right: on to the next topic
+                    if (firstToReplay == 0)                    // all right: on to the next topic
+                    {
+                        logger?.End(SessionStatus.Ended);
+                        break;
+                    }
 
                     toPlay = RetryRules.LevelsToPlay(firstToReplay, levelCount);
                     toAsk = new List<int>(wrong);              // only what was missed is asked again
@@ -172,6 +192,9 @@ namespace NumberLinePlayground.Level1
             yield return Dismiss(slidePanel);
 
             levelDone = false;
+            playingLevel = config.number - 1;
+            playingRound = round;
+            logger?.LevelStarted();
             level.BeginPlay();
             yield return new WaitUntil(() => levelDone);
 
@@ -206,10 +229,16 @@ namespace NumberLinePlayground.Level1
         IEnumerator Quiz(List<int> ask, int round)
         {
             wrong.Clear();
+            var ids = new List<string>();
+            var concepts = new List<string>();
+            var prompts = new List<string>();
+            var answers = new List<int>();
+            var rights = new List<int>();
             for (int i = 0; i < ask.Count; i++)
             {
                 int q = ask[i];
                 var question = QuizBank.Get(q, attempts[q]);
+                string id = "q" + (q + 1) + (attempts[q] > 0 ? "b" : "a");   // b: the second wording, asked on a retry
                 var order = QuizBank.Order(q * 17 + attempts[q] * 5 + round * 3 + 1, question.options.Length);
                 attempts[q]++;
 
@@ -223,10 +252,17 @@ namespace NumberLinePlayground.Level1
                 }
                 chosen = -1;
                 if (i == 0) yield return Present(quizPanel);
+                logger?.QuestionShown(id);
                 yield return new WaitUntil(() => chosen >= 0);
 
                 int right = System.Array.IndexOf(order, 0);    // options are written with the right one first
                 bool correct = chosen == right;
+                logger?.AnswerPicked(id, chosen);
+                ids.Add(id);
+                concepts.Add(q < QuestionConcepts.Length ? QuestionConcepts[q] : "");
+                prompts.Add(question.prompt);
+                answers.Add(chosen);
+                rights.Add(right);
                 optionButtons[right].image.color = OptionRight;
                 if (!correct)
                 {
@@ -236,6 +272,7 @@ namespace NumberLinePlayground.Level1
                 quizFeedback.text = (correct ? "Correct!  " : "Not quite.  ") + question.explanation;
                 yield return new WaitForSecondsRealtime(feedbackSeconds);
             }
+            logger?.Quiz(ids, concepts, prompts, answers, rights, "round" + round);
             yield return Dismiss(quizPanel);
         }
 
@@ -265,7 +302,7 @@ namespace NumberLinePlayground.Level1
         {
             resultTitle.text = "Next topic";
             resultMessage.text = Concept.NextTopicName;
-            resultButtonText.text = "PLAY AGAIN  (G)";
+            resultButtonText.text = "PLAY AGAIN  (" + ActionKey.Name + ")";
             resultButton.gameObject.SetActive(true);
             resultPressed = false;
             yield return Present(resultPanel);

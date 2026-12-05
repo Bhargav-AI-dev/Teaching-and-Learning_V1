@@ -322,6 +322,7 @@ public static class NumberLinePlaygroundBuilder
         EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(NewScenePath, true) }.Concat(otherScenes).ToArray();
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
+        MirrorToDirectionOrigin();
 
         Selection.activeGameObject = root.gameObject;
         SceneView.lastActiveSceneView?.FrameSelected();
@@ -330,6 +331,21 @@ public static class NumberLinePlaygroundBuilder
     }
 
     // ---------- helpers ----------
+
+    const string DirectionOriginPath = "Assets/Scenes/Direction_Origin.unity";
+
+    /// Direction_Origin is the topic's scene in the lesson list but held only the bare landscape. It gets an exact copy of the
+    /// playground on every build; its own .meta (GUID) is kept, so Build Settings and anything else pointing at it still work.
+    [MenuItem("Tools/Number Line Playground/Copy Playground Into Direction_Origin")]
+    public static void MirrorToDirectionOrigin()
+    {
+        if (!File.Exists(NewScenePath)) { Debug.LogError("Number Line Playground: " + NewScenePath + " does not exist; build it first."); return; }
+        var open = EditorSceneManager.GetSceneByPath(DirectionOriginPath);
+        if (open.IsValid() && open.isDirty) { Debug.LogWarning("Number Line Playground: Direction_Origin has unsaved changes, not overwritten."); return; }
+        File.Copy(NewScenePath, DirectionOriginPath, true);
+        AssetDatabase.ImportAsset(DirectionOriginPath, ImportAssetOptions.ForceUpdate);
+        Debug.Log("Number Line Playground copied into " + DirectionOriginPath);
+    }
 
     /// Demo_07 ships with no colliders at all. Give every terrain mesh a real MeshCollider
     /// (permanently — this is what lets the XR rig's CharacterController stand on the ground

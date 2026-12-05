@@ -364,11 +364,7 @@ namespace NumberLinePlayground.Level1
         }
 
         // ---- G on the keyboard: pick up, carry, put down ------------------------------------------------------
-        static bool KeyPressed()
-        {
-            var keyboard = UnityEngine.InputSystem.Keyboard.current;
-            return keyboard != null && keyboard.gKey.wasPressedThisFrame;
-        }
+        static bool KeyPressed() => ActionKey.PressedThisFrame();
 
         void KeyboardToggle()
         {
@@ -449,7 +445,7 @@ namespace NumberLinePlayground.Level1
         void UpdatePrompt()
         {
             if (promptText == null) return;
-            string now = PromptNow();
+            string now = ActionKey.Say(PromptNow());   // "press G" on the desktop, "press A" in a headset
             if (now == shownPrompt) return;
             shownPrompt = now;
             promptText.text = now;
@@ -1159,7 +1155,7 @@ namespace NumberLinePlayground.Level1
         void Toast(string message, float seconds)
         {
             if (toastText == null || toastBox == null) return;
-            toastText.text = message;
+            toastText.text = ActionKey.Say(message);
             toastBox.SetActive(true);
             toastUntil = Time.unscaledTime + seconds;
         }
