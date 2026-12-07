@@ -1,0 +1,26 @@
+{
+    "name": "NumberSmash.Tests.PlayMode",
+    "rootNamespace": "DistanceDisplacement.NumberSmash.Tests",
+    "references": [
+        "NumberSmash.Runtime",
+        "TeachingAndLearning.StudentData",
+        "Unity.XR.CoreUtils",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
