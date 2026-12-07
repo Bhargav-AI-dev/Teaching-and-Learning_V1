@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Collections.Generic;
+using TeachingAndLearning.StudentData;
 using TMPro;
 using UnityEngine;
 
@@ -9,11 +11,18 @@ namespace TeachingAndLearning.RestAndMotion
     /// 1 Which lift is moving? (watch two lifts from the plaza outside),
     /// 2 Inside the moving lift (ride, then: at rest relative to the lift?),
     /// 3 Emergency free fall (who moved relative to the ground?).
-    /// A wrong answer explains and replays the level's scene; a right answer fades to the next level.
+    /// A wrong answer explains and replays the level's scene, then asks a new question on the same idea: the next wording,
+    /// Level 1 with a freshly picked moving lift, Levels 2-3 with the buttons reshuffled so the right one changes place.
+    /// A right answer fades to the next level.
+    /// Every answer is logged for the personalisation agent. At session start the game reads the student's plan
+    /// (StudentData/students/&lt;id&gt;/rest_and_motion/plan.json, RestMotionPlan.cs): a difficulty tier per level
+    /// (RestMotionRules), the start level and 3 concept questions asked after Level 3. No plan, a guest or an unreadable
+    /// plan: tier 1 everywhere from Level 1 and no concept questions (the game as it was).
     /// </summary>
     public sealed class ElevatorVRLesson : MonoBehaviour
     {
-        public enum Stage { L1Intro, L1Watch, L1Ask, L2Intro, L2Ride, L2Ask, L3Intro, L3Fall, L3Ask, Complete }
+        public enum Stage { L1Intro, L1Watch, L1Ask, L2Intro, L2Ride, L2Ask, L3Intro, L3Fall, L3Ask, Quiz, Complete }
+        public const string ModuleKey = "rest_and_motion";
 
         [Header("World")]
         public LiftCar car;
@@ -58,8 +67,23 @@ namespace TeachingAndLearning.RestAndMotion
         public bool Fading => fadePhase != 0;
         public float MovingLiftHeight { get; private set; }
         public ElevatorVRInteractable Landmark => null;
+        public ModuleSessionLogger Logger { get; private set; }
+        /// <summary>The checked plan of this session (defaults without one).</summary>
+        public RestMotionActivePlan ActivePlan => plan;
+        /// <summary>The reference asked about in a level's current question (RestMotionRules: 0 standard, 1 the other).</summary>
+        public int Frame(int level) => level >= 0 && level < frame.Length ? frame[level] : 0;
+        public int QuizScore { get; private set; }
+
+        // Each level's question wordings, captions, right answers and failure codes per tier: RestMotionRules.
+        RestMotionActivePlan plan = RestMotionActivePlan.Default();
+        readonly int[] frame = new int[3];
+        int quizIndex;
+        readonly List<int> quizAnswers = new List<int>();
 
         readonly bool[] firstTry = { true, true, true };
+        readonly int[] asks = new int[3];           // questions asked per level: picks the wording
+        readonly int[] slotAnswer = { 0, 1, 2 };    // the answer behind each button
+        readonly System.Random shuffle = new System.Random();
         Vector3 cabinRigPosition;
         Quaternion cabinRigRotation;
         Bounds cabinWalk;
@@ -67,6 +91,9 @@ namespace TeachingAndLearning.RestAndMotion
         float liftABase, liftBBase;
         float watchTime;
         int rideFrom = -1;
+        int rideFloors;
+        RosterEntry student;
+        bool studentKnown;
         float waitTimer;
         Action afterWait;
         int fadePhase;
@@ -79,7 +106,35 @@ namespace TeachingAndLearning.RestAndMotion
         static readonly Color Pending = new Color(0.2f, 0.24f, 0.32f);
 
         void Awake() { InitializeLesson(); }
+        void Start() { StudentPrompt.WhenChosen(UseStudent); }
         void Update() { Tick(Time.deltaTime); }
+        void OnApplicationQuit() { Logger?.End(SessionStatus.Incomplete); }
+        void OnDestroy() { Logger?.End(SessionStatus.Incomplete); }
+
+        /// <summary>Who is playing (null: a guest, never recorded). Starts their session with their plan.</summary>
+        public void UseStudent(RosterEntry who)
+        {
+            student = who;
+            studentKnown = true;
+            ResetGame();
+        }
+
+        /// <summary>A new session: reads the student's plan (every session start, so PLAY AGAIN picks up a new one).</summary>
+        void NewSession()
+        {
+            Logger?.End(SessionStatus.Incomplete);
+            plan = RestMotionPlanLoader.Load(student) ?? RestMotionActivePlan.Default();
+            Logger = ModuleSessionLogger.Begin(ModuleKey, student, plan.planId, plan.startLevel);
+            Logger?.LevelStarted();
+        }
+
+        int Tier(int level) => plan.Tier(level);
+
+        /// <summary>The variant logged for a level at tier 1: Level 1 the lift that moved.</summary>
+        public static string VariantId(int level, bool movingIsB) => RestMotionRules.VariantId(level, 1, 0, movingIsB);
+
+        /// <summary>The failure code of a tier-1 answer ("" when right), as the agent's rest_and_motion module reads it.</summary>
+        public static string WrongReason(int level, int answer, bool movingIsB) => RestMotionRules.WrongReason(level, 1, 0, answer, movingIsB);
 
         public void InitializeLesson()
         {
@@ -105,12 +160,23 @@ namespace TeachingAndLearning.RestAndMotion
         /// <summary>Back to Level 1 at once (no fade).</summary>
         public void ResetGame()
         {
+            if (studentKnown) NewSession();
             Score = 0;
-            for (int i = 0; i < firstTry.Length; i++) firstTry[i] = true;
+            QuizScore = 0;
+            quizIndex = 0;
+            quizAnswers.Clear();
+            for (int i = 0; i < firstTry.Length; i++) { firstTry[i] = true; asks[i] = 0; frame[i] = 0; }
             waitTimer = 0f; afterWait = null;
             if (fadePhase != 1) { fadePhase = 0; if (fade != null) fade.SetAlpha(0f); }
             if (fall != null) fall.Clear();
-            EnterLevel1();
+            SetLift(liftA, liftABase, 0f);
+            SetLift(liftB, liftBBase, 0f);
+            switch (plan.startLevel)
+            {
+                case 1: EnterLevel2(); break;
+                case 2: EnterLevel3(); break;
+                default: EnterLevel1(); break;
+            }
         }
 
         // ---------------- per-frame ----------------
@@ -142,7 +208,7 @@ namespace TeachingAndLearning.RestAndMotion
             {
                 watchTime += dt;
                 AnimateTwinLifts();
-                if (CurrentStage == Stage.L1Watch && watchTime >= 3f) AskLevel1();
+                if (CurrentStage == Stage.L1Watch && watchTime >= RestMotionRules.WatchSeconds(Tier(0))) AskLevel1();
             }
             if (CurrentStage == Stage.L3Fall && fall != null) fall.Step(dt);
         }
@@ -170,25 +236,33 @@ namespace TeachingAndLearning.RestAndMotion
             SetLift(liftA, liftABase, 0f);
             SetLift(liftB, liftBBase, 0f);
             HidePopup();
+            Logger?.LevelStarted();
             CurrentStage = Stage.L1Watch;
             SetBoard("Watch Lift A and Lift B.", "");
+        }
+
+        /// <summary>Which lift moves: random (or the test's forced lift). Picked again for every replay after a wrong answer.</summary>
+        void PickMovingLift() { MovingIsB = forcedMovingLift >= 0 ? forcedMovingLift == 1 : UnityEngine.Random.value > 0.5f; }
+
+        void RewatchLevel1()
+        {
+            PickMovingLift();
+            StartLevel1Watch();
         }
 
         void AskLevel1()
         {
             CurrentStage = Stage.L1Ask;
-            ShowQuestion("LEVEL 1", "Which lift is in motion?", "LIFT A", "LIFT B", null);
+            frame[0] = 0;
+            Ask(0, RestMotionRules.Prompt(0, Tier(0), 0, asks[0]), RestMotionRules.Captions(0, 0, asks[0], 0), false);
         }
 
         void AnimateTwinLifts()
         {
-            const float rise = 10f, hold = 1.5f;
-            float cycle = Mathf.Repeat(watchTime, 2f * (rise + hold));
-            float s = cycle < rise ? cycle / rise : cycle < rise + hold ? 1f : cycle < 2f * rise + hold ? 1f - (cycle - rise - hold) / rise : 0f;
-            s = s * s * (3f - 2f * s);
-            MovingLiftHeight = s * twinLiftTravel;
-            SetLift(MovingIsB ? liftB : liftA, MovingIsB ? liftBBase : liftABase, MovingLiftHeight);
-            SetLift(MovingIsB ? liftA : liftB, MovingIsB ? liftABase : liftBBase, 0f);
+            RestMotionRules.LiftHeights(Tier(0), watchTime, twinLiftTravel, out float moving, out float other);
+            MovingLiftHeight = moving;
+            SetLift(MovingIsB ? liftB : liftA, MovingIsB ? liftBBase : liftABase, moving);
+            SetLift(MovingIsB ? liftA : liftB, MovingIsB ? liftABase : liftBBase, other);
         }
 
         static void SetLift(Transform lift, float baseY, float height)
@@ -214,6 +288,7 @@ namespace TeachingAndLearning.RestAndMotion
         {
             rideFrom = -1;
             HidePopup();
+            Logger?.LevelStarted();
             CurrentStage = Stage.L2Ride;
             SetBoard("Press any floor button at least 2 floors away and ride.", "Watch the panel beside you while the city slides past.");
         }
@@ -228,9 +303,15 @@ namespace TeachingAndLearning.RestAndMotion
             if (CurrentStage != Stage.L2Ride) return;
             if (rideFrom >= 0 && Mathf.Abs(floor - rideFrom) >= 2)
             {
+                rideFloors = Mathf.Abs(floor - rideFrom);
                 rideFrom = -1;
                 SetBoard("Floor " + LiftCar.FloorName(floor) + ".", "");
-                Wait(1.5f, () => { CurrentStage = Stage.L2Ask; ShowQuestion("LEVEL 2", "While the lift was moving, were you at rest or in motion relative to the LIFT?", "AT REST", "IN MOTION", null); });
+                Wait(1.5f, () =>
+                {
+                    CurrentStage = Stage.L2Ask;
+                    frame[1] = RestMotionRules.PickFrame(1, Tier(1), shuffle.Next);
+                    Ask(1, RestMotionRules.Prompt(1, Tier(1), frame[1], asks[1]), RestMotionRules.Captions(1, frame[1], asks[1], rideFloors), true);
+                });
             }
             else
             {
@@ -254,6 +335,7 @@ namespace TeachingAndLearning.RestAndMotion
         void StartFall()
         {
             HidePopup();
+            Logger?.LevelStarted();
             CurrentStage = Stage.L3Fall;
             SetBoard("EMERGENCY! The cable has snapped!", "The lift falls freely. Watch the city and the loose ball and clipboard.");
             if (fall != null) fall.Begin();
@@ -263,31 +345,73 @@ namespace TeachingAndLearning.RestAndMotion
         {
             if (car != null) car.EndEmergency(0);
             SetBoard("The safety brakes stopped the lift at the ground floor.", "");
-            Wait(1f, () => { CurrentStage = Stage.L3Ask; ShowQuestion("LEVEL 3", "During the fall, who was in motion relative to the GROUND?", "LIFT", "PERSON", "BOTH"); });
+            Wait(1f, () =>
+            {
+                CurrentStage = Stage.L3Ask;
+                frame[2] = RestMotionRules.PickFrame(2, Tier(2), shuffle.Next);
+                Ask(2, RestMotionRules.Prompt(2, Tier(2), frame[2], asks[2]), RestMotionRules.Captions(2, frame[2], asks[2], 0), true);
+            });
         }
 
         // ---------------- answers ----------------
-        void Answer(int index)
+        /// <summary>The right answer of a level's current question, as logged (RestMotionRules.RightAnswer).</summary>
+        public int RightAnswer(int level) => RestMotionRules.RightAnswer(level, frame[level], MovingIsB);
+
+        /// <summary>The button showing an answer (-1 when not shown).</summary>
+        public int SlotFor(int answer) => Array.IndexOf(slotAnswer, answer);
+
+        /// <summary>
+        /// Shows a level's question with its captions (listed by answer). The first ask keeps the listed order; a retry with
+        /// `reshuffle` mixes the buttons so the right answer sits on a different button than last time.
+        /// </summary>
+        void Ask(int level, string question, string[] captions, bool reshuffle)
+        {
+            int n = captions.Length, right = RightAnswer(level), before = SlotFor(right);
+            for (int i = 0; i < slotAnswer.Length; i++) slotAnswer[i] = i;
+            if (reshuffle && asks[level] > 0 && n > 1)
+            {
+                do
+                {
+                    for (int i = n - 1; i > 0; i--) { int j = shuffle.Next(i + 1); int t = slotAnswer[i]; slotAnswer[i] = slotAnswer[j]; slotAnswer[j] = t; }
+                } while (SlotFor(right) == before);
+            }
+            asks[level]++;
+            var shown = new string[3];
+            for (int i = 0; i < n; i++) shown[i] = captions[slotAnswer[i]];
+            ShowQuestion("LEVEL " + (level + 1), question, shown[0], shown[1], shown[2]);
+        }
+
+        void Answer(int slot)
         {
             if (AnswerLocked) return;
-            switch (CurrentStage)
+            int index = slot >= 0 && slot < slotAnswer.Length ? slotAnswer[slot] : slot;
+            if (CurrentStage == Stage.Quiz) { AnswerQuiz(index); return; }
+            if (CurrentStage != Stage.L1Ask && CurrentStage != Stage.L2Ask && CurrentStage != Stage.L3Ask) return;
+            LogAnswer(index);
+            int level = CurrentStage == Stage.L1Ask ? 0 : CurrentStage == Stage.L2Ask ? 1 : 2;
+            string message = RestMotionRules.Feedback(level, Tier(level), frame[level], index, MovingIsB, rideFloors);
+            bool right = index == RightAnswer(level);
+            switch (level)
             {
-                case Stage.L1Ask:
-                {
-                    string moving = MovingIsB ? "Lift B" : "Lift A", still = MovingIsB ? "Lift A" : "Lift B";
-                    if (index == (MovingIsB ? 1 : 0)) Correct(0, "Correct! " + moving + " changes its position compared with the building, so it is in motion. " + still + " stays where it is: at rest.", EnterLevel2);
-                    else Wrong(0, "Look again: " + still + " is not changing its position compared with the building. Watch both lifts once more.", StartLevel1Watch);
-                    break;
-                }
-                case Stage.L2Ask:
-                    if (index == 0) Correct(1, "Correct! Relative to the lift you were AT REST. But you AND the lift were both moving relative to the building.", EnterLevel3);
-                    else Wrong(1, "The panel and the walls stayed the same distance from you during the whole ride, so relative to the lift you did not move. Ride again and watch the panel.", StartLevel2Ride);
-                    break;
-                case Stage.L3Ask:
-                    if (index == 2) Correct(2, "Correct! BOTH the lift and the person fell relative to the ground. Relative to the lift the person was at rest, which is why the loose things floated along with you.", ShowComplete);
-                    else Wrong(2, (index == 0 ? "You were inside the lift and fell with it, so the person moved too." : "The lift moved as well: it fell from floor 12 to the ground.") + " Watch the fall again.", ReplayFall);
-                    break;
+                case 0: if (right) Correct(0, message, EnterLevel2); else Wrong(0, message, RewatchLevel1); break;
+                case 1: if (right) Correct(1, message, EnterLevel3); else Wrong(1, message, StartLevel2Ride); break;
+                default: if (right) Correct(2, message, FinishLevels); else Wrong(2, message, ReplayFall); break;
             }
+        }
+
+        void LogAnswer(int index)
+        {
+            if (Logger == null) return;
+            int level = CurrentStage == Stage.L1Ask ? 0 : CurrentStage == Stage.L2Ask ? 1 : 2;
+            int tier = Tier(level);
+            string reason = RestMotionRules.WrongReason(level, tier, frame[level], index, MovingIsB);
+            string variant = RestMotionRules.VariantId(level, tier, frame[level], MovingIsB);
+            var answer = new NamedValue("answer", index);
+            var wording = new NamedValue("wording", (asks[level] - 1) % RestMotionRules.Wordings);   // every level has three wordings
+            var tierValue = new NamedValue("tier", tier);
+            if (level == 0) Logger.Attempt(level, variant, reason == "", reason, false, answer, wording, tierValue, new NamedValue("watchSeconds", Mathf.Round(watchTime * 10f) / 10f));
+            else if (level == 1) Logger.Attempt(level, variant, reason == "", reason, false, answer, wording, tierValue, new NamedValue("floors", rideFloors));
+            else Logger.Attempt(level, variant, reason == "", reason, false, answer, wording, tierValue);
         }
 
         void Correct(int level, string message, Action next)
@@ -298,7 +422,7 @@ namespace TeachingAndLearning.RestAndMotion
             SetPopupFeedback(message, new Color(0.45f, 1f, 0.55f));
             if (car != null) car.PlayChime();
             Refresh();
-            Wait(level == 2 ? 3.5f : 4f, () => { if (next == ShowComplete) next(); else FadeThen(next); });
+            Wait(level == 2 ? 3.5f : 4f, () => { if (level == 2) next(); else FadeThen(next); });
         }
 
         void Wrong(int level, string message, Action replay)
@@ -317,14 +441,73 @@ namespace TeachingAndLearning.RestAndMotion
             StartFall();
         }
 
+        /// <summary>After Level 3: the plan's concept questions, or straight to the score card.</summary>
+        void FinishLevels()
+        {
+            if (plan.questions.Count >= RestMotionPlanLoader.QuestionCount) StartQuiz();
+            else ShowComplete();
+        }
+
+        // ---------------- concept questions (from the plan) ----------------
+        void StartQuiz()
+        {
+            quizIndex = 0;
+            quizAnswers.Clear();
+            QuizScore = 0;
+            CurrentStage = Stage.Quiz;
+            AskQuiz();
+        }
+
+        void AskQuiz()
+        {
+            var q = plan.questions[quizIndex];
+            for (int i = 0; i < slotAnswer.Length; i++) slotAnswer[i] = i;   // the bank already varies where the right option sits
+            Logger?.QuestionShown(q.id);
+            ShowQuestion("CONCEPT CHECK " + (quizIndex + 1) + " OF " + plan.questions.Count, q.prompt,
+                q.options.Length > 0 ? q.options[0] : null, q.options.Length > 1 ? q.options[1] : null, q.options.Length > 2 ? q.options[2] : null);
+        }
+
+        void AnswerQuiz(int index)
+        {
+            var q = plan.questions[quizIndex];
+            Logger?.AnswerPicked(q.id, index);
+            quizAnswers.Add(index);
+            bool right = index == q.correct;
+            if (right) QuizScore++;
+            AnswerLocked = true;
+            SetAnswersVisible(false);
+            SetPopupFeedback((right ? "Correct! " : "The answer is " + q.options[q.correct] + ". ") + q.explanation,
+                right ? new Color(0.45f, 1f, 0.55f) : new Color(1f, 0.75f, 0.35f));
+            if (right && car != null) car.PlayChime();
+            Refresh();
+            Wait(right ? 3.5f : 5f, () =>
+            {
+                quizIndex++;
+                if (quizIndex < plan.questions.Count) AskQuiz();
+                else { LogQuiz(); ShowComplete(); }
+            });
+        }
+
+        void LogQuiz()
+        {
+            if (Logger == null) return;
+            var ids = new List<string>(); var concepts = new List<string>(); var prompts = new List<string>(); var rights = new List<int>();
+            foreach (var q in plan.questions) { ids.Add(q.id); concepts.Add(q.concept); prompts.Add(q.prompt); rights.Add(q.correct); }
+            Logger.Quiz(ids, concepts, prompts, quizAnswers, rights, "final");
+        }
+
+        int LevelsPlayed => 3 - plan.startLevel;
+
         void ShowComplete()
         {
             CurrentStage = Stage.Complete;
-            string Mark(int i) => firstTry[i] ? "first try" : "after a retry";
-            ShowIntro("GAME COMPLETE - Score " + Score + " / 3",
-                "Level 1: " + Mark(0) + "\nLevel 2: " + Mark(1) + "\nLevel 3: " + Mark(2) +
+            Logger?.End(SessionStatus.Ended);
+            string Mark(int i) => i < plan.startLevel ? "skipped (mastered before)" : firstTry[i] ? "first try" : "after a retry";
+            string check = quizAnswers.Count > 0 ? "\nConcept check: " + QuizScore + " / " + quizAnswers.Count : "";
+            ShowIntro("GAME COMPLETE - Score " + Score + " / " + LevelsPlayed,
+                "Level 1: " + Mark(0) + "\nLevel 2: " + Mark(1) + "\nLevel 3: " + Mark(2) + check +
                 "\nMotion depends on the reference point: at rest relative to the lift, moving relative to the building and the ground.", "PLAY AGAIN");
-            SetBoard("Game complete: " + Score + " / 3 first try.", "Ride the lift freely, or press PLAY AGAIN.");
+            SetBoard("Game complete: " + Score + " / " + LevelsPlayed + " first try.", "Ride the lift freely, or press PLAY AGAIN.");
         }
 
         // ---------------- input ----------------
@@ -335,8 +518,8 @@ namespace TeachingAndLearning.RestAndMotion
             if (Fading) return false;
             switch (target.action)
             {
-                case ElevatorVRInteractable.Action.Answer: return !AnswerLocked && (CurrentStage == Stage.L1Ask || CurrentStage == Stage.L2Ask || CurrentStage == Stage.L3Ask);
-                case ElevatorVRInteractable.Action.Ready: return popup != null && popup.activeSelf && startButton != null && startButton.gameObject.activeSelf;
+                case ElevatorVRInteractable.Action.Answer: return !AnswerLocked && (CurrentStage == Stage.L1Ask || CurrentStage == Stage.L2Ask || CurrentStage == Stage.L3Ask || CurrentStage == Stage.Quiz);
+                case ElevatorVRInteractable.Action.Ready: return !StudentPrompt.IsOpen && popup != null && popup.activeSelf && startButton != null && startButton.gameObject.activeSelf;
                 case ElevatorVRInteractable.Action.Replay: return true;
                 case ElevatorVRInteractable.Action.Bell: return true;
                 case ElevatorVRInteractable.Action.Landmark: return false;
@@ -363,7 +546,7 @@ namespace TeachingAndLearning.RestAndMotion
                 case ElevatorVRInteractable.Action.Ready:
                     switch (CurrentStage)
                     {
-                        case Stage.L1Intro: MovingIsB = forcedMovingLift >= 0 ? forcedMovingLift == 1 : UnityEngine.Random.value > 0.5f; StartLevel1Watch(); break;
+                        case Stage.L1Intro: PickMovingLift(); StartLevel1Watch(); break;
                         case Stage.L2Intro: StartLevel2Ride(); break;
                         case Stage.L3Intro: StartFall(); break;
                         case Stage.Complete: FadeThen(ResetGame); break;
@@ -475,7 +658,8 @@ namespace TeachingAndLearning.RestAndMotion
                 if (stepLabels != null && i < stepLabels.Length && stepLabels[i] != null)
                     stepLabels[i].color = i == level ? Color.white : i < level ? new Color(0.7f, 0.9f, 0.75f) : new Color(0.55f, 0.6f, 0.7f);
             }
-            SetText(progress, (level < 3 ? "LEVEL " + (level + 1) + " OF 3" : "COMPLETE") + "   |   SCORE " + Score + " / 3");
+            string stage = level < 3 ? "LEVEL " + (level + 1) + " OF 3" : CurrentStage == Stage.Quiz ? "CONCEPT CHECK" : "COMPLETE";
+            SetText(progress, stage + "   |   SCORE " + Score + " / " + LevelsPlayed);
             if (targets != null) foreach (var t in targets) if (t != null) t.RefreshVisual();
         }
 

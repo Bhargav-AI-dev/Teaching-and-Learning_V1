@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using TeachingAndLearning.StudentData;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -13,7 +14,9 @@ using Act = TeachingAndLearning.RestAndMotion.ElevatorVRInteractable.Action;
 
 namespace TeachingAndLearning.RestAndMotion.Editor
 {
-    /// <summary>Play Mode checks for the lift and the lesson. Run: Unity -batchmode -executeMethod ...ElevatorVRChecks.BatchPlayChecks</summary>
+    /// <summary>Play Mode checks for the lift and the lesson. Run: Unity -batchmode -executeMethod ...ElevatorVRChecks.BatchPlayChecks,
+    /// or Tools > Rest and Motion > Run Play Checks in an open editor (the report is written to Work/RestAndMotion/VR).
+    /// The session log is written to a scratch StudentData folder, never the real one.</summary>
     public static class ElevatorVRChecks
     {
         const string Report = "Work/RestAndMotion/VR/play-validation.txt";
@@ -27,10 +30,29 @@ namespace TeachingAndLearning.RestAndMotion.Editor
         static readonly List<int> arrivals = new List<int>();
         static bool previousOptionsEnabled;
         static EnterPlayModeOptions previousOptions;
+        static bool exitWhenDone;
+        static string previousRoot;
+        const string ScratchData = "Work/RestAndMotion/VR/StudentData";
+        const string CheckStudent = "check-student";
 
-        public static void BatchPlayChecks()
+        public static void BatchPlayChecks() => Run(true);
+
+        [MenuItem("Tools/Rest and Motion/Run Play Checks")]
+        public static void RunPlayChecks()
         {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            Run(false);
+        }
+
+        static void Run(bool exit)
+        {
+            exitWhenDone = exit;
             EditorSceneManager.OpenScene("Assets/Scenes/Rest_and_Motion.unity");
+            if (Directory.Exists(ScratchData)) Directory.Delete(ScratchData, true);
+            Directory.CreateDirectory(ScratchData);
+            previousRoot = StudentDataStore.Root;
+            StudentDataStore.Root = Path.GetFullPath(ScratchData);
+            CurrentStudent.Set(null);   // no WHO IS PLAYING? panel: Setup chooses the student itself
             phase = 0;
             failure = null;
             log.Clear();
@@ -72,8 +94,9 @@ namespace TeachingAndLearning.RestAndMotion.Editor
                     case 13: Level3Fall(); break;
                     case 14: Level3Wrong(); break;
                     case 15: Level3Right(); break;
-                    case 16: PlayAgain(); break;
-                    case 17:
+                    case 16: SessionLogged(); break;
+                    case 17: PlayAgain(); break;
+                    case 18:
                         log.AppendLine("Headset hardware, real controller input and on-device frame rate were not tested.");
                         File.WriteAllText(Report, log.ToString());
                         EditorApplication.isPlaying = false;
@@ -83,7 +106,11 @@ namespace TeachingAndLearning.RestAndMotion.Editor
                         EditorApplication.update -= Check;
                         EditorSettings.enterPlayModeOptionsEnabled = previousOptionsEnabled;
                         EditorSettings.enterPlayModeOptions = previousOptions;
-                        EditorApplication.Exit(failure == null ? 0 : 1);
+                        StudentDataStore.Root = previousRoot;
+                        CurrentStudent.Clear();
+                        if (exitWhenDone) EditorApplication.Exit(failure == null ? 0 : 1);
+                        else if (failure == null) Debug.Log("[Rest and Motion] play checks passed: " + Report);
+                        else Debug.LogError("[Rest and Motion] play checks failed: Work/RestAndMotion/VR/play-error.txt");
                         return;
                 }
                 phase++;
@@ -93,7 +120,7 @@ namespace TeachingAndLearning.RestAndMotion.Editor
                 failure = exception.ToString();
                 File.WriteAllText("Work/RestAndMotion/VR/play-error.txt", log + "\nFAIL in phase " + phase + ": " + failure);
                 Debug.LogException(exception);
-                phase = 18;
+                phase = 19;
                 EditorApplication.isPlaying = false;
             }
         }
@@ -111,6 +138,8 @@ namespace TeachingAndLearning.RestAndMotion.Editor
             car.enabled = false;
             lesson.forcedMovingLift = 1;
             car.Arrived += floor => arrivals.Add(floor);
+            lesson.UseStudent(new RosterEntry { id = CheckStudent, name = "Check Student" });
+            Require(lesson.Logger != null && lesson.Logger.Open, "A chosen student's session is recorded.");
             Require(lesson.CurrentStage == ElevatorVRLesson.Stage.L1Intro && lesson.popup.activeSelf && lesson.startButton.gameObject.activeSelf, "Game opens on Level 1 with the START pop-up.");
             Require(Vector3.Distance(lesson.eye.transform.position, lesson.plazaAnchor.position) < 2f, "Level 1 places the player on the plaza outside.");
             Shot("level1_intro");
@@ -252,13 +281,15 @@ namespace TeachingAndLearning.RestAndMotion.Editor
 
         static void Level1Wrong()
         {
+            string question = lesson.popupText.text;
             lesson.answers[0].Activate();
             Require(lesson.AnswerLocked && lesson.popupFeedback.text.Contains("Lift A"), "Wrong answer explains which lift stayed still.");
             RunGame(3.6f, () => lesson.CurrentStage == ElevatorVRLesson.Stage.L1Watch);
             Require(lesson.CurrentStage == ElevatorVRLesson.Stage.L1Watch, "Wrong answer replays the watching scene.");
             RunGame(3.2f, () => lesson.CurrentStage == ElevatorVRLesson.Stage.L1Ask);
-            Require(lesson.CurrentStage == ElevatorVRLesson.Stage.L1Ask && lesson.MovingIsB, "Question asked again; the same lift moves in the replay.");
-            Pass("Level 1 wrong answer: explanation, the scene replays, the question is asked again.");
+            Require(lesson.CurrentStage == ElevatorVRLesson.Stage.L1Ask && lesson.MovingIsB, "Question asked again; the moving lift is picked again (forced to B for the test).");
+            Require(lesson.popupText.text != question, "The retry asks the question in new words.");
+            Pass("Level 1 wrong answer: explanation, the moving lift is picked again, the scene replays and a reworded question is asked.");
         }
 
         static void Level1Right()
@@ -304,6 +335,7 @@ namespace TeachingAndLearning.RestAndMotion.Editor
 
         static void Level2Wrong()
         {
+            string question = lesson.popupText.text;
             lesson.answers[1].Activate();
             Require(lesson.AnswerLocked, "Wrong answer locks the answers while explaining.");
             RunGame(4f, () => lesson.CurrentStage == ElevatorVRLesson.Stage.L2Ride);
@@ -311,12 +343,13 @@ namespace TeachingAndLearning.RestAndMotion.Editor
             Floor(2).Activate();
             RunGame(60f, () => lesson.CurrentStage == ElevatorVRLesson.Stage.L2Ask);
             Require(lesson.CurrentStage == ElevatorVRLesson.Stage.L2Ask, "Question asked again after the second ride.");
-            Pass("Level 2 wrong answer: explanation, ride again, question again.");
+            Require(lesson.popupText.text != question && lesson.SlotFor(0) == 1, "The retry is reworded and the right answer moved to the other button.");
+            Pass("Level 2 wrong answer: explanation, ride again, a reworded question with the buttons swapped.");
         }
 
         static void Level2Right()
         {
-            lesson.answers[0].Activate();
+            lesson.answers[lesson.SlotFor(0)].Activate();
             RunGame(6f, () => lesson.CurrentStage == ElevatorVRLesson.Stage.L3Intro && !lesson.Fading);
             Require(lesson.CurrentStage == ElevatorVRLesson.Stage.L3Intro && car.Logic.DisplayFloor == 12, "Fade to Level 3 at floor 12.");
             Pass("Level 2 correct answer (At Rest) moves to Level 3 at floor 12.");
@@ -356,18 +389,20 @@ namespace TeachingAndLearning.RestAndMotion.Editor
 
         static void Level3Wrong()
         {
+            string question = lesson.popupText.text;
             lesson.answers[0].Activate();
             Require(lesson.AnswerLocked && lesson.popupFeedback.text.Length > 0, "Wrong answer explains.");
             RunGame(5f, () => lesson.CurrentStage == ElevatorVRLesson.Stage.L3Fall && !lesson.Fading);
             Require(lesson.CurrentStage == ElevatorVRLesson.Stage.L3Fall, "Wrong answer replays the fall.");
             RunGame(12f, () => lesson.CurrentStage == ElevatorVRLesson.Stage.L3Ask);
             Require(lesson.CurrentStage == ElevatorVRLesson.Stage.L3Ask, "Question asked again after the replayed fall.");
-            Pass("Level 3 wrong answer: explanation, the fall replays from floor 12, the question is asked again.");
+            Require(lesson.popupText.text != question && lesson.SlotFor(2) != 2, "The retry is reworded and the right answer (Both) moved to another button.");
+            Pass("Level 3 wrong answer: explanation, the fall replays from floor 12, a reworded question with reshuffled buttons.");
         }
 
         static void Level3Right()
         {
-            lesson.answers[2].Activate();
+            lesson.answers[lesson.SlotFor(2)].Activate();
             RunGame(5f, () => lesson.CurrentStage == ElevatorVRLesson.Stage.Complete);
             Require(lesson.CurrentStage == ElevatorVRLesson.Stage.Complete && lesson.Score == 0, "Both is correct; score counts only first tries (every level was retried in this run).");
             Require(lesson.popup.activeSelf && lesson.startButton.caption == "PLAY AGAIN", "Score card with PLAY AGAIN.");
@@ -375,11 +410,28 @@ namespace TeachingAndLearning.RestAndMotion.Editor
             Pass("Level 3 correct answer (Both) shows the score card with PLAY AGAIN; retried levels earn no first-try point (0 / 3 in this test run).");
         }
 
+        static void SessionLogged()
+        {
+            var log = lesson.Logger.Log;
+            var path = StudentDataStore.SessionPath(CheckStudent, ElevatorVRLesson.ModuleKey, log.sessionId);
+            var saved = JsonUtility.FromJson<ModuleSessionLog>(File.ReadAllText(path));
+            Require(saved.status == SessionStatus.Ended && saved.module == "rest_and_motion" && saved.studentId == CheckStudent, "The finished game ends the session file.");
+            string Row(ModuleAttempt a) => a.level + ":" + a.variantId + ":" + (a.success ? "ok" : a.reason) + ":" + a.values.First(v => v.name == "answer").value;
+            string rows = string.Join(" ", saved.attempts.Select(Row));
+            Require(rows == "0:lift_b:picked_still_lift:0 0:lift_b:ok:1 1:ride:moving_with_lift:1 1:ride:ok:0 2:fall:lift_only:0 2:fall:ok:2", "Every answer is logged with its code: " + rows);
+            Require(saved.attempts[0].values.First(v => v.name == "watchSeconds").value >= 3f, "Level 1 logs how long the lifts were watched.");
+            Require(saved.attempts[2].values.First(v => v.name == "floors").value == 6 && saved.attempts[3].values.First(v => v.name == "floors").value == 5, "Level 2 logs the floors of the ride answered about (1 to 7, then 7 to 2).");
+            Require(ElevatorVRLesson.WrongReason(0, 1, false) == "picked_still_lift" && ElevatorVRLesson.WrongReason(2, 1, true) == "person_only", "Failure codes match the agent's rest_and_motion module.");
+            Pass("Session log: all 6 answers recorded with the agent's codes (picked_still_lift, moving_with_lift, lift_only), watch time and ride floors; status ended.");
+        }
+
         static void PlayAgain()
         {
+            var finished = lesson.Logger;
             lesson.startButton.Activate();
             RunGame(1.5f, () => lesson.CurrentStage == ElevatorVRLesson.Stage.L1Intro && !lesson.Fading);
             Require(lesson.CurrentStage == ElevatorVRLesson.Stage.L1Intro && lesson.Score == 0 && Vector3.Distance(lesson.eye.transform.position, lesson.plazaAnchor.position) < 2f, "PLAY AGAIN returns to Level 1 on the plaza.");
+            Require(lesson.Logger != null && lesson.Logger != finished && lesson.Logger.Open, "PLAY AGAIN starts a new session.");
             Pass("PLAY AGAIN restarts at Level 1 on the plaza with the score reset.");
         }
 

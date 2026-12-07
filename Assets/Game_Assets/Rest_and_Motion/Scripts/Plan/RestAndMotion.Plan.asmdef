@@ -1,0 +1,16 @@
+{
+    "name": "RestAndMotion.Plan",
+    "rootNamespace": "TeachingAndLearning.RestAndMotion",
+    "references": [
+        "TeachingAndLearning.StudentData"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

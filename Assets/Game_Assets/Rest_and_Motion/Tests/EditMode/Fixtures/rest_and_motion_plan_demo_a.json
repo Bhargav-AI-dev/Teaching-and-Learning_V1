@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "module": "rest_and_motion",
+  "planId": "demo-a-20261203T143011",
+  "studentId": "demo-a",
+  "createdUtc": "2026-12-03T14:30:11+00:00",
+  "startLevel": 0,
+  "questionIds": [
+    "rl_rider",
+    "rm_parked_car",
+    "rg_both"
+  ],
+  "rationale": "Rule-based plan from recent sessions (Level 1 developing, Level 2 struggling, Level 3 developing). Each level's tier follows the last session that played it: right first time goes up a tier, right on the second answer stays, more answers go down a tier. The concept questions start with the weakest concept and pick questions on the student's own mistakes (moving_with_lift, picked_still_lift, lift_only).",
+  "teacherNote": "The student needed more than one answer at Level 1 (Which lift is moving?), Level 2 (Inside the moving lift) and Level 3 (Emergency free fall). Most common mistake: said they moved relative to the lift they rode in: mixed up the lift and the building as the reference. Worth a short talk about choosing the reference point before the next session. Next session: Level 1 tier 1 (one lift rides 7 floors up and back while the other stays still); Level 2 tier 1 (asked about the lift as the reference (right: at rest)); Level 3 tier 1 (who moved relative to the ground (right: both)). Concept questions aimed at: relative_to_ground, relative_to_lift, rest_or_motion.",
+  "source": "heuristic",
+  "agentModel": "",
+  "agentVersion": "1.1.0",
+  "teacherEdited": false,
+  "agentHash": "aa979cb5fdd73009",
+  "levels": [
+    {
+      "level": 0,
+      "tier": 1
+    },
+    {
+      "level": 1,
+      "tier": 1
+    },
+    {
+      "level": 2,
+      "tier": 1
+    }
+  ]
+}
