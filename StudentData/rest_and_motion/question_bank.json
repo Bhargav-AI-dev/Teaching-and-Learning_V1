@@ -1,0 +1,274 @@
+{
+  "questions": [
+    {
+      "id": "rm_still_lift",
+      "concept": "rest_or_motion",
+      "level": 1,
+      "difficulty": 1,
+      "misconception": "picked_still_lift",
+      "prompt": "Lift A stays at floor 3 while Lift B rises. Compared with the building, Lift A is...",
+      "options": [
+        "AT REST",
+        "IN MOTION",
+        "FALLING"
+      ],
+      "correct": 0,
+      "explanation": "Lift A does not change its position compared with the building, so it is at rest."
+    },
+    {
+      "id": "rm_define",
+      "concept": "rest_or_motion",
+      "level": 1,
+      "difficulty": 1,
+      "misconception": "picked_still_lift",
+      "prompt": "An object is in motion when its position changes compared with...",
+      "options": [
+        "A REFERENCE",
+        "ITS SIZE",
+        "ITS COLOUR"
+      ],
+      "correct": 0,
+      "explanation": "Motion is a change of position compared with a reference point, such as the building."
+    },
+    {
+      "id": "rm_parked_car",
+      "concept": "rest_or_motion",
+      "level": 1,
+      "difficulty": 2,
+      "misconception": "picked_still_lift",
+      "prompt": "A car is parked beside a road for an hour. Compared with the road, the car is...",
+      "options": [
+        "AT REST",
+        "IN MOTION",
+        "BOTH"
+      ],
+      "correct": 0,
+      "explanation": "Its position compared with the road does not change, so it is at rest relative to the road."
+    },
+    {
+      "id": "rm_stopped",
+      "concept": "rest_or_motion",
+      "level": 1,
+      "difficulty": 2,
+      "misconception": "picked_stopped_lift",
+      "prompt": "A lift went up two floors and has now stopped. Compared with the building, it is now...",
+      "options": [
+        "AT REST",
+        "IN MOTION",
+        "FALLING"
+      ],
+      "correct": 0,
+      "explanation": "It moved earlier, but its position is not changing now: it is at rest now."
+    },
+    {
+      "id": "rm_now",
+      "concept": "rest_or_motion",
+      "level": 1,
+      "difficulty": 3,
+      "misconception": "picked_stopped_lift",
+      "prompt": "Lift A rose one floor and stopped. Lift B is still rising. Which lift is in motion now?",
+      "options": [
+        "LIFT A",
+        "LIFT B",
+        "BOTH"
+      ],
+      "correct": 1,
+      "explanation": "Only Lift B is changing its position now. Lift A moved before, but it is at rest now."
+    },
+    {
+      "id": "rm_trees",
+      "concept": "rest_or_motion",
+      "level": 1,
+      "difficulty": 3,
+      "misconception": "picked_still_lift",
+      "prompt": "From a moving train, trees seem to rush past. Compared with the ground, the trees are...",
+      "options": [
+        "AT REST",
+        "IN MOTION",
+        "BOTH"
+      ],
+      "correct": 0,
+      "explanation": "The trees keep their place on the ground: at rest relative to the ground, moving only relative to the train."
+    },
+    {
+      "id": "rl_rider",
+      "concept": "relative_to_lift",
+      "level": 2,
+      "difficulty": 1,
+      "misconception": "moving_with_lift",
+      "prompt": "You ride a lift from floor 1 to floor 5. Relative to the lift, you are...",
+      "options": [
+        "AT REST",
+        "IN MOTION",
+        "FALLING"
+      ],
+      "correct": 0,
+      "explanation": "The walls and the panel stay the same distance from you: at rest relative to the lift."
+    },
+    {
+      "id": "rl_building",
+      "concept": "relative_to_lift",
+      "level": 2,
+      "difficulty": 1,
+      "misconception": "still_relative_to_building",
+      "prompt": "You ride a lift from floor 1 to floor 5. Relative to the building, you are...",
+      "options": [
+        "AT REST",
+        "IN MOTION",
+        "NEITHER"
+      ],
+      "correct": 1,
+      "explanation": "Your position changes from floor 1 to floor 5 of the building: in motion relative to the building."
+    },
+    {
+      "id": "rl_bus",
+      "concept": "relative_to_lift",
+      "level": 2,
+      "difficulty": 2,
+      "misconception": "moving_with_lift",
+      "prompt": "You sit still on a moving bus. Relative to the driver, you are...",
+      "options": [
+        "AT REST",
+        "IN MOTION",
+        "BOTH"
+      ],
+      "correct": 0,
+      "explanation": "Your distance from the driver does not change, so relative to the driver you are at rest."
+    },
+    {
+      "id": "rl_bus_road",
+      "concept": "relative_to_lift",
+      "level": 2,
+      "difficulty": 2,
+      "misconception": "still_relative_to_building",
+      "prompt": "You sit still on a moving bus. Relative to the road, you are...",
+      "options": [
+        "AT REST",
+        "IN MOTION",
+        "NEITHER"
+      ],
+      "correct": 1,
+      "explanation": "The bus carries you along the road, so relative to the road you are in motion."
+    },
+    {
+      "id": "rl_same_time",
+      "concept": "relative_to_lift",
+      "level": 2,
+      "difficulty": 3,
+      "misconception": "still_relative_to_building",
+      "prompt": "Riding a lift, can you be at rest and in motion at the same time?",
+      "options": [
+        "NO",
+        "YES",
+        "ONLY AT STOPS"
+      ],
+      "correct": 1,
+      "explanation": "Yes: at rest relative to the lift and in motion relative to the building. It depends on the reference."
+    },
+    {
+      "id": "rl_ball",
+      "concept": "relative_to_lift",
+      "level": 2,
+      "difficulty": 3,
+      "misconception": "moving_with_lift",
+      "prompt": "In a rising lift you hold a ball still in your hand. Relative to you, the ball is...",
+      "options": [
+        "AT REST",
+        "IN MOTION",
+        "RISING"
+      ],
+      "correct": 0,
+      "explanation": "The ball keeps its place in your hand: at rest relative to you, though both rise relative to the building."
+    },
+    {
+      "id": "rg_both",
+      "concept": "relative_to_ground",
+      "level": 3,
+      "difficulty": 1,
+      "misconception": "lift_only",
+      "prompt": "A lift carrying a person goes down 5 floors. Relative to the ground, who moved?",
+      "options": [
+        "THE LIFT",
+        "THE PERSON",
+        "BOTH"
+      ],
+      "correct": 2,
+      "explanation": "The person is carried down with the lift, so both changed position relative to the ground."
+    },
+    {
+      "id": "rg_person",
+      "concept": "relative_to_ground",
+      "level": 3,
+      "difficulty": 1,
+      "misconception": "lift_only",
+      "prompt": "A lift falls with a person inside. Did the person move relative to the ground?",
+      "options": [
+        "YES",
+        "NO",
+        "ONLY THE LIFT"
+      ],
+      "correct": 0,
+      "explanation": "The person falls with the lift, so the person also moved relative to the ground."
+    },
+    {
+      "id": "rg_lift",
+      "concept": "relative_to_ground",
+      "level": 3,
+      "difficulty": 2,
+      "misconception": "person_only",
+      "prompt": "A person rides a lift down. Relative to the ground, did the lift itself move?",
+      "options": [
+        "YES",
+        "NO",
+        "ONLY THE PERSON"
+      ],
+      "correct": 0,
+      "explanation": "The lift went from a high floor to the ground: it moved relative to the ground too."
+    },
+    {
+      "id": "rg_inside",
+      "concept": "relative_to_ground",
+      "level": 3,
+      "difficulty": 2,
+      "misconception": "person_moves_in_lift",
+      "prompt": "During the fall, relative to the falling lift, the person inside was...",
+      "options": [
+        "AT REST",
+        "IN MOTION",
+        "RISING"
+      ],
+      "correct": 0,
+      "explanation": "The person fell together with the lift, so relative to the lift the person stayed at rest."
+    },
+    {
+      "id": "rg_building",
+      "concept": "relative_to_ground",
+      "level": 3,
+      "difficulty": 3,
+      "misconception": "nothing_moved",
+      "prompt": "Seen from inside a falling lift, what is moving?",
+      "options": [
+        "THE PERSON",
+        "THE BUILDING",
+        "NOTHING"
+      ],
+      "correct": 1,
+      "explanation": "Relative to the lift the building rushes upward past the glass; the person stays at rest."
+    },
+    {
+      "id": "rg_street",
+      "concept": "relative_to_ground",
+      "level": 3,
+      "difficulty": 3,
+      "misconception": "lift_only",
+      "prompt": "A friend on the street watches the lift fall. For the friend, the person inside is...",
+      "options": [
+        "AT REST",
+        "IN MOTION",
+        "FLOATING"
+      ],
+      "correct": 1,
+      "explanation": "For an observer on the ground, the person falls with the lift: in motion."
+    }
+  ]
+}
