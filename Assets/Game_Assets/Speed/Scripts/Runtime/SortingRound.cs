@@ -3,6 +3,7 @@
 // them in the bin (L1 COLLECT bin, L2 blue/red, L3 four colours) until the goal (5 / 8 / 12). A box that runs off the
 // belt end or is dropped on the floor costs one of 5 lives; 0 lives = retry. Wrong-colour bins do not count.
 using System.Collections.Generic;
+using TeachingAndLearning.StudentData;
 using UnityEngine;
 
 namespace SpeedParcelSort
@@ -29,6 +30,8 @@ namespace SpeedParcelSort
         LevelSpec spec;
         float speed;
         int lastBeep;
+        int missedCount, droppedCount;
+        bool runLogged;
         bool setup, counting, running;
         double startTime, elapsed;
         float countdownT;
@@ -36,7 +39,8 @@ namespace SpeedParcelSort
         public void Setup(LevelConfig c)
         {
             cfg = c;
-            spec = LevelRules.Spec(c.level);
+            spec = gm.SpecFor(c.level);
+            missedCount = droppedCount = 0;
             ledger.Reset();
             setup = true; counting = false; running = false;
             elapsed = 0;
@@ -58,7 +62,13 @@ namespace SpeedParcelSort
                 b.SetRailPulse(true);
             }
             if (gm.startButton) { gm.startButton.lit = true; gm.startButton.glow = true; }
-            gm.guide.Say("Collect " + spec.goal + " boxes. 5 lives.");
+            gm.guide.Say("Collect " + spec.goal + " boxes. " + spec.lives + " lives.");
+            if (gm.Logger != null)
+            {
+                gm.Logger.LevelStarted();
+                // The plan's tip is on the level header from the start.
+                if (gm.TipFor(cfg.level).Length > 0) gm.Logger.HintShown(false, gm.TipFor(cfg.level));
+            }
             RefreshUI();
         }
 
@@ -67,6 +77,7 @@ namespace SpeedParcelSort
         public void OnSpeed(float v)
         {
             if (!setup) return;
+            if (gm.Logger != null && Mathf.Abs(v - speed) > 1e-4f) gm.Logger.Edited();
             speed = v;
             foreach (var b in belts) { b.SetSpeed(v); b.Prefill(RoundPrefillFrom); }
             RefreshUI();
@@ -105,6 +116,7 @@ namespace SpeedParcelSort
         {
             counting = false;
             running = true;
+            runLogged = false;
             startTime = Time.timeAsDouble;
             foreach (var b in belts) b.SetRunning(true);
             gm.guide.Say("GO!");
@@ -181,6 +193,7 @@ namespace SpeedParcelSort
         public void OnMissed(Parcel p, ConveyorBelt belt)
         {
             if (!running) return;
+            missedCount++;
             LoseLife(belt.transform.TransformPoint(0f, 1.15f, 0.3f), "MISSED");
         }
 
@@ -188,6 +201,7 @@ namespace SpeedParcelSort
         {
             p.Resolve(ParcelState.Dropped, 0.3f);
             if (!running) return;
+            droppedCount++;
             LoseLife(p.transform.position + Vector3.up * 0.4f, "DROPPED");
         }
 
@@ -199,6 +213,7 @@ namespace SpeedParcelSort
             bool passed = LevelRules.Passed(spec, ledger);
             int lives = LivesLeft;
             int stars = StarRating.FromLives(passed, lives);
+            LogRun(passed, "out_of_lives");
             if (passed) gm.Unlock(cfg.level + 1);
             gm.RecordBest(cfg.level, ledger.Score, stars);
             gm.Flow.LastLevelPassed = passed;
@@ -214,8 +229,24 @@ namespace SpeedParcelSort
             if (AudioService.Instance) AudioService.UI(passed ? AudioService.Instance.fanfare : AudioService.Instance.buzz);
         }
 
+        /// <summary>Logs a run the student is leaving (restart, menu, quit) as restarted.</summary>
+        public void LogLeft() { if (running) LogRun(false, "restarted"); }
+
+        void LogRun(bool passed, string reason)
+        {
+            if (runLogged || gm.Logger == null || cfg == null || spec == null) return;
+            runLogged = true;
+            gm.Logger.Attempt(cfg.level - 1, "", passed, reason, gm.TipFor(cfg.level).Length > 0,
+                new NamedValue("speed", Mathf.Round(speed * 100f) / 100f), new NamedValue("goal", spec.goal), new NamedValue("lives", spec.lives),
+                new NamedValue("collected", ledger.Correct), new NamedValue("wrongBin", ledger.Wrong),
+                new NamedValue("missed", missedCount), new NamedValue("dropped", droppedCount),
+                new NamedValue("livesLeft", LivesLeft), new NamedValue("seconds", Mathf.Round((float)elapsed * 10f) / 10f),
+                new NamedValue("stars", StarRating.FromLives(passed, LivesLeft)), new NamedValue("score", ledger.Score));
+        }
+
         public void End()
         {
+            LogLeft();
             setup = counting = running = false;
             CancelInvoke();
             if (gm.countdownText) gm.countdownText.gameObject.SetActive(false);

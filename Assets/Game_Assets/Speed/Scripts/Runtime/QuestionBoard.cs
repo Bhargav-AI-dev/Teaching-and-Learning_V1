@@ -4,6 +4,7 @@ using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using TeachingAndLearning.StudentData;
 
 namespace SpeedParcelSort
 {
@@ -21,6 +22,8 @@ namespace SpeedParcelSort
 
         float flashT;
         Color flashColor;
+        string[] savedLabels;
+        string savedSubtitle;
 
         void Awake()
         {
@@ -58,6 +61,30 @@ namespace SpeedParcelSort
         public void SetAnswersEnabled(bool on)
         {
             foreach (var a in answers) if (a) { a.SetLocked(!on); a.SetSelected(false); }
+        }
+
+        /// "How sure are you?" on the first three answer buttons (ConfidenceAsk); the others hide until EndConfidence.
+        public void AskConfidence()
+        {
+            savedLabels = new string[answers.Length];
+            for (int i = 0; i < answers.Length; i++)
+            {
+                if (!answers[i]) continue;
+                savedLabels[i] = answers[i].label ? answers[i].label.text : "";
+                bool shown = i < ConfidenceAsk.Labels.Length;
+                answers[i].gameObject.SetActive(shown);
+                if (shown) { answers[i].SetLabel(ConfidenceAsk.Labels[i]); answers[i].SetSelected(false); answers[i].SetLocked(false); }
+            }
+            if (subtitle) { savedSubtitle = subtitle.text; subtitle.text = ConfidenceAsk.Prompt; }
+        }
+
+        public void EndConfidence()
+        {
+            if (savedLabels == null) return;
+            for (int i = 0; i < answers.Length; i++)
+                if (answers[i]) { answers[i].gameObject.SetActive(true); answers[i].SetLabel(savedLabels[i]); }
+            if (subtitle) subtitle.text = savedSubtitle;
+            savedLabels = null;
         }
 
         public void SetWatchAgain(bool visible, int left)

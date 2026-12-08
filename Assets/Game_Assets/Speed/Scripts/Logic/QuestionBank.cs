@@ -1,4 +1,4 @@
-// QuestionBank: seeded Level 1 challenge (Q1/Q3/Q5 observation with distinct hidden speeds, Q2/Q4 word problems).
+// QuestionBank: the word problems the final quiz draws from, and the answer check.
 using System;
 using System.Collections.Generic;
 
@@ -26,46 +26,6 @@ namespace SpeedParcelSort
                 int j = rnd.Next(i + 1);
                 T tmp = list[i]; list[i] = list[j]; list[j] = tmp;
             }
-        }
-
-        public static List<Question> BuildAttempt(int seed)
-        {
-            var rnd = new Random(seed);
-            var speeds = new List<double>(SpeedMath.Speeds);
-            Shuffle(speeds, rnd);
-            var idx = new List<int>();
-            for (int i = 0; i < Words.Length; i++) idx.Add(i);
-            Shuffle(idx, rnd);
-
-            var q = new List<Question>(5);
-            for (int n = 0; n < 5; n++)
-            {
-                if (n % 2 == 0)
-                {
-                    double v = speeds[n / 2];
-                    q.Add(new Question
-                    {
-                        kind = QuestionKind.Observation,
-                        text = "Watch the glowing box go from A to B (2 m). What is the belt speed?",
-                        distance = SpeedMath.MarkerDistance,
-                        time = SpeedMath.MarkerDistance / v,
-                        answer = v
-                    });
-                }
-                else
-                {
-                    Word w = Words[idx[n / 2]];
-                    q.Add(new Question
-                    {
-                        kind = QuestionKind.WordProblem,
-                        text = w.text,
-                        distance = w.d,
-                        time = w.t,
-                        answer = SpeedMath.Speeds[SpeedMath.SpeedIndex(w.d / w.t)]
-                    });
-                }
-            }
-            return q;
         }
 
         public static bool IsCorrect(Question q, double chosen) { return Math.Abs(q.answer - chosen) < 1e-6; }

@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "module": "speed",
+  "planId": "demo-b-20261103T002722",
+  "studentId": "demo-b",
+  "createdUtc": "2026-11-03T00:27:22+00:00",
+  "startLevel": 0,
+  "questionIds": [
+    "w4",
+    "w6",
+    "w3"
+  ],
+  "rationale": "Rule-based plan from recent sessions (Level 1 strong, Level 2 strong, Level 3 strong). Struggling levels get a small goal and more lives, developing levels the standard goal with one extra life, strong levels a bigger goal with fewer lives; the tip names what cost the student boxes (lost boxes: slow down; wrong bins: colours), and strong students who kept to slow belts are asked to speed up. The final questions start with the weaker of whole-number and decimal speed problems.",
+  "teacherNote": "Level 1 strong, Level 2 strong, Level 3 strong. Level 1: 1 run(s) at 0.8 m/s on average, 0 box(es) lost, 0 wrong bin(s). Level 2: 1 run(s) at 0.6 m/s on average, 1 box(es) lost, 0 wrong bin(s). Level 3: 1 run(s) at 0.4 m/s on average, 1 box(es) lost, 0 wrong bin(s). Final questions: speed_formula 1.0, speed_decimals 0.0.",
+  "levels": [
+    {
+      "level": 0,
+      "goal": 7,
+      "lives": 4,
+      "tip": ""
+    },
+    {
+      "level": 1,
+      "goal": 10,
+      "lives": 4,
+      "tip": "speed_up"
+    },
+    {
+      "level": 2,
+      "goal": 15,
+      "lives": 4,
+      "tip": "speed_up"
+    }
+  ]
+}

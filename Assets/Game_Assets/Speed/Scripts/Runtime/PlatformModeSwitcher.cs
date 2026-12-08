@@ -47,7 +47,7 @@ namespace SpeedParcelSort
             float until = Time.unscaledTime + 2f;
             while (Time.unscaledTime < until)
             {
-                if (mode == Mode.Auto && Active == Mode.Simulator && XRDisplayRunning()) Apply(Mode.XR);
+                if (mode == Mode.Auto && Active != Mode.XR && XRDisplayRunning()) Apply(Mode.XR);
                 yield return null;
             }
         }

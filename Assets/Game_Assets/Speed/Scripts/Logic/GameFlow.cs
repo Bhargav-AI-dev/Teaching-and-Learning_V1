@@ -21,6 +21,8 @@ namespace SpeedParcelSort
         public FlowState State { get; private set; }
         public int Unlocked { get; private set; } = 1;
         public bool LastLevelPassed { get; set; }
+        /// <summary>The level Booted opens (1-3, at most Unlocked); the plan's start level.</summary>
+        public int BootLevel { get; set; } = 1;
         public event Action<FlowState, FlowState> Changed;
 
         public GameFlow(int unlocked = 1) { Unlocked = Math.Max(1, Math.Min(3, unlocked)); State = FlowState.Boot; }
@@ -60,7 +62,7 @@ namespace SpeedParcelSort
             }
             switch (s)
             {
-                case FlowState.Boot: return e == FlowEvent.Booted ? Setup(1) : (FlowState?)null;
+                case FlowState.Boot: return e == FlowEvent.Booted ? Setup(Math.Max(1, Math.Min(BootLevel, Unlocked))) : (FlowState?)null;
                 case FlowState.Welcome:
                     if (e == FlowEvent.StartTutorial) return Setup(1);
                     if (e == FlowEvent.Skip || e == FlowEvent.SelectLevel1) return Setup(1);

@@ -56,6 +56,7 @@ namespace SpeedParcelSort.Tests
             issues.Clear();
             Application.logMessageReceived += OnLog;
             Time.timeScale = 1f;
+            global::TeachingAndLearning.StudentData.CurrentStudent.Set(null);   // a guest: no student prompt, nothing logged
 #if UNITY_EDITOR
             yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Single));
 #else

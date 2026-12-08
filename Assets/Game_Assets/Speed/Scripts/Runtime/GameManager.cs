@@ -1,6 +1,9 @@
 // GameManager: owns the GameFlow state machine and routes every input (speed bar, pedestal, keyboard, panels) and every
 // parcel event (grab, release, bin, missed, dropped) to the tutorial or the level round. References are wired by the
-// builder; no per-frame searching. Progress is stored in PlayerPrefs ("SpeedParcelSort.*").
+// builder; no per-frame searching. Progress is stored in PlayerPrefs ("SpeedParcelSort.*", per student
+// "SpeedParcelSort.<id>.*"). The student is asked for first (StudentPrompt); their plan (SpeedPlan.cs) sets the
+// goals, lives, tips, start level and final questions, and the session is logged for the personalisation agent.
+using TeachingAndLearning.StudentData;
 using TMPro;
 using UnityEngine;
 
@@ -42,6 +45,13 @@ namespace SpeedParcelSort
         public PlatformModeSwitcher modeSwitcher;
         public bool autoBoot = true;
 
+        /// <summary>The student's checked plan, or null (guest, or no plan yet): the standard levels.</summary>
+        public SpeedActivePlan Plan { get; private set; }
+        /// <summary>The session log for the agent, or null for a guest.</summary>
+        public ModuleSessionLogger Logger { get; private set; }
+        public RosterEntry Student { get; private set; }
+        string prefix = PrefsPrefix;
+
         public GameFlow Flow { get; private set; }
         public Camera ActiveCamera { get; private set; }
         public bool Seated { get; private set; }
@@ -49,9 +59,10 @@ namespace SpeedParcelSort
         void Awake()
         {
             Instance = this;
-            Flow = new GameFlow(LoadInt("Unlocked", 1));
+            Flow = new GameFlow(1);   // the student's unlocked levels are loaded once they are known (Begin)
             Seated = LoadInt("Seated", 0) == 1;
             ActiveCamera = desktopCamera;
+            if (header && header.cardBody) { header.cardBody.enableAutoSizing = true; header.cardBody.fontSizeMin = 34f; header.cardBody.fontSizeMax = 60f; }
             Flow.Changed += OnFlowChanged;
 
             if (speedPanel) speedPanel.SpeedPressed += OnSpeedPressed;
@@ -77,10 +88,40 @@ namespace SpeedParcelSort
         void Start()
         {
             ApplySeated();
+            StudentPrompt.WhenChosen(s => { if (this != null) Begin(s); });
+        }
+
+        /// <summary>The student is known (null = guest): their progress, their plan, the session log, then Level 1
+        /// or the plan's start level.</summary>
+        void Begin(RosterEntry student)
+        {
+            Student = student;
+            prefix = student != null ? PrefsPrefix + student.id + "." : PrefsPrefix;
+            Flow.Unlock(LoadInt("Unlocked", 1));
+            Plan = SpeedPlanLoader.Load(student);
+            int start = Plan != null ? Mathf.Clamp(Plan.startLevel, 1, 3) : 1;
+            Flow.Unlock(start);
+            Flow.BootLevel = start;
+            Logger = ModuleSessionLogger.Begin(SpeedPlanLoader.ModuleKey, student, Plan != null ? Plan.planId : null, start - 1);
             if (autoBoot && Flow.State == FlowState.Boot) Flow.Fire(FlowEvent.Booted);
         }
 
-        void OnDestroy() { if (Instance == this) Instance = null; }
+        /// <summary>Goal and lives of a level: the plan's, or the standard ones.</summary>
+        public LevelSpec SpecFor(int level) { return Plan != null ? Plan.Spec(level) : LevelRules.Spec(level); }
+
+        /// <summary>The plan's tip for a level ("" = none).</summary>
+        public string TipFor(int level) { return Plan != null ? Plan.Tip(level) : ""; }
+
+        void OnApplicationQuit() { EndSession(); }
+
+        void OnDestroy() { EndSession(); if (Instance == this) Instance = null; }
+
+        void EndSession()
+        {
+            if (Logger == null) return;
+            if (sorting) sorting.LogLeft();
+            Logger.End(SessionStatus.Incomplete);
+        }
 
         void OnFlowChanged(FlowState from, FlowState to)
         {
@@ -129,7 +170,18 @@ namespace SpeedParcelSort
             var c = levels[level - 1];
             director.Station(level, false, c.level3TwoBinMode);
             director.Panels(true, false, true, true, true, false, false, false);
-            header.Show("LEVEL " + level, c.themeColor, c.themeDark, c.title, c.body, level == 1 ? HeaderIcon.Magnifier : level == 2 ? HeaderIcon.BlueCube : HeaderIcon.FourCubes);
+            string title = c.title, body = c.body;
+            if (Plan != null)
+            {
+                var spec = SpecFor(level);
+                var lab = LevelRules.SpeedLabels(level);
+                var mps = LevelRules.SpeedsMps(level);
+                title = "Collect " + spec.goal + " Boxes";
+                body = "Speed " + lab[0] + " - " + lab[lab.Length - 1] + "  (" + SpeedMath.Mps(mps[0]) + " - " + SpeedMath.Mps(mps[mps.Length - 1]) + " m/s)   \u2022   " + spec.lives + " lives";
+                string tip = SpeedPlanLoader.TipText(TipFor(level));
+                if (tip.Length > 0) body += "\n<color=#7EE39C>" + tip + "</color>";
+            }
+            header.Show("LEVEL " + level, c.themeColor, c.themeDark, title, body, level == 1 ? HeaderIcon.Magnifier : level == 2 ? HeaderIcon.BlueCube : HeaderIcon.FourCubes);
             if (speedPanel) speedPanel.SetTestVisible(false, false);
             sorting.Setup(c);
         }
@@ -143,6 +195,7 @@ namespace SpeedParcelSort
         void EnterFinal()
         {
             director.Panels(false, false, false, false, false, false, true, false);
+            if (Logger != null) Logger.End(SessionStatus.Ended);
             int qc = quiz ? quiz.Correct : 0;
             results.Show("PARCEL SORT COMPLETE!", qc == FinalQuiz.Count ? 3 : (qc >= 2 ? 2 : (qc >= 1 ? 1 : 0)), "You finished all three levels!\nFinal questions: <b>" + qc + " / " + FinalQuiz.Count + " correct</b>\n" + BestText(), new float[0], new double[0], false, "FINISH");
             if (results.next) results.next.gameObject.SetActive(false);
@@ -203,14 +256,14 @@ namespace SpeedParcelSort
         public void Unlock(int level)
         {
             Flow.Unlock(level);
-            if (level > LoadInt("Unlocked", 1)) PlayerPrefs.SetInt(PrefsPrefix + "Unlocked", Mathf.Min(3, level));
+            if (level > LoadInt("Unlocked", 1)) PlayerPrefs.SetInt(prefix + "Unlocked", Mathf.Min(3, level));
         }
 
         public void RecordBest(int level, int scoreValue, int stars)
         {
-            string k = PrefsPrefix + "Best.L" + level;
+            string k = prefix + "Best.L" + level;
             if (scoreValue > PlayerPrefs.GetInt(k, 0)) PlayerPrefs.SetInt(k, scoreValue);
-            string ks = PrefsPrefix + "Stars.L" + level;
+            string ks = prefix + "Stars.L" + level;
             if (stars > PlayerPrefs.GetInt(ks, 0)) PlayerPrefs.SetInt(ks, stars);
         }
 
@@ -218,11 +271,11 @@ namespace SpeedParcelSort
         {
             string s = "";
             for (int i = 1; i <= 3; i++)
-                s += "Level " + i + ": best " + PlayerPrefs.GetInt(PrefsPrefix + "Best.L" + i, 0) + " (" + PlayerPrefs.GetInt(PrefsPrefix + "Stars.L" + i, 0) + " stars)" + (i < 3 ? "   \u2022   " : "");
+                s += "Level " + i + ": best " + PlayerPrefs.GetInt(prefix + "Best.L" + i, 0) + " (" + PlayerPrefs.GetInt(prefix + "Stars.L" + i, 0) + " stars)" + (i < 3 ? "   \u2022   " : "");
             return s;
         }
 
-        static int LoadInt(string key, int def) { return PlayerPrefs.GetInt(PrefsPrefix + key, def); }
+        int LoadInt(string key, int def) { return PlayerPrefs.GetInt(prefix + key, def); }
 
         public void OnParcelGrabbed(Parcel p, int hand)
         {

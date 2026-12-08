@@ -40,6 +40,29 @@ namespace SpeedParcelSort.Editor
         /// fingers point along the root's +Z with the back of the hand up (+Y) and the palm at the root origin, and
         /// each finger bone gets a curl axis that bends it toward the palm.
         /// </summary>
+        const string Quest2Dir = "Assets/Game_Assets/VRLaunch/Quest2/";
+
+        /// <summary>Puts the Quest 2 controller model on an XR controller (on its grip pose) and switches off the rig's
+        /// generic controller and hand models.</summary>
+        public static void AddQuestController(Transform controller, bool left)
+        {
+            if (controller == null) return;
+            foreach (var t in controller.GetComponentsInChildren<Transform>(true))
+            {
+                if (t == null || t == controller) continue;   // (children of a model removed above are gone too)
+                string n = t.name;
+                if (n == "Hand_L" || n == "Hand_R" || n == "Quest 2 Controller") { Object.DestroyImmediate(t.gameObject); continue; }
+                if (n.EndsWith("Controller Visual") || n == "LeftHand" || n == "RightHand") t.gameObject.SetActive(false);
+            }
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Quest2Dir + (left ? "Quest 2 Controller Left.prefab" : "Quest 2 Controller Right.prefab"));
+            if (prefab == null) { Note("Quest 2 controller prefab NOT FOUND in " + Quest2Dir); return; }
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, controller);
+            go.name = "Quest 2 Controller";
+            go.transform.localPosition = Vector3.zero;
+            go.transform.localRotation = Quaternion.identity;
+            go.AddComponent<GripPoseVisual>().left = left;
+        }
+
         static GloveHandPose BuildGlove(string name, Transform parent, bool left, float s)
         {
             var root = GO(name, parent, Vector3.zero).transform;
@@ -137,8 +160,9 @@ namespace SpeedParcelSort.Editor
             var xrHand = GO("XRHandInput", rigs, Vector3.zero).AddComponent<XRHandInput>();
             if (leftC) xrHand.left = leftC.GetComponentInChildren<NearFarInteractor>(true);
             if (rightC) xrHand.right = rightC.GetComponentInChildren<NearFarInteractor>(true);
-            if (leftC) { xrHand.leftGlove = BuildGlove("Hand_L", leftC, true, 1.0f); xrHand.leftGlove.transform.localPosition = new Vector3(0f, -0.01f, -0.04f); }
-            if (rightC) { xrHand.rightGlove = BuildGlove("Hand_R", rightC, false, 1.0f); xrHand.rightGlove.transform.localPosition = new Vector3(0f, -0.01f, -0.04f); }
+            // VR shows Meta Quest 2 controllers only: no hands or gloves on the XR controllers
+            AddQuestController(leftC, true);
+            AddQuestController(rightC, false);
             Note("XR controllers found: left " + (leftC != null) + " right " + (rightC != null) + ", NearFar " + (xrHand.left != null) + "/" + (xrHand.right != null));
             r.xrHand = xrHand;
             r.xrOrigin = xr;
@@ -202,7 +226,7 @@ namespace SpeedParcelSort.Editor
                 sw.simulator = sim;
             }
             Note("XR Device Simulator: " + (simAsset != null ? "added (used when no headset is connected)" : "NOT FOUND"));
-            sw.mode = PlatformModeSwitcher.Mode.Desktop;   // user choice: mouse controls for now (set Auto for VR)
+            sw.mode = PlatformModeSwitcher.Mode.Auto;   // headset when one is connected, otherwise simulator / mouse
             sw.xrOrigin = xr; sw.desktopRig = dr; sw.xrCamera = r.xrCamera; sw.desktopCamera = cam; sw.xrInput = xrHand; sw.mouseInput = mh;
             Note("rigs built");
         }

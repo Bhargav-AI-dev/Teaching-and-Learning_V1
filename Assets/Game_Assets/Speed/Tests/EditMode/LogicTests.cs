@@ -142,26 +142,6 @@ namespace SpeedParcelSort.Tests
     public class QuestionTests
     {
         [Test]
-        public void AnswersAreOfferedSpeedsAndDistinctHidden()
-        {
-            for (int seed = 0; seed < 200; seed++)
-            {
-                var qs = QuestionBank.BuildAttempt(seed);
-                Assert.AreEqual(5, qs.Count);
-                var hidden = new HashSet<double>();
-                foreach (var q in qs)
-                {
-                    Assert.IsTrue(SpeedMath.IsOfferedSpeed(q.answer));
-                    Assert.AreEqual(q.answer, q.distance / q.time, 1e-9);
-                    if (q.kind == QuestionKind.Observation) Assert.IsTrue(hidden.Add(q.answer));
-                }
-                Assert.AreEqual(3, hidden.Count);
-                Assert.AreEqual(QuestionKind.WordProblem, qs[1].kind);
-                Assert.AreNotEqual(qs[1].text, qs[3].text);
-            }
-        }
-
-        [Test]
         public void WordBankAnswers()
         {
             foreach (var w in QuestionBank.Words) Assert.IsTrue(SpeedMath.IsOfferedSpeed(w.d / w.t), w.text);

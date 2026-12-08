@@ -9,7 +9,6 @@ namespace SpeedParcelSort
         /// <summary>The five belt speeds offered by the CONVEYOR SPEED bar, in m/s.</summary>
         public static readonly double[] Speeds = { 0.2, 0.4, 0.6, 0.8, 1.0 };
 
-        public const double MarkerDistance = 2.0;    // A -> B, metres
         public const double GrabZoneLength = 2.10;   // z 0.30 .. 2.40
         public const double MinSpacing = 0.90;       // user decision (Phase 0): max(0.90 m, v x 1.5 s)
         public const double SpacingSeconds = 1.5;
