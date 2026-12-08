@@ -3,6 +3,7 @@
     "rootNamespace": "TeachingAndLearning.VelocityVR.Tests",
     "references": [
         "TeachingAndLearning.VelocityVR",
+        "TeachingAndLearning.StudentData",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

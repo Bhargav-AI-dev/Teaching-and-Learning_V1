@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using TeachingAndLearning.StudentData;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -28,6 +30,14 @@ namespace TeachingAndLearning.VelocityVR
         float savedTimeScale = 1f;
         bool emergencyEngaged;
         bool initialized;
+        VelocityActivePlan plan;                      // the student's plan, made safe; null = curated variants
+        readonly System.Random quizRng = new System.Random();   // picks retake questions
+        ModuleSessionLogger logger;                   // null for a guest
+        VelocityLevelDefinition[] originals;          // the scene's definitions, restored for every new session
+        readonly List<VelocityLevelDefinition> planned = new List<VelocityLevelDefinition>();
+        readonly int[] required = { 1, 1, 1 };
+        int startLevel;
+        float runSpeedA, runSpeedB;
 
         public VelocityGameState State => machine.Current;
         public VelocitySessionProgress Progress => progress;
@@ -40,6 +50,10 @@ namespace TeachingAndLearning.VelocityVR
         public VelocityFailureReport LastFailure => pendingFailure;
         public VelocitySuccessReport LastSuccess => pendingSuccess;
         public VelocityVariantReason BriefingReason => briefingReason;
+        public VelocityActivePlan Plan => plan;
+        public ModuleSessionLogger Logger => logger;
+        public int PlanStartLevel => startLevel;
+        public int Required(int level) { return required[Mathf.Clamp(level, 0, required.Length - 1)]; }
         public int ActiveLevel => bindings != null && bindings.levelManager != null ? bindings.levelManager.ActiveLevelIndex : -1;
 
         VelocityTrainRegistry Registry => bindings.registry;
@@ -68,9 +82,120 @@ namespace TeachingAndLearning.VelocityVR
             if (machine.IsPaused) Time.timeScale = savedTimeScale;
             machine.Reset();
             progress.ResetSession();
+            ApplyStudentPlan();
             HidePopups();
             if (bindings.ghostReplay != null) bindings.ghostReplay.Stop();
             Transition(VelocityGameState.Introduction);
+        }
+
+        /// <summary>Loads the chosen student's plan (if any): planned variants replace a level's curated ones and are played
+        /// in order, levels before the plan's start level count as complete, and the session log opens. A guest plays
+        /// the curated variants and is not recorded.</summary>
+        void ApplyStudentPlan()
+        {
+            logger?.End(SessionStatus.Incomplete);
+            RestoreDefinitions();
+            int n = Levels.LevelCount;
+            if (originals == null)
+            {
+                originals = new VelocityLevelDefinition[n];
+                for (int i = 0; i < n; i++) originals[i] = Levels.Definition(i);
+            }
+            var curated = new IList<VelocityLevelVariant>[n];
+            for (int i = 0; i < n; i++) curated[i] = originals[i] != null ? originals[i].variants : null;
+            var student = CurrentStudent.Student;
+            plan = null;
+            try { plan = VelocityPlanLoader.Load(student, curated); }
+            catch (System.Exception e) { Debug.LogWarning("[Velocity] plan not used: " + e.Message); }
+            for (int i = 0; i < n && i < required.Length; i++)
+            {
+                required[i] = plan != null ? plan.successesRequired[i] : 1;
+                var list = plan != null ? plan.variants[i] : null;
+                bool use = list != null && originals[i] != null;
+                if (use)
+                {
+                    var def = Instantiate(originals[i]);
+                    def.hideFlags = HideFlags.DontSave;
+                    def.name = originals[i].name;
+                    def.variants = list.ToArray();
+                    def.showcaseVariantIndex = 0;
+                    Levels.Root(i).UseDefinition(def);
+                    planned.Add(def);
+                }
+                bindings.variantManager.SetPlanned(i, use);
+            }
+            startLevel = plan != null ? Mathf.Clamp(plan.startLevel, 0, n - 1) : 0;
+            for (int i = 0; i < startLevel; i++) progress.MarkComplete(i);
+            logger = ModuleSessionLogger.Begin(VelocityPlanLoader.ModuleKey, student, plan?.planId, startLevel);
+        }
+
+        void RestoreDefinitions()
+        {
+            if (originals != null)
+                for (int i = 0; i < originals.Length; i++) if (originals[i] != null) Levels.Root(i).UseDefinition(originals[i]);
+            foreach (var def in planned)
+            {
+                if (def == null) continue;
+                foreach (var v in def.variants) VelocityPlanLoader.Release(v);
+                if (Application.isPlaying) Destroy(def); else DestroyImmediate(def);
+            }
+            planned.Clear();
+        }
+
+        void OnApplicationQuit() { logger?.End(SessionStatus.Incomplete); }
+
+        void OnDestroy()
+        {
+            logger?.End(SessionStatus.Incomplete);
+            RestoreDefinitions();
+        }
+
+        static NamedValue Value(string name, float value) { return new NamedValue(name, Mathf.Round(value * 100f) / 100f); }
+
+        /// <summary>One run for the agent: the speeds set at START, timing and the level's own measurements.</summary>
+        void LogAttempt(bool success, string reason, VelocityTrainId train, int answer)
+        {
+            if (logger == null || Variant == null) return;
+            var values = new List<NamedValue> { Value("speedA", runSpeedA), Value("speedB", runSpeedB) };
+            if (Objective != null) values.Add(Value("elapsed", Objective.ElapsedSeconds));
+            values.Add(Value("timeLimit", Variant.timeLimitSeconds));
+            if (Objective is VelocityLevel1CatchUpObjective race)
+            {
+                values.Add(Value("distance", race.FinishDistance - Variant.startDistanceA));
+                if (race.FinishTimeA >= 0f) values.Add(Value("finishTimeA", race.FinishTimeA));
+                if (race.FinishTimeB >= 0f) values.Add(Value("finishTimeB", race.FinishTimeB));
+            }
+            else if (Objective is VelocityLevel2DirectionDeliveryObjective crossing)
+            {
+                if (crossing.PassTimeA >= 0f) values.Add(Value("passTimeA", crossing.PassTimeA));
+                if (crossing.PassTimeB >= 0f) values.Add(Value("passTimeB", crossing.PassTimeB));
+            }
+            else if (Objective is VelocityLevel3HeadOnRescueObjective headOn)
+            {
+                values.Add(Value("closingSpeed", runSpeedA + runSpeedB));
+                if (!float.IsInfinity(headOn.MinimumGap)) values.Add(Value("minimumGap", headOn.MinimumGap));
+            }
+            if (!success) values.Add(Value("train", train == VelocityTrainId.A ? 0 : 1));
+            if (answer >= 0) { values.Add(Value("answer", answer)); values.Add(Value("correctAnswer", Objective.CorrectAnswer)); }
+            logger.Attempt(Levels.ActiveLevelIndex, Variant.variantId, success, reason, false, values.ToArray());
+        }
+
+        void LogQuiz()
+        {
+            if (logger == null || bindings.quiz == null) return;
+            var ids = new List<string>(); var concepts = new List<string>(); var prompts = new List<string>();
+            var answers = new List<int>(); var right = new List<int>();
+            for (int i = 0; i < bindings.quiz.QuestionCount; i++)
+            {
+                var q = bindings.quiz.Question(i);
+                ids.Add(bindings.quiz.QuestionId(i));
+                string concept = VelocityQuizBank.ConceptOf(bindings.quiz.QuestionId(i));
+                concepts.Add(concept.Length > 0 ? concept : i < VelocityPlanLoader.Concepts.Length ? VelocityPlanLoader.Concepts[i] : "");
+                prompts.Add(q != null ? q.prompt : "");
+                answers.Add(i < VelocitySessionProgress.QuestionCount ? progress.GetAnswer(i) : -1);
+                right.Add(q != null ? q.correctIndex : -1);
+            }
+            logger.Quiz(ids, concepts, prompts, answers, right, lastRoute.ToString());
         }
 
         bool Transition(VelocityGameState to)
@@ -114,7 +239,7 @@ namespace TeachingAndLearning.VelocityVR
                     Registry.SetMotionEnabled(false);
                     Registry.SetThrottleEnabled(false);
                     bindings.objectivePanel.Hide();
-                    bindings.briefing.ShowBriefing(Definition, Variant, briefingReason);
+                    bindings.briefing.ShowBriefing(Definition, Variant, briefingReason, ValuesToSet());
                     Objective.Brief();
                     RefreshBoard(false);
                     break;
@@ -133,6 +258,8 @@ namespace TeachingAndLearning.VelocityVR
                 case VelocityGameState.LevelRunning:
                     Registry.SetMotionEnabled(true);
                     Registry.SetThrottleEnabled(true);
+                    runSpeedA = Registry.TrainA.TargetSpeed;
+                    runSpeedB = Registry.TrainB.TargetSpeed;
                     bindings.telemetry.BeginAttempt();
                     bindings.replayRecorder.Begin();
                     if (Variant != null && Variant.raceStart)
@@ -172,7 +299,10 @@ namespace TeachingAndLearning.VelocityVR
                 case VelocityGameState.LevelComplete:
                     Registry.SetVisible(true);
                     bindings.objectivePanel.Hide();
-                    bindings.completePopup.Show(Definition, pendingSuccess, Levels.ActiveLevelIndex >= Levels.LevelCount - 1);
+                    int done = Levels.ActiveLevelIndex;
+                    if (progress.IsComplete(done)) bindings.completePopup.Show(Definition, pendingSuccess, done >= Levels.LevelCount - 1);
+                    else bindings.completePopup.Show(Definition, pendingSuccess, false,
+                        "CHALLENGE COMPLETE  (" + progress.History(done).successes + " of " + Required(done) + ")", "NEXT CHALLENGE");
                     RefreshBoard(false);
                     break;
 
@@ -186,6 +316,9 @@ namespace TeachingAndLearning.VelocityVR
                     HidePopups();
                     bindings.objectivePanel.Hide();
                     progress.ClearQuizAnswers();
+                    var picked = VelocityQuizBank.Pick(bindings.quiz.Standard, plan?.questionIds, progress.AskedQuestions, progress.LastQuestions, quizRng);
+                    bindings.quiz.Use(picked);
+                    progress.RecordQuestions(System.Array.ConvertAll(picked, q => q != null ? q.name : ""));
                     bindings.quiz.Begin(progress);
                     RefreshBoard(true);
                     break;
@@ -200,11 +333,21 @@ namespace TeachingAndLearning.VelocityVR
                     break;
 
                 case VelocityGameState.Paused:
+                    logger?.Paused();
                     savedTimeScale = Time.timeScale > 0f ? Time.timeScale : 1f;
                     Time.timeScale = 0f;
                     bindings.pausePanel.Show();
                     break;
             }
+        }
+
+        /// <summary>The speeds (and Level 3 brake timing) the briefing tells the learner to set for this run.</summary>
+        string ValuesToSet()
+        {
+            if (Definition == null || Variant == null || Registry.TrainA == null) return string.Empty;
+            var tuning = bindings.tuning;
+            return VelocitySpeedAdvisor.Text(Definition.objectiveType, Variant, Registry.TrainA.LengthMetres, Definition.speedStep,
+                Registry.TrainA.Motor.MaximumSpeed, tuning != null ? tuning.emergencyBraking : 8f, VelocityLevel3HeadOnRescueObjective.MinimumRunMetres);
         }
 
         void HidePopups()
@@ -231,6 +374,7 @@ namespace TeachingAndLearning.VelocityVR
             briefingReason = reason;
             Registry.SetVisible(true);
             Levels.ActivateLevel(level, index);
+            logger?.LevelStarted();
             events.RaiseLevelActivated(level, definition.Variant(index));
             Transition(VelocityGameState.LevelBriefing);
         }
@@ -263,6 +407,7 @@ namespace TeachingAndLearning.VelocityVR
             Objective.ShowFailureHighlight(true);
             emergencyEngaged = false;
             pendingFailure = report;
+            LogAttempt(false, VelocityPlanLoader.ReasonCode(report.Cause), report.Train, -1);
             events.RaiseLevelFailed(report);
             events.RaiseHaptic(VelocityHapticKind.Warning);
             Transition(VelocityGameState.LevelFailed);
@@ -279,9 +424,10 @@ namespace TeachingAndLearning.VelocityVR
                 Transition(VelocityGameState.LevelQuestion);
                 return;
             }
-            progress.MarkComplete(Levels.ActiveLevelIndex);
+            progress.CountSuccess(Levels.ActiveLevelIndex, Required(Levels.ActiveLevelIndex));
             emergencyEngaged = false;
             pendingSuccess = report;
+            LogAttempt(true, "", VelocityTrainId.A, -1);
             events.RaiseLevelSucceeded(report);
             events.RaiseHaptic(VelocityHapticKind.LevelSuccess);
             Transition(VelocityGameState.LevelComplete);
@@ -330,7 +476,7 @@ namespace TeachingAndLearning.VelocityVR
         {
             switch (machine.Current)
             {
-                case VelocityGameState.Introduction: StartLevel(0, VelocityVariantReason.FirstVisit); return true;
+                case VelocityGameState.Introduction: StartLevel(startLevel, VelocityVariantReason.FirstVisit); return true;
                 case VelocityGameState.LevelBriefing: return Transition(VelocityGameState.LevelReady);
                 case VelocityGameState.LevelReady: return RequestStart();
                 case VelocityGameState.LevelFailed: return RequestNewChallenge();
@@ -352,7 +498,8 @@ namespace TeachingAndLearning.VelocityVR
             bindings.levelQuestion.Hide();
             if (choice == Objective.CorrectAnswer)
             {
-                progress.MarkComplete(Levels.ActiveLevelIndex);
+                progress.CountSuccess(Levels.ActiveLevelIndex, Required(Levels.ActiveLevelIndex));
+                LogAttempt(true, "", VelocityTrainId.A, choice);
                 events.RaiseLevelSucceeded(pendingSuccess);
                 events.RaiseHaptic(VelocityHapticKind.LevelSuccess);
                 return Transition(VelocityGameState.LevelComplete);
@@ -360,6 +507,7 @@ namespace TeachingAndLearning.VelocityVR
             pendingFailure = new VelocityFailureReport(Levels.ActiveLevelIndex, VelocityFailureCause.WrongAnswer, choice == 0 ? VelocityTrainId.A : VelocityTrainId.B,
                 "Incorrect. " + (choice == 0 ? "Train A" : "Train B") + " had the lower speed.",
                 "Both trains covered the same distance. The train that finished first took less time and therefore had the greater speed.", pendingSuccess.DecisiveTime);
+            LogAttempt(false, VelocityPlanLoader.ReasonCode(VelocityFailureCause.WrongAnswer), pendingFailure.Train, choice);
             events.RaiseLevelFailed(pendingFailure);
             events.RaiseHaptic(VelocityHapticKind.Warning);
             return Transition(VelocityGameState.LevelFailed);
@@ -408,6 +556,7 @@ namespace TeachingAndLearning.VelocityVR
                 return false;
             }
             events.RaiseHaptic(VelocityHapticKind.Press);
+            logger?.Edited();
             return true;
         }
 
@@ -471,6 +620,7 @@ namespace TeachingAndLearning.VelocityVR
         public bool RequestWatchReplay()
         {
             if (machine.Current != VelocityGameState.LevelFailed) return false;
+            logger?.Replayed();
             return Transition(VelocityGameState.FailureReplay);
         }
 
@@ -483,6 +633,7 @@ namespace TeachingAndLearning.VelocityVR
         public bool RequestReplaySuccess()
         {
             if (machine.Current != VelocityGameState.LevelComplete) return false;
+            logger?.Replayed();
             return Transition(VelocityGameState.SuccessReplay);
         }
 
@@ -496,7 +647,10 @@ namespace TeachingAndLearning.VelocityVR
         public bool RequestNextLevel()
         {
             if (machine.Current != VelocityGameState.LevelComplete) return false;
-            int next = Levels.ActiveLevelIndex + 1;
+            int active = Levels.ActiveLevelIndex;
+            // A level that needs more successful runs: a new challenge of the same level.
+            if (!progress.IsComplete(active)) { StartLevel(active, VelocityVariantReason.Review); return true; }
+            int next = active + 1;
             if (next >= Levels.LevelCount) return Transition(VelocityGameState.FinalQuiz);
             StartLevel(next, progress.History(next).seenVariants.Count > 0 ? VelocityVariantReason.Review : VelocityVariantReason.FirstVisit);
             return true;
@@ -508,6 +662,7 @@ namespace TeachingAndLearning.VelocityVR
             if (machine.Current != VelocityGameState.FinalQuiz) return false;
             LastScore = correct;
             lastRoute = VelocityAssessmentRouter.RouteForScore(correct);
+            LogQuiz();
             events.RaiseQuizScored(correct);
             return Transition(VelocityGameState.QuizResult);
         }
@@ -515,7 +670,7 @@ namespace TeachingAndLearning.VelocityVR
         public bool RequestQuizRoute()
         {
             if (machine.Current != VelocityGameState.QuizResult) return false;
-            if (lastRoute == VelocityAssessmentRoute.TopicComplete) return Transition(VelocityGameState.TopicComplete);
+            if (lastRoute == VelocityAssessmentRoute.TopicComplete) { logger?.End(SessionStatus.Ended); return Transition(VelocityGameState.TopicComplete); }
             int start = router.ApplyRoute(lastRoute, progress);
             bindings.quiz.Hide();
             StartLevel(start, VelocityVariantReason.Review);

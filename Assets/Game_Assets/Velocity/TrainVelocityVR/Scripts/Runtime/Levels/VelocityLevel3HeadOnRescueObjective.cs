@@ -10,7 +10,8 @@ namespace TeachingAndLearning.VelocityVR
     /// </summary>
     public sealed class VelocityLevel3HeadOnRescueObjective : VelocityLevelObjectiveBase
     {
-        const float MinimumRunMetres = 15f;
+        /// <summary>Each train must have moved this far before a stop counts (so it cannot be stopped on the spot).</summary>
+        public const float MinimumRunMetres = 8f;
 
         [SerializeField] VelocityDangerZoneController dangerZone;
         [SerializeField] VelocityRailPath rail;

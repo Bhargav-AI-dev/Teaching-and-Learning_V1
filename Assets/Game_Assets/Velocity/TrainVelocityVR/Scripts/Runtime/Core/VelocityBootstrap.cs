@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TeachingAndLearning.StudentData;
 using UnityEngine;
 
 namespace TeachingAndLearning.VelocityVR
@@ -50,7 +51,8 @@ namespace TeachingAndLearning.VelocityVR
 
         void Start()
         {
-            if (ready && autoStart) bindings.flow.BeginSession();
+            // Asks who is playing first (once per run; at once for a guest or when there is no class list).
+            if (ready && autoStart) StudentPrompt.WhenChosen(_ => { if (this != null) bindings.flow.BeginSession(); });
         }
 
         /// <summary>Restart hook for tests and a future menu (keeps preferences).</summary>

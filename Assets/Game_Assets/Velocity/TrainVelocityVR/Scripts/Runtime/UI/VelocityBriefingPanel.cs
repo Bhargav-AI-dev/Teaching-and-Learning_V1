@@ -34,7 +34,8 @@ namespace TeachingAndLearning.VelocityVR
                 + "  The NEXT STEP panel on the operator table shows the current instruction.",
                 "BEGIN");
         }
-        public void ShowBriefing(VelocityLevelDefinition definition, VelocityLevelVariant variant, VelocityVariantReason reason)
+        /// <param name="values">The "SET THESE VALUES" lines for this run (Levels 2 and 3), or empty.</param>
+        public void ShowBriefing(VelocityLevelDefinition definition, VelocityLevelVariant variant, VelocityVariantReason reason, string values = null)
         {
             if (definition == null) return;
             string subtitle = definition.mission;
@@ -42,6 +43,7 @@ namespace TeachingAndLearning.VelocityVR
             else if (reason == VelocityVariantReason.Review) subtitle += "  \u2022  REVIEW";
             string body = definition.briefing;
             if (variant != null && !string.IsNullOrEmpty(variant.setupNote)) body += "\n\n<color=#FFD54A>" + variant.setupNote + "</color>";
+            if (!string.IsNullOrEmpty(values)) body += "\n\n" + values;
             Set(definition.title, subtitle, body, "CONTINUE");
         }
 

@@ -1,4 +1,5 @@
 using System;
+using TeachingAndLearning.StudentData;
 using TMPro;
 using UnityEngine;
 
@@ -14,9 +15,13 @@ namespace TeachingAndLearning.VelocityVR
         int questionIndex;
         int selected = -1;
         bool locked;
+        bool askingSure;
         Action[] handlers;
 
         public event Action<int, int> AnswerChosen;
+        /// <summary>While asking "how sure are you?" (AskConfidence): question index and level 1..3.</summary>
+        public event Action<int, int> ConfidenceChosen;
+        public bool AskingConfidence => askingSure;
         public int Selected => selected;
         public VelocityUIButton Choice(int i) { return choiceButtons[i]; }
 
@@ -40,6 +45,7 @@ namespace TeachingAndLearning.VelocityVR
         {
             questionIndex = index;
             locked = false;
+            askingSure = false;
             selected = -1;
             if (promptText != null) promptText.text = "<color=#FFD54A>Q" + (index + 1) + ".</color> " + question.prompt;
             for (int i = 0; i < choiceButtons.Length; i++)
@@ -57,13 +63,48 @@ namespace TeachingAndLearning.VelocityVR
         void Choose(int choice)
         {
             if (locked) return;
+            if (askingSure)
+            {
+                int level = ConfidenceAsk.Level(choice);
+                if (level >= 0) ConfidenceChosen?.Invoke(questionIndex, level);
+                return;
+            }
             selected = choice;
             for (int i = 0; i < choiceButtons.Length; i++) if (choiceButtons[i] != null) choiceButtons[i].Selected = i == choice;
             AnswerChosen?.Invoke(questionIndex, choice);
         }
 
+        /// <summary>The buttons ask how sure the learner is of the chosen answer (study.json askConfidence).</summary>
+        public void AskConfidence()
+        {
+            askingSure = true;
+            for (int i = 0; i < choiceButtons.Length; i++)
+            {
+                var b = choiceButtons[i];
+                if (b == null) continue;
+                bool shown = i < ConfidenceAsk.Labels.Length;
+                b.gameObject.SetActive(shown);
+                if (shown) { b.SetLabel(ConfidenceAsk.Labels[i]); b.Selected = false; }
+            }
+            if (feedbackText != null) feedbackText.text = ConfidenceAsk.Prompt;
+        }
+
+        void EndConfidence(VelocityQuizQuestion question)
+        {
+            askingSure = false;
+            for (int i = 0; i < choiceButtons.Length; i++)
+            {
+                var b = choiceButtons[i];
+                if (b == null) continue;
+                b.gameObject.SetActive(true);
+                b.SetLabel(question.ChoiceLabel(i));
+                b.Selected = i == selected;
+            }
+        }
+
         public void Reveal(VelocityQuizQuestion question)
         {
+            if (askingSure) EndConfidence(question);
             locked = true;
             for (int i = 0; i < choiceButtons.Length; i++)
             {

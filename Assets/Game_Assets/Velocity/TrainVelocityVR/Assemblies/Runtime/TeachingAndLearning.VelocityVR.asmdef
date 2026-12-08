@@ -3,7 +3,8 @@
     "rootNamespace": "TeachingAndLearning.VelocityVR",
     "references": [
         "Unity.TextMeshPro",
-        "Unity.InputSystem"
+        "Unity.InputSystem",
+        "TeachingAndLearning.StudentData"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

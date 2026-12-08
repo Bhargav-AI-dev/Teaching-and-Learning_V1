@@ -140,9 +140,10 @@ namespace TeachingAndLearning.VelocityVR.EditorTools
         static VelocityLevelDefinition Level3()
         {
             var list = new List<VelocityLevelVariant>();
-            list.Add(L3("L3_A_Showcase", "Equal gaps", 2, 30f, 170f, 100f, 10f, 0, "The trains start 48 m from the red zone on each side."));
-            list.Add(L3("L3_B_LongGap", "Long gaps", 1, 20f, 180f, 100f, 8f, 1, "The trains start further apart. Watch how fast the gap closes."));
-            list.Add(L3("L3_C_ShiftedZone", "Shifted zone", 2, 35f, 168f, 105f, 10f, 2, "The red zone sits east of the centre, closer to Train B."));
+            // kept easy: a narrow red zone, about 50 m of track before it on each side and a 10 m/s speed limit
+            list.Add(L3("L3_A_Showcase", "Equal gaps", 1, 30f, 170f, 100f, 6f, 0, "The trains start about 52 m from the red zone on each side."));
+            list.Add(L3("L3_B_LongGap", "Long gaps", 1, 20f, 180f, 100f, 6f, 1, "The trains start further apart (about 62 m from the red zone)."));
+            list.Add(L3("L3_C_ShiftedZone", "Shifted zone", 1, 35f, 168f, 105f, 6f, 2, "The red zone sits a little east of the centre, closer to Train B."));
             var d = VelocityAssetFactory.LoadOrCreateAsset<VelocityLevelDefinition>(Data + "/LevelDefinitions/Level03_OppositeDirections.asset");
             d.levelNumber = 3;
             d.title = "LEVEL 3 \u2014 OPPOSITE DIRECTIONS";
@@ -151,7 +152,7 @@ namespace TeachingAndLearning.VelocityVR.EditorTools
             d.briefing = "<color=#FFD54A>OBJECTIVE</color>   The trains start at opposite ends of one track. Train A travels east, Train B travels west, toward each other.\n"
                 + "<color=#FFD54A>CONCEPT</color>   In opposite directions the gap closes at speed A + speed B.\n\n"
                 + "<color=#FFD54A>PROCEDURE</color>\n  1.  Set a speed for each train with its + and - buttons (2 m/s per press).\n"
-                + "  2.  Press START.\n  3.  Stop both trains before the red danger zone: press BRAKE, or - on each train.";
+                + "  2.  Press START.\n  3.  Press the red BRAKE button at the time given below. It stops both trains before the red zone.";
             d.objectiveSummary = "Start both trains toward each other and stop them before they meet.";
             d.successTitle = "LEVEL 3 COMPLETE";
             d.successBody = "The trains moved in opposite directions along the same line.\nThe gap between them closed at the sum of their speeds.";
@@ -171,8 +172,8 @@ namespace TeachingAndLearning.VelocityVR.EditorTools
             var v = Variant(file);
             v.displayName = name; v.difficulty = difficulty; v.railIndexA = 0; v.railIndexB = 0;
             v.startDistanceA = startA; v.directionA = 1; v.startDistanceB = startB; v.directionB = -1;
-            v.raceStart = true; v.maximumSpeedOverride = 20f; v.dangerCentre = zoneCentre; v.dangerHalfWidth = zoneHalf; v.brakingAllowance = 4f;
-            v.timeLimitSeconds = 90f; v.sceneryLayout = scenery; v.setupNote = note;
+            v.raceStart = true; v.maximumSpeedOverride = 10f; v.dangerCentre = zoneCentre; v.dangerHalfWidth = zoneHalf; v.brakingAllowance = 4f;
+            v.timeLimitSeconds = 120f; v.sceneryLayout = scenery; v.setupNote = note;
             EditorUtility.SetDirty(v);
             return v;
         }

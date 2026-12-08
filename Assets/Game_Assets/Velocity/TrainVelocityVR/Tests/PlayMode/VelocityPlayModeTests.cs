@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using NUnit.Framework;
+using TeachingAndLearning.StudentData;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
@@ -19,6 +20,7 @@ namespace TeachingAndLearning.VelocityVR.Tests
         public IEnumerator Load()
         {
             Time.timeScale = 1f;
+            CurrentStudent.Set(null);   // a guest: no picker, nothing recorded
             SceneManager.LoadScene("Velocity");
             yield return null;
             yield return null;
@@ -34,6 +36,7 @@ namespace TeachingAndLearning.VelocityVR.Tests
             if (b != null && b.inputRouter != null) b.inputRouter.SetOverride(null);
             keyboard?.Dispose();
             keyboard = null;
+            CurrentStudent.Clear();
             if (changedSettings)
             {
                 var s = UnityEngine.InputSystem.InputSystem.settings;

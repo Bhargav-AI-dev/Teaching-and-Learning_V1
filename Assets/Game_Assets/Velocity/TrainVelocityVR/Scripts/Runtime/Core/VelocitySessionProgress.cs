@@ -11,9 +11,10 @@ namespace TeachingAndLearning.VelocityVR
         public List<int> seenVariants = new List<int>();
         public int recentVariant = -1;
         public int attempts;
+        public int successes;          // successful runs since the level was (re)opened
         public bool completed;
 
-        public void Clear() { seenVariants.Clear(); recentVariant = -1; attempts = 0; completed = false; }
+        public void Clear() { seenVariants.Clear(); recentVariant = -1; attempts = 0; successes = 0; completed = false; }
     }
 
     /// <summary>
@@ -29,6 +30,8 @@ namespace TeachingAndLearning.VelocityVR
         [SerializeField] int activeLevel;
         [SerializeField] VelocityLevelHistory[] levels = { new VelocityLevelHistory(), new VelocityLevelHistory(), new VelocityLevelHistory() };
         [SerializeField] int[] quizAnswers = { -1, -1, -1 };
+        [SerializeField] List<string> askedQuestions = new List<string>();   // every final-check question asked this session
+        [SerializeField] List<string> lastQuestions = new List<string>();    // the ones on the latest check
         [SerializeField] bool hapticsEnabled = true;
         [SerializeField, Range(0f, 1f)] float audioVolume = 0.8f;
 
@@ -42,6 +45,15 @@ namespace TeachingAndLearning.VelocityVR
 
         public bool IsComplete(int level) { return History(level).completed; }
         public void MarkComplete(int level) { History(level).completed = true; }
+
+        /// <summary>Counts one successful run; the level is complete once <paramref name="required"/> runs succeeded.</summary>
+        public bool CountSuccess(int level, int required)
+        {
+            var h = History(level);
+            h.successes++;
+            if (h.successes >= Mathf.Max(1, required)) h.completed = true;
+            return h.completed;
+        }
         public bool AllLevelsComplete() { for (int i = 0; i < LevelCount; i++) if (!levels[i].completed) return false; return true; }
 
         public void MarkVariantUsed(int level, int variantIndex)
@@ -56,13 +68,27 @@ namespace TeachingAndLearning.VelocityVR
         /// review never repeats the most recent setup.</summary>
         public void ResetCompletionFrom(int fromLevel)
         {
-            for (int i = Mathf.Max(0, fromLevel); i < LevelCount; i++) levels[i].completed = false;
+            for (int i = Mathf.Max(0, fromLevel); i < LevelCount; i++) { levels[i].completed = false; levels[i].successes = 0; }
         }
 
         public int GetAnswer(int question) { return quizAnswers[question]; }
         public void SetAnswer(int question, int choice) { quizAnswers[question] = choice; }
         public bool AllAnswered() { for (int i = 0; i < QuestionCount; i++) if (quizAnswers[i] < 0) return false; return true; }
         public void ClearQuizAnswers() { for (int i = 0; i < QuestionCount; i++) quizAnswers[i] = -1; }
+
+        public List<string> AskedQuestions => askedQuestions;
+        public List<string> LastQuestions => lastQuestions;
+
+        /// <summary>Remembers the questions of a final check, so a retake asks different ones.</summary>
+        public void RecordQuestions(IEnumerable<string> ids)
+        {
+            lastQuestions.Clear();
+            foreach (var id in ids)
+            {
+                lastQuestions.Add(id);
+                if (!askedQuestions.Contains(id)) askedQuestions.Add(id);
+            }
+        }
 
         /// <summary>LOCKED / CURRENT / COMPLETE for the right-hand level board.</summary>
         public VelocityLevelBoardState BoardState(int level, bool inAssessment)
@@ -78,6 +104,8 @@ namespace TeachingAndLearning.VelocityVR
             activeLevel = 0;
             for (int i = 0; i < LevelCount; i++) levels[i].Clear();
             ClearQuizAnswers();
+            askedQuestions.Clear();
+            lastQuestions.Clear();
         }
     }
 

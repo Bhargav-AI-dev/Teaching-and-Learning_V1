@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TeachingAndLearning.StudentData;
 using TMPro;
 using UnityEngine;
 
@@ -23,8 +24,10 @@ namespace TeachingAndLearning.VelocityVR
         [SerializeField] VelocityGameFlowController flow;
         [SerializeField, Min(0.2f)] float revealSeconds = 2.4f;
 
+        VelocityQuizQuestion[] standard;   // the scene's questions, kept while a check shows others
         VelocitySessionProgress progress;
         bool submitted;
+        bool askSure;               // study.json askConfidence: "how sure are you?" before each answer is revealed
         int current;
         float advanceTimer = -1f;
         readonly List<int> answers = new List<int>(3);
@@ -36,6 +39,17 @@ namespace TeachingAndLearning.VelocityVR
         public int CurrentIndex => current;
         public bool WaitingForNext => advanceTimer > 0f;
         public VelocityQuizQuestion Question(int i) { return questions[i]; }
+        /// <summary>The scene's standard question of each slot.</summary>
+        public VelocityQuizQuestion[] Standard => standard ?? questions;
+
+        /// <summary>The questions the next <see cref="Begin"/> shows, one per slot (a null slot keeps its standard one).</summary>
+        public void Use(VelocityQuizQuestion[] picked)
+        {
+            if (standard == null) standard = (VelocityQuizQuestion[])questions.Clone();
+            for (int i = 0; i < questions.Length; i++) questions[i] = picked != null && i < picked.Length && picked[i] != null ? picked[i] : standard[i];
+        }
+        /// <summary>Question i's id in the session log.</summary>
+        public string QuestionId(int i) { return i < questions.Length && questions[i] != null ? questions[i].name : "Q" + (i + 1); }
         public VelocityQuizQuestionView View(int i) { return views[i]; }
         public string ResultText => resultText != null ? resultText.text : string.Empty;
         public string Header => headerText != null ? headerText.text : string.Empty;
@@ -44,13 +58,13 @@ namespace TeachingAndLearning.VelocityVR
 
         void OnEnable()
         {
-            for (int i = 0; i < views.Length; i++) if (views[i] != null) views[i].AnswerChosen += OnAnswer;
+            for (int i = 0; i < views.Length; i++) if (views[i] != null) { views[i].AnswerChosen += OnAnswer; views[i].ConfidenceChosen += OnConfidence; }
             if (continueButton != null) continueButton.Pressed += OnContinue;
         }
 
         void OnDisable()
         {
-            for (int i = 0; i < views.Length; i++) if (views[i] != null) views[i].AnswerChosen -= OnAnswer;
+            for (int i = 0; i < views.Length; i++) if (views[i] != null) { views[i].AnswerChosen -= OnAnswer; views[i].ConfidenceChosen -= OnConfidence; }
             if (continueButton != null) continueButton.Pressed -= OnContinue;
         }
 
@@ -60,6 +74,7 @@ namespace TeachingAndLearning.VelocityVR
             submitted = false;
             current = 0;
             advanceTimer = -1f;
+            askSure = ConfidenceAsk.Enabled(flow != null ? flow.Logger : null);
             if (panelRoot != null) panelRoot.SetActive(true);
             for (int i = 0; i < views.Length && i < questions.Length; i++) if (views[i] != null && questions[i] != null) views[i].Bind(i, questions[i]);
             if (submitButton != null) submitButton.gameObject.SetActive(false);
@@ -75,15 +90,32 @@ namespace TeachingAndLearning.VelocityVR
                 headerText.text = index < views.Length
                     ? "QUESTION " + (index + 1) + " OF " + views.Length + "     <color=#9AA3AF>" + (index < LevelNames.Length ? LevelNames[index] : string.Empty) + "</color>"
                     : "FINAL ASSESSMENT";
+            if (index < views.Length && flow != null && flow.Logger != null) flow.Logger.QuestionShown(QuestionId(index));
         }
 
         void OnAnswer(int question, int choice)
         {
             if (submitted || progress == null || question != current || advanceTimer > 0f) return;
             progress.SetAnswer(question, choice);
-            if (views[question] != null && questions[question] != null) views[question].Reveal(questions[question]);
+            if (flow != null && flow.Logger != null) { flow.Logger.AnswerPicked(QuestionId(question), choice); flow.Logger.QuestionHidden(); }
+            if (askSure && views[question] != null) { views[question].AskConfidence(); return; }
+            RevealCurrent();
+        }
+
+        void OnConfidence(int question, int level)
+        {
+            if (submitted || question != current || advanceTimer > 0f) return;
+            if (flow != null && flow.Logger != null) flow.Logger.Confidence(QuestionId(question), level);
+            RevealCurrent();
+        }
+
+        void RevealCurrent()
+        {
+            if (views[current] != null && questions[current] != null) views[current].Reveal(questions[current]);
             advanceTimer = revealSeconds;
         }
+
+        bool AskingConfidence => current < views.Length && views[current] != null && views[current].AskingConfidence;
 
         void Update()
         {
@@ -105,7 +137,7 @@ namespace TeachingAndLearning.VelocityVR
         {
             if (submitted || progress == null) return false;
             if (advanceTimer > 0f) { Advance(); return true; }
-            if (!progress.AllAnswered()) return false;
+            if (AskingConfidence || !progress.AllAnswered()) return false;
             Submit();
             return true;
         }

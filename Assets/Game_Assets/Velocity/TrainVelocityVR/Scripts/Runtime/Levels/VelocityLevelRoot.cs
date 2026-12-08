@@ -23,6 +23,9 @@ namespace TeachingAndLearning.VelocityVR
             sceneryLayouts = layouts ?? new GameObject[0];
         }
 
+        /// <summary>Plays a student's planned variants: a runtime copy of the definition (null = keep the current one).</summary>
+        public void UseDefinition(VelocityLevelDefinition levelDefinition) { if (levelDefinition != null) definition = levelDefinition; }
+
         public void SetSceneryLayout(int index)
         {
             if (sceneryLayouts.Length == 0) return;

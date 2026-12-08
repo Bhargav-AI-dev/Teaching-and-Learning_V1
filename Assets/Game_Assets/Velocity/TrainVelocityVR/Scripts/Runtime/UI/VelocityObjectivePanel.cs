@@ -53,8 +53,12 @@ namespace TeachingAndLearning.VelocityVR
             objective = null;
         }
 
+        /// <summary>Once START is pressed nothing pops up in front of the learner: the window stays closed for the run.</summary>
+        bool Running => objective != null && objective.Status == VelocityObjectiveStatus.Running;
+
         void PopUp()
         {
+            if (Running) return;
             visibleTimer = showSeconds;
             if (panelRoot != null && !panelRoot.activeSelf) panelRoot.SetActive(true);
         }
@@ -62,6 +66,7 @@ namespace TeachingAndLearning.VelocityVR
         void Update()
         {
             if (objective == null || panelRoot == null) return;
+            if (Running && panelRoot.activeSelf) panelRoot.SetActive(false);
             if (toastObject != null && toastObject.activeInHierarchy == false && toastObject.activeSelf) PopUp();
             if (panelRoot.activeSelf)
             {
