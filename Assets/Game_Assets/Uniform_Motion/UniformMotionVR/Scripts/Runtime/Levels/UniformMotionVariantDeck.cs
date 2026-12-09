@@ -11,21 +11,41 @@ namespace TeachingAndLearning.UniformMotionVR
     {
         System.Random rng = new System.Random(1);
         readonly List<string> idBuffer = new List<string>(16);
+        readonly List<UniformMotionChallengeVariant>[] planned = new List<UniformMotionChallengeVariant>[3];
 
         public void Initialize(int seed) { rng = new System.Random(seed == 0 ? System.Environment.TickCount : seed); }
 
+        /// <summary>A student's planned challenges for a level, played in order (unseen first); null = the curated deck.</summary>
+        public void SetPlanned(UniformMotionLevelId level, List<UniformMotionChallengeVariant> variants)
+        {
+            planned[(int)level] = variants != null && variants.Count > 0 ? variants : null;
+        }
+
+        public bool HasPlan(UniformMotionLevelId level) { return planned[(int)level] != null; }
+
         public UniformMotionChallengeVariant Next(UniformMotionLevelDefinition level, UniformMotionSessionProgress progress)
         {
-            if (level == null || level.variants.Count == 0) return null;
+            if (level == null) return null;
             int li = (int)level.id;
+            var list = planned[li] ?? level.variants;
+            if (list.Count == 0) return null;
             idBuffer.Clear();
-            for (int i = 0; i < level.variants.Count; i++) idBuffer.Add(level.variants[i] != null ? level.variants[i].id : "");
+            for (int i = 0; i < list.Count; i++) idBuffer.Add(list[i] != null ? list[i].id : "");
             var seen = progress.seenVariants[li];
-            int index = PickIndex(idBuffer, seen, progress.lastVariant[li], rng, out bool reshuffled);
+            int index = planned[li] != null ? FirstUnseen(idBuffer, seen, progress.lastVariant[li]) : -1;
+            bool reshuffled = false;
+            if (index < 0) index = PickIndex(idBuffer, seen, progress.lastVariant[li], rng, out reshuffled);
             if (reshuffled) seen.Clear();
-            var chosen = level.variants[index];
+            var chosen = list[index];
             progress.RecordVariant(level.id, chosen.id);
             return chosen;
+        }
+
+        /// <summary>Planned order: the first challenge not played yet (and not the previous one), or -1.</summary>
+        public static int FirstUnseen(IReadOnlyList<string> ids, ICollection<string> seen, string lastId)
+        {
+            for (int i = 0; i < ids.Count; i++) if (ids[i] != lastId && !seen.Contains(ids[i])) return i;
+            return -1;
         }
 
         /// <summary>Pure selection rule (tested in EditMode).</summary>

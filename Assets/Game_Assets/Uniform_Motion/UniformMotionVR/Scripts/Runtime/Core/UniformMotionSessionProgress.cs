@@ -18,6 +18,8 @@ namespace TeachingAndLearning.UniformMotionVR
         public List<string>[] seenVariants = { new List<string>(), new List<string>(), new List<string>() };
         public int[] quizAnswers = { -1, -1, -1 };
         public int quizRounds;
+        public List<string> askedQuestions = new List<string>();   // every final-check question asked this session
+        public List<string> lastQuestions = new List<string>();    // the ones on the latest check
         public bool seated;
         public bool generousTolerance;
         public bool hapticsEnabled = true;
@@ -47,6 +49,17 @@ namespace TeachingAndLearning.UniformMotionVR
         }
 
         public void ClearQuiz() { for (int i = 0; i < quizAnswers.Length; i++) quizAnswers[i] = -1; }
+
+        /// <summary>Remembers the questions of a final check, so a retake asks different ones.</summary>
+        public void RecordQuestions(IEnumerable<string> ids)
+        {
+            lastQuestions.Clear();
+            foreach (var id in ids)
+            {
+                lastQuestions.Add(id);
+                if (!askedQuestions.Contains(id)) askedQuestions.Add(id);
+            }
+        }
 
         public int TotalAttempts { get { int n = 0; for (int i = 0; i < LevelCount; i++) n += attempts[i]; return n; } }
     }

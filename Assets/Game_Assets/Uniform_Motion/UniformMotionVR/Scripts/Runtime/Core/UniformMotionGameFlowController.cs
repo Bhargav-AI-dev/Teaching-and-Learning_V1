@@ -1,3 +1,4 @@
+using TeachingAndLearning.StudentData;
 using UnityEngine;
 
 namespace TeachingAndLearning.UniformMotionVR
@@ -22,6 +23,8 @@ namespace TeachingAndLearning.UniformMotionVR
         string failureTitle, failureBody, failureHint;
         bool subscribed;
         System.Random quizRng;
+        UniformMotionActivePlan plan;          // the student's plan, made safe; null = curated challenges
+        ModuleSessionLogger logger;           // null for a guest
 
         public UniformMotionGameState State => state;
         public UniformMotionGameState StateBeforePause => pausedFrom;
@@ -33,6 +36,8 @@ namespace TeachingAndLearning.UniformMotionVR
         public UniformMotionAttemptResult LastResult => lastResult;
         public UniformAssessmentRoute LastRoute => lastRoute;
         public int TransitionCount { get; private set; }
+        public UniformMotionActivePlan Plan => plan;
+        public ModuleSessionLogger Logger => logger;
 
         UniformMotionSceneBindings B => bindings;
 
@@ -53,10 +58,32 @@ namespace TeachingAndLearning.UniformMotionVR
             HideAllPanels();
             B.targetPool.HideAll();
             for (int i = 0; i < B.levelRoots.Length; i++) if (B.levelRoots[i] != null) B.levelRoots[i].SetActive(false);
-            level = B.director.Activate(UniformMotionLevelId.Level1StationaryTargets);
+            var start = ApplyStudentPlan();
+            level = B.director.Activate(start);
             level.Prepare(B.deck.Next(level.Definition, progress));
             ApplySeated();
             Go(UniformMotionGameState.Introduction);
+        }
+
+        /// <summary>Loads the chosen student's plan (if any) into the deck and the levels, and opens the session log.
+        /// Returns the level to start at. A guest plays the curated challenges and is not recorded.</summary>
+        UniformMotionLevelId ApplyStudentPlan()
+        {
+            var student = CurrentStudent.Student;
+            plan = null;
+            try { plan = UniformMotionPlanLoader.Load(student, B.settings, B.rail); }
+            catch (System.Exception e) { Debug.LogWarning("[Uniform Motion VR] plan not used: " + e.Message); }
+            var levels = new UniformMotionLevelControllerBase[] { B.level1, B.level2, B.level3 };
+            for (int i = 0; i < 3; i++)
+            {
+                B.deck.SetPlanned((UniformMotionLevelId)i, plan != null ? plan.variants[i] : null);
+                levels[i].ApplyPlan(plan != null ? plan.successesRequired[i] : 0, plan != null ? plan.maxHints[i] : 3);
+            }
+            var start = plan != null ? plan.startLevel : UniformMotionLevelId.Level1StationaryTargets;
+            for (int i = 0; i < (int)start; i++) progress.levelComplete[i] = true;
+            if (plan != null && plan.generousTolerance) progress.generousTolerance = true;
+            logger = ModuleSessionLogger.Begin(UniformMotionPlanLoader.ModuleKey, student, plan?.planId, (int)start);
+            return start;
         }
 
         void Subscribe()
@@ -85,10 +112,15 @@ namespace TeachingAndLearning.UniformMotionVR
             B.ballHandler.Changed += OnBallChanged;
             B.quiz.Submitted += OnQuizSubmitted;
             B.quiz.ContinuePressed += OnQuizContinue;
+            B.quiz.AnswerChanged += OnQuizAnswerChanged;
+            B.quiz.ConfidenceChosen += OnQuizConfidence;
         }
+
+        void OnApplicationQuit() { logger?.End(SessionStatus.Incomplete); }
 
         void OnDestroy()
         {
+            logger?.End(SessionStatus.Incomplete);
             if (!subscribed || B == null) return;
             B.coordinator.Ticked -= OnTick;
             B.coordinator.DemonstrationFinished -= OnDemonstrationFinished;
@@ -111,6 +143,8 @@ namespace TeachingAndLearning.UniformMotionVR
             B.ballHandler.Changed -= OnBallChanged;
             B.quiz.Submitted -= OnQuizSubmitted;
             B.quiz.ContinuePressed -= OnQuizContinue;
+            B.quiz.AnswerChanged -= OnQuizAnswerChanged;
+            B.quiz.ConfidenceChosen -= OnQuizConfidence;
         }
 
         void HideAllPanels()
@@ -237,7 +271,12 @@ namespace TeachingAndLearning.UniformMotionVR
                     level.ResetLevel();
                     progress.ClearQuiz();
                     SetLauncherVisible(false);
+                    B.quiz.askConfidence = ConfidenceAsk.Enabled(logger);
+                    var picked = UniformQuizBank.Pick(B.quiz.Standard, plan?.questionIds, progress.askedQuestions, progress.lastQuestions, quizRng);
+                    B.quiz.Use(picked);
+                    progress.RecordQuestions(System.Array.ConvertAll(picked, q => q != null ? q.name : ""));
                     B.quiz.Begin(quizRng);
+                    logger?.QuestionsShown(new[] { QuizId(0), QuizId(1), QuizId(2) });
                     B.hud.SetInstruction("Answer all three questions (point + trigger, or keys 1-3), then SUBMIT ANSWERS.");
                     break;
                 case UniformMotionGameState.QuizResult:
@@ -286,6 +325,7 @@ namespace TeachingAndLearning.UniformMotionVR
 
         void BeginTrialPhase()
         {
+            logger?.LevelStarted();
             Go(level.HasDemonstration ? UniformMotionGameState.Demonstration : UniformMotionGameState.Prediction);
         }
 
@@ -365,7 +405,9 @@ namespace TeachingAndLearning.UniformMotionVR
         public void RequestHint()
         {
             if (state != UniformMotionGameState.Prediction) return;
+            int before = level.HintLevel;
             B.predictionPanel.SetHint(level.NextHint());
+            if (level.HintLevel > before) logger?.HintShown(true);
         }
 
         /// <summary>Reset is only allowed before a run (Prediction or ReadyToLaunch); the same variant is kept.</summary>
@@ -457,6 +499,7 @@ namespace TeachingAndLearning.UniformMotionVR
             int li = (int)level.Id;
             progress.attempts[li]++;
             level.ShowResult(result);
+            LogAttempt(result);
             events.RaiseAttemptResolved(result);
             if (outcome.Hit) events.RaiseHaptic(UniformHapticKind.Hit);
             if (result.Success)
@@ -476,6 +519,55 @@ namespace TeachingAndLearning.UniformMotionVR
                 failureHint = "Next: a different challenge of the same kind (new numbers and layout).";
                 Go(UniformMotionGameState.Feedback);
             }
+        }
+
+        void LogAttempt(UniformMotionAttemptResult r)
+        {
+            if (logger == null) return;
+            var v = level.Variant;
+            var values = new System.Collections.Generic.List<NamedValue>
+            {
+                new NamedValue("hints", level.HintLevel),
+                new NamedValue("predicted", r.Predicted),
+                new NamedValue("correct", r.Correct),
+            };
+            if (v != null && v.IsLevel1) { values.Add(new NamedValue("distance", v.distance)); values.Add(new NamedValue("ballSpeed", v.ballSpeed)); }
+            else if (v != null)
+            {
+                values.Add(new NamedValue("x0", v.x0));
+                values.Add(new NamedValue("velocity", v.velocity));
+                values.Add(new NamedValue("horizon", v.horizon));
+                values.Add(new NamedValue("rulerReversed", v.rulerReversed ? 1f : 0f));
+            }
+            if (r.Hit && !float.IsInfinity(r.TemporalError)) values.Add(new NamedValue("temporalError", r.TemporalError));
+            if (progress.generousTolerance) values.Add(new NamedValue("generous", 1f));
+            logger.Attempt((int)level.Id, r.VariantId, r.Success, UniformMotionPlanLoader.ReasonCode(r.Reason), level.HintLevel > 0, values.ToArray());
+        }
+
+        string QuizId(int i)
+        {
+            var qs = B.quiz.Questions;
+            return qs != null && i < qs.Length && qs[i] != null ? qs[i].name : "q" + (i + 1);
+        }
+
+        void OnQuizAnswerChanged(int i) => logger?.AnswerPicked(QuizId(i), B.quiz.View(i).SelectedOriginal);
+        void OnQuizConfidence(int i, int level) => logger?.Confidence(QuizId(i), level);
+
+        void LogQuiz()
+        {
+            if (logger == null) return;
+            var qs = B.quiz.Questions;
+            var ids = new string[qs.Length]; var concepts = new string[qs.Length]; var prompts = new string[qs.Length];
+            var answers = new int[qs.Length]; var right = new int[qs.Length];
+            for (int i = 0; i < qs.Length; i++)
+            {
+                ids[i] = QuizId(i);
+                concepts[i] = UniformMotionPlanLoader.QuizConcept(qs[i], i);
+                prompts[i] = qs[i] != null ? qs[i].prompt : "";
+                answers[i] = i < progress.quizAnswers.Length ? progress.quizAnswers[i] : -1;
+                right[i] = qs[i] != null ? qs[i].correctIndex : -1;
+            }
+            logger.Quiz(ids, concepts, prompts, answers, right, lastRoute.ToString());
         }
 
         static string Short(UniformFailureReason r)
@@ -549,6 +641,7 @@ namespace TeachingAndLearning.UniformMotionVR
             for (int i = 0; i < 3; i++) progress.quizAnswers[i] = B.quiz.View(i).SelectedOriginal;
             progress.quizRounds++;
             lastRoute = UniformMotionAssessmentRouter.Route(score);
+            LogQuiz();
             events.RaiseQuizSubmitted(score);
             Go(UniformMotionGameState.QuizResult);
             string text = score + " of 3 correct. ";
@@ -565,7 +658,7 @@ namespace TeachingAndLearning.UniformMotionVR
         void OnQuizContinue()
         {
             if (state != UniformMotionGameState.QuizResult) return;
-            if (lastRoute == UniformAssessmentRoute.TopicComplete) { Go(UniformMotionGameState.TopicComplete); return; }
+            if (lastRoute == UniformAssessmentRoute.TopicComplete) { logger?.End(SessionStatus.Ended); Go(UniformMotionGameState.TopicComplete); return; }
             var start = UniformMotionAssessmentRouter.Apply(lastRoute, progress);
             B.quiz.Hide();
             StartLevel(start);

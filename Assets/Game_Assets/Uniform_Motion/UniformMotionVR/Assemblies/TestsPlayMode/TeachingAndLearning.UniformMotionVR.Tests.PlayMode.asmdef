@@ -3,6 +3,7 @@
     "rootNamespace": "TeachingAndLearning.UniformMotionVR.Tests",
     "references": [
         "TeachingAndLearning.UniformMotionVR",
+        "TeachingAndLearning.StudentData",
         "Unity.InputSystem",
         "Unity.TextMeshPro",
         "UnityEngine.TestRunner",

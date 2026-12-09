@@ -3,7 +3,8 @@
     "rootNamespace": "TeachingAndLearning.UniformMotionVR",
     "references": [
         "Unity.TextMeshPro",
-        "Unity.InputSystem"
+        "Unity.InputSystem",
+        "TeachingAndLearning.StudentData"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

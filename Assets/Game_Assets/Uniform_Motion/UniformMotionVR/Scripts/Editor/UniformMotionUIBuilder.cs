@@ -139,9 +139,69 @@ namespace TeachingAndLearning.UniformMotionVR.EditorTools
             var follow = new System.Collections.Generic.List<Transform>();
             foreach (Transform child in worldUI)
                 if (child.name != "HeaderBoard" && child.name != "HowToPlayBoard" && child.name != "PhysicsBoard") follow.Add(child);
+            EnlargePanels(worldUI);
             r.follower = worldUI.gameObject.AddComponent<UniformHudFollower>();
             r.follower.panels = follow.ToArray();
             return r;
+        }
+
+        /// <summary>
+        /// Makes the panels bigger for reading in the headset. Boards that sit together grow as a group about one of the
+        /// group's edges, so nothing slides over a neighbour: the corner boards grow upward (the left pair also rises into
+        /// the gap under the header), the evidence board grows a little upward (its graph must stay above the ball rack),
+        /// the prediction board grows downward (its top edge stays under the telemetry board), and popups and the quiz grow
+        /// upward. The instruction strip keeps its size and moves down, clear of the prediction buttons. Each board is
+        /// enlarged once only.
+        /// </summary>
+        public static void EnlargePanels(Transform worldUI)
+        {
+            foreach (var (names, k, anchor, lift) in EnlargeGroups)
+            {
+                var members = new System.Collections.Generic.List<Transform>();
+                foreach (var n in names) { var t = worldUI.Find(n); if (t != null && t.Find(EnlargedMark) == null) members.Add(t); }
+                if (members.Count == 0) continue;
+                Vector3 c = Vector3.zero;
+                float edge = anchor > 0 ? float.NegativeInfinity : float.PositiveInfinity;
+                foreach (var t in members)
+                {
+                    c += t.position;
+                    float half = HalfHeight(t);
+                    edge = anchor > 0 ? Mathf.Max(edge, t.position.y + half) : Mathf.Min(edge, t.position.y - half);
+                }
+                c /= members.Count;
+                c.y = edge;
+                foreach (var t in members)
+                {
+                    t.position = c + (t.position - c) * k + Vector3.up * lift;
+                    t.localScale *= k;
+                    new GameObject(EnlargedMark).transform.SetParent(t, false);
+                }
+            }
+        }
+
+        public const string EnlargedMark = "UM_Enlarged";
+
+        /// <summary>Board groups, growth factor, anchored edge (-1 bottom, +1 top) and an extra rise in metres.</summary>
+        public static readonly (string[] names, float k, int anchor, float lift)[] EnlargeGroups =
+        {
+            (new[] { "LevelBadge", "ObjectiveBoard" }, 1.3f, -1, 0.15f),
+            (new[] { "TargetCounterSign", "TargetInfoCard" }, 1.3f, -1, 0f),
+            (new[] { "TelemetryBoard" }, 1.3f, -1, 0f),
+            (new[] { "EvidencePanel" }, 1.12f, -1, 0f),
+            (new[] { "PredictionPanel" }, 1.3f, 1, 0f),
+            (new[] { "InstructionStrip" }, 1f, -1, -0.13f),
+            (new[] { "Toast" }, 1.3f, -1, 0f),
+            (new[] { "BriefingPanel" }, 1.4f, -1, 0f), (new[] { "TopicCompletePanel" }, 1.4f, -1, 0f), (new[] { "FailurePopup" }, 1.4f, -1, 0f),
+            (new[] { "LevelCompletePopup" }, 1.4f, -1, 0f), (new[] { "PausePanel" }, 1.4f, -1, 0f),
+            (new[] { "QuizPanel" }, 1.3f, -1, 0f),
+        };
+
+        /// <summary>Half the world height of a board (from its frame, or the badge's fill), 0 for an empty root.</summary>
+        static float HalfHeight(Transform board)
+        {
+            var frame = board.Find("Frame") ?? board.Find("Fill");
+            var mf = frame != null ? frame.GetComponent<MeshFilter>() : null;
+            return mf != null && mf.sharedMesh != null ? mf.sharedMesh.bounds.extents.y * frame.lossyScale.y : 0f;
         }
 
         static UniformPredictionPanel BuildPrediction(Transform worldUI)

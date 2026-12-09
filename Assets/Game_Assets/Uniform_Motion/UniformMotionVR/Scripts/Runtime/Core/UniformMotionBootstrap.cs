@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TeachingAndLearning.StudentData;
 using UnityEngine;
 
 namespace TeachingAndLearning.UniformMotionVR
@@ -14,7 +15,8 @@ namespace TeachingAndLearning.UniformMotionVR
 
         void Start()
         {
-            if (startOnPlay) Begin();
+            // Asks who is playing first (once per run; at once for a guest or when there is no class list).
+            if (startOnPlay) StudentPrompt.WhenChosen(_ => { if (this != null) Begin(); });
         }
 
         public bool Begin()

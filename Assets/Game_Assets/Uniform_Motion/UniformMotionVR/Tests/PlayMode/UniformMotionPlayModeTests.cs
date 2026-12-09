@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
+using TeachingAndLearning.StudentData;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -25,6 +26,7 @@ namespace TeachingAndLearning.UniformMotionVR.Tests
         public IEnumerator Load()
         {
             Time.timeScale = 1f;
+            CurrentStudent.Set(null);   // a guest: no picker, nothing recorded
 #if UNITY_EDITOR
             UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Single));
 #endif
@@ -49,6 +51,7 @@ namespace TeachingAndLearning.UniformMotionVR.Tests
         {
             Time.timeScale = 1f;
             keyboard?.Dispose();
+            CurrentStudent.Clear();
             keyboard = null;
             var s = InputSystem.settings;
             s.backgroundBehavior = savedBackground;
@@ -339,8 +342,13 @@ namespace TeachingAndLearning.UniformMotionVR.Tests
             yield return null;
             Assert.That(Vector3.Distance(loco.HeadFloor, new Vector3(spot.x, loco.HeadFloor.y, spot.z)), Is.LessThan(0.05f), "teleported onto the boardwalk");
 
+            float fixedYaw = b.hudFollower.FrameYaw;
             loco.RotateAroundHead(180f);
             yield return new WaitForSecondsRealtime(2.5f);
+            Assert.That(Mathf.Abs(Mathf.DeltaAngle(b.hudFollower.FrameYaw, fixedYaw)), Is.LessThan(0.5f), "panels stay fixed in the world (they do not float after the head)");
+            // a popup that opens while the player looks away is put in front of them
+            b.hudFollower.Recenter(false);
+            yield return null;
             var head = b.headCamera.transform;
             Vector3 f = head.forward; f.y = 0f;
             float headYaw = Quaternion.LookRotation(f).eulerAngles.y;

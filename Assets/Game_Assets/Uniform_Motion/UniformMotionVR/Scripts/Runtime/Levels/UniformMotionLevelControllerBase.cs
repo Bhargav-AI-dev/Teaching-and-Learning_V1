@@ -15,6 +15,8 @@ namespace TeachingAndLearning.UniformMotionVR
         protected UniformMotionChallengeVariant variant;
         protected int hintLevel;
         protected string telemetryFormat = "";
+        int requiredOverride;
+        int maxHints = 3;
 
         public UniformMotionLevelDefinition Definition => definition;
         public UniformMotionLevelId Id => definition.id;
@@ -22,7 +24,8 @@ namespace TeachingAndLearning.UniformMotionVR
         public bool PredictionCommitted { get; protected set; }
         public bool RootActive => levelRoot != null && levelRoot.activeSelf;
         public int Successes => progress != null ? progress.successes[(int)Id] : 0;
-        public int Required => definition.successesRequired;
+        public int Required => requiredOverride > 0 ? requiredOverride : definition.successesRequired;
+        public int MaxHints => maxHints;
         public int HintLevel => hintLevel;
         public abstract bool HasDemonstration { get; }
         public abstract bool CanSubmit { get; }
@@ -34,6 +37,13 @@ namespace TeachingAndLearning.UniformMotionVR
             b = bindings;
             progress = sessionProgress;
             events = gameEvents;
+        }
+
+        /// <summary>A student's plan for this level: successes needed (0 = the definition's) and hints allowed (0-3).</summary>
+        public void ApplyPlan(int successesRequired, int hintsAllowed)
+        {
+            requiredOverride = Mathf.Max(0, successesRequired);
+            maxHints = Mathf.Clamp(hintsAllowed, 0, 3);
         }
 
         public virtual void Activate()
@@ -107,7 +117,9 @@ namespace TeachingAndLearning.UniformMotionVR
 
         public string NextHint()
         {
-            hintLevel = Mathf.Min(3, hintLevel + 1);
+            if (hintLevel >= maxHints)
+                return maxHints == 0 ? "Hints are off for this challenge. You can do it!" : "No more hints for this challenge.";
+            hintLevel = Mathf.Min(maxHints, hintLevel + 1);
             progress.hintsUsed[(int)Id]++;
             return HintText(hintLevel);
         }

@@ -17,6 +17,7 @@ namespace TeachingAndLearning.UniformMotionVR
         [SerializeField] internal float baseDepth = 9f;
 
         bool reversed;
+        float depthOffset;
 
         public bool Reversed => reversed;
         public float Length => length;
@@ -32,24 +33,40 @@ namespace TeachingAndLearning.UniformMotionVR
             }
         }
 
+        /// <summary>The geometry the lane would have after Configure(reverse, offset), without moving anything
+        /// (used to validate planned challenges before they are played).</summary>
+        public UniformLaneGeometry GeometryFor(bool reverse, float offset)
+        {
+            Vector3 shift = Vector3.zero;
+            if (laneRoot != null)
+            {
+                var local = new Vector3(0f, 0f, offset - depthOffset);
+                shift = laneRoot.parent != null ? laneRoot.parent.TransformVector(local) : local;
+            }
+            Vector3 left = leftEnd.position + shift;
+            Vector3 zero = reverse ? left + Right * length : left;
+            return new UniformLaneGeometry(launcherMuzzle.position, zero, reverse ? -Right : Right, length);
+        }
+
         public Vector3 WorldPoint(float coordinate) { return Geometry.WorldPoint(coordinate); }
         public float Coordinate(Vector3 world) { return Geometry.Coordinate(world); }
 
         /// <summary>Lays the lane out for a variant (only called between runs, while targets are hidden).</summary>
-        public void Configure(bool reverse, float depthOffset)
+        public void Configure(bool reverse, float offset)
         {
             reversed = reverse;
+            depthOffset = offset;
             if (laneRoot != null)
             {
                 Vector3 p = laneRoot.localPosition;
-                p.z = baseDepth + depthOffset;
+                p.z = baseDepth + offset;
                 laneRoot.localPosition = p;
             }
             for (int i = 0; i < depthFollowers.Length; i++)
             {
                 if (depthFollowers[i] == null) continue;
                 Vector3 q = depthFollowers[i].localPosition;
-                q.z = baseDepth + depthOffset;
+                q.z = baseDepth + offset;
                 depthFollowers[i].localPosition = q;
             }
             for (int i = 0; i < rulerLabels.Length; i++)
