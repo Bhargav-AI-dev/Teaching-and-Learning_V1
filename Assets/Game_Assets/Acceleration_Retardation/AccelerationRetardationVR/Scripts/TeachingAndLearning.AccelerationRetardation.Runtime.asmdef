@@ -3,6 +3,7 @@
     "rootNamespace": "TeachingAndLearning.AccelerationRetardation",
     "references": [
         "Unity.InputSystem",
+        "TeachingAndLearning.StudentData",
         "Unity.TextMeshPro",
         "Unity.RenderPipelines.Universal.Runtime",
         "Unity.RenderPipelines.Core.Runtime"

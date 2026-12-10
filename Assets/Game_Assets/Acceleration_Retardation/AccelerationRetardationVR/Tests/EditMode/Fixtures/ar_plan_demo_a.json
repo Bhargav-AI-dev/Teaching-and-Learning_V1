@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "module": "acceleration_retardation",
+  "planId": "demo-a-20261102T231503",
+  "studentId": "demo-a",
+  "createdUtc": "2026-11-02T23:15:03+00:00",
+  "startLevel": 0,
+  "questionIds": [
+    "rescue_average",
+    "rescue_speed",
+    "rescue_distance"
+  ],
+  "rationale": "Rule-based plan from recent sessions (Level 1 struggling, Level 2 struggling, Level 3 struggling). Struggling or developing levels play the easiest missions first with the level's tip (developing: unplayed ones first); strong levels play the hardest unplayed missions first without tips. Level 3's tip follows the most common landing failure. Rescue questions start with the weakest concept.",
+  "teacherNote": "Level 1 struggling, Level 2 struggling, Level 3 struggling. Mistakes: Level 1: set v = height / time, as if the speed were v the whole burn (forgot the average is v / 2) (2x); Level 2: divided the target altitude by the time instead of the climb distance (target - hover) (2x). Landing failures: braked too late (2x), hard impact (1x).",
+  "levels": [
+    {
+      "level": 0,
+      "variants": [
+        "1D",
+        "1A",
+        "1B",
+        "1C",
+        "1E",
+        "1F"
+      ],
+      "tip": "half"
+    },
+    {
+      "level": 1,
+      "variants": [
+        "2A",
+        "2C",
+        "2D",
+        "2B"
+      ],
+      "tip": "climb"
+    },
+    {
+      "level": 2,
+      "variants": [
+        "3A",
+        "3B",
+        "3D",
+        "3C"
+      ],
+      "tip": "brake_early"
+    }
+  ]
+}

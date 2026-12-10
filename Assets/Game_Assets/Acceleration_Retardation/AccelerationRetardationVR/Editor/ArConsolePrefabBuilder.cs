@@ -8,7 +8,7 @@ namespace TeachingAndLearning.AccelerationRetardation.EditorTools
     /// <summary>
     /// Builds the orange industrial console (rig-space: origin on the floor under the seat, +Z ahead, eye at y = 1.6) from primitives
     /// and generated materials: sloped dashboard plates, left red throttle lever, right black/red brake lever, alignment stick, five
-    /// 3D push buttons, side monitors, lever plates and white procedural gloves.
+    /// 3D push buttons, side monitors and lever plates. No hand or glove models: the learner sees only the Quest controllers.
     /// </summary>
     public static class ArConsolePrefabBuilder
     {
@@ -39,8 +39,6 @@ namespace TeachingAndLearning.AccelerationRetardation.EditorTools
                 var right = BuildLever(root.transform, "BrakeLever", new Vector3(LeverX, DeckY, LeverZ), false);
                 var stick = BuildStick(root.transform, new Vector3(StickX, DeckY, 0.62f));
                 var buttons = BuildButtons(root.transform);
-                var handL = BuildGlove(root.transform, "LeftProceduralHand", true);
-                var handR = BuildGlove(root.transform, "RightProceduralHand", false);
 
                 var view = root.AddComponent<ArConsoleView>();
                 view.dialGroup = left.transform; view.brakeGroup = right.transform; view.stickGroup = stick.transform;
@@ -53,10 +51,6 @@ namespace TeachingAndLearning.AccelerationRetardation.EditorTools
                 var dial = left.GetComponent<ArVelocityDial>();
                 dial.valueText = view.dialPlateSub; view.dial = dial;
                 view.brakePlate = root.transform.Find("PlateBrake").GetComponentInChildren<TMP_Text>(true);
-                var hands = root.AddComponent<ArProceduralHandView>();
-                hands.leftGlove = handL.transform; hands.rightGlove = handR.transform;
-                hands.leftRest = view.dialGrip; hands.rightRest = view.brakeGrip;
-                view.hands = hands;
                 view.brakeTicks = CollectTicks(right.transform);
                 return ArEditorKit.SavePrefab(root, ArEditorPaths.PrefabsInteraction + "/" + PrefabName);
             }
@@ -224,32 +218,6 @@ namespace TeachingAndLearning.AccelerationRetardation.EditorTools
             var lamp = ArEditorKit.Place("StartLamp", parent, ArEditorKit.SaveMesh(ArProceduralPrimitiveFactory.Dome("ArCon_Lamp", 0.022f, 0.016f, 12, 3)), M("conSteel"), new Vector3(0f, DeckY + 0.045f, 0.76f));
             lamp.name = "StartLamp";
             return list.ToArray();
-        }
-
-        // ------------------------------------------------------------------ gloves
-        static GameObject BuildGlove(Transform parent, string name, bool leftHand)
-        {
-            var root = ArEditorKit.Node(name, parent, new Vector3(leftHand ? -0.95f : 0.95f, DeckY + 0.4f, 0.5f));
-            var t = root.transform;
-            float s = leftHand ? 1f : -1f;   // thumb side
-            var b = new ArMeshBuilder();
-            ArProceduralPrimitiveFactory.AddBeveledBox(b, Vector3.zero, new Vector3(0.10f, 0.04f, 0.11f), 0.012f, 0);
-            for (int i = 0; i < 4; i++)
-            {
-                float x = -0.036f + i * 0.024f;
-                ArProceduralPrimitiveFactory.AddBeveledBox(b, new Vector3(x, -0.004f, 0.085f), new Vector3(0.022f, 0.026f, 0.06f), 0.006f, 0);
-                ArProceduralPrimitiveFactory.AddBeveledBox(b, new Vector3(x, -0.034f, 0.108f), new Vector3(0.022f, 0.05f, 0.024f), 0.006f, 0);
-            }
-            ArProceduralPrimitiveFactory.AddBeveledBox(b, new Vector3(s * 0.062f, -0.012f, 0.03f), new Vector3(0.03f, 0.03f, 0.075f), 0.008f, 0);
-            ArEditorKit.Place("GloveHand", t, ArEditorKit.SaveMesh(b.ToMesh("ArCon_Glove" + (leftHand ? "L" : "R"))), M("glove"), Vector3.zero);
-            // cuff and sleeve trailing back toward the learner's body
-            var cuff = Cyl("ArCon_GloveCuff", 0.052f, 0.05f, 14);
-            ArEditorKit.Place("Cuff", t, cuff, M("gloveCuff"), new Vector3(0f, 0f, -0.075f), Quaternion.Euler(90f, 0f, 0f), Vector3.one);
-            var sleeve = Cyl("ArCon_GloveSleeve", 0.046f, 0.40f, 14);
-            var dir = new Vector3(s * 0.25f, -0.9f, -0.5f).normalized;
-            ArEditorKit.Place("Sleeve", t, sleeve, M("glove"), new Vector3(0f, 0f, -0.1f), Quaternion.FromToRotation(Vector3.up, dir), Vector3.one);
-            ArEditorKit.Place("SleeveBand", t, Cyl("ArCon_GloveBand", 0.049f, 0.04f, 14), M("gloveCuff"), new Vector3(0f, 0f, -0.1f) + dir * 0.22f, Quaternion.FromToRotation(Vector3.up, dir), Vector3.one);
-            return root;
         }
     }
 }

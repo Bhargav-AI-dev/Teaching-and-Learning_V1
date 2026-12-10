@@ -10,6 +10,8 @@ namespace TeachingAndLearning.AccelerationRetardation
         public string[] Options;
         public int CorrectIndex;
         public string Explanation;
+        /// <summary>0 speed = distance / time, 1 average speed of a steady speed-up, 2 distance = speed x time.</summary>
+        public int Kind;
 
         public string CorrectText { get { return Options[CorrectIndex]; } }
     }
@@ -40,6 +42,15 @@ namespace TeachingAndLearning.AccelerationRetardation
             var c = Cases[rng.Next(Cases.Length)];
             int kind = rng.Next(KindCount);
             return Build(c.Distance, c.Time, kind, rng);
+        }
+
+        /// <summary>A question of one kind (a student's plan orders the kinds); the numbers still come from the seed.</summary>
+        public static ArRescueQuestion Create(int seed, int kind)
+        {
+            var rng = new Random(seed);
+            var c = Cases[rng.Next(Cases.Length)];
+            rng.Next(KindCount);   // the same number sequence as Create(seed)
+            return Build(c.Distance, c.Time, ((kind % KindCount) + KindCount) % KindCount, rng);
         }
 
         /// <summary>Builds a specific question (also used by the tests).</summary>
@@ -85,7 +96,7 @@ namespace TeachingAndLearning.AccelerationRetardation
             string unit = kind == 2 ? " m" : " m/s";
             var texts = new string[3];
             for (int i = 0; i < 3; i++) texts[i] = opts[i] + unit;
-            return new ArRescueQuestion { Prompt = prompt, Options = texts, CorrectIndex = opts.IndexOf(correct), Explanation = expl };
+            return new ArRescueQuestion { Prompt = prompt, Options = texts, CorrectIndex = opts.IndexOf(correct), Explanation = expl, Kind = kind == 1 || kind == 2 ? kind : 0 };
         }
     }
 }

@@ -131,16 +131,18 @@ namespace TeachingAndLearning.AccelerationRetardation.Tests
         }
 
         [Test]
-        public void Level3_KeepsTheLandingMissions_WithTheExistingTouchdownLimits()
+        public void Level3_KeepsTheLandingMissions_WithForgivingTouchdownLimits()
         {
             using (var data = new ArTestData())
             {
                 Assert.AreEqual(4, data.L3.variants.Count);
                 foreach (var v in data.L3.variants)
                 {
-                    Assert.AreEqual(2.0, v.maxTouchdownSpeed, 0.0);
-                    Assert.AreEqual(1.5, v.maxPadOffset, 0.0);
-                    Assert.AreEqual(8.0, v.maxTiltDegrees, 0.0);
+                    Assert.AreEqual(4.0, v.maxTouchdownSpeed, 0.0);
+                    Assert.AreEqual(4.0, v.maxPadOffset, 0.0);
+                    Assert.AreEqual(20.0, v.maxTiltDegrees, 0.0);
+                    Assert.AreEqual(1.0, v.qualificationMin, 0.0);
+                    Assert.AreEqual(15.0, v.qualificationMax, 0.0);
                     var perfect = ArMissionScriptRunner.Run(data.L3, v, ArMissionScriptRunner.PerfectScript(data.L3, v));
                     Assert.IsTrue(perfect.Result.Success, v.variantId + " " + perfect.Result.Outcome);
                     var idle = ArMissionScriptRunner.Run(data.L3, v, s => ArRocketControlCommand.Idle);

@@ -1,8 +1,9 @@
+using TeachingAndLearning.StudentData;
 using UnityEngine;
 
 namespace TeachingAndLearning.AccelerationRetardation
 {
-    /// <summary>Creates the runtime settings copy, wires the director and starts the lesson.</summary>
+    /// <summary>Creates the runtime settings copy, wires the director, asks who is playing and starts the lesson.</summary>
     [DefaultExecutionOrder(-100)]
     public sealed class ArRocketGameBootstrap : MonoBehaviour
     {
@@ -22,7 +23,9 @@ namespace TeachingAndLearning.AccelerationRetardation
 
         void Start()
         {
-            if (autoStart) director.Begin();
+            if (!autoStart) return;
+            // StudentPrompt answers at once for a guest, an empty roster or a student picked earlier in the run
+            StudentPrompt.WhenChosen(s => { if (this == null || director == null) return; director.UseStudent(s); director.Begin(); });
         }
     }
 }

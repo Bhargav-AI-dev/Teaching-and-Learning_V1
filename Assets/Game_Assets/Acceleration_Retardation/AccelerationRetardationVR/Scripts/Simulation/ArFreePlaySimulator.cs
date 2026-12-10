@@ -49,8 +49,8 @@ namespace TeachingAndLearning.AccelerationRetardation
         }
 
         /// <summary>
-        /// Level 2: launch autopilot, hover, climb at <paramref name="pick"/>; when the pick is wrong the alert fires at the check time and the
-        /// speed is optionally fixed to distance left / time left (the same numbers the card shows).
+        /// Level 2: launch autopilot, hover, climb at <paramref name="pick"/>; when the pick is wrong the rocket slows to a stop at the check
+        /// time and the speed is optionally fixed to distance left / time left (the same numbers the card shows). Speeds change smoothly.
         /// </summary>
         public static ClimbRun RunClimb(ArRocketMissionVariant v, double pick, bool applyFix, double dt = ArRocketKinematicsSolver.DefaultStep)
         {
@@ -67,29 +67,39 @@ namespace TeachingAndLearning.AccelerationRetardation
             run.LaunchSpeedAtEnd = state.Speed;
             state = new ArRocketMotionState(state.StepIndex, state.Time, state.Distance, 0.0, 0.0);
             run.HoverAltitude = state.Distance;
-            double climbStart = state.Time;
+            // As the live flow: every speed change takes SpeedChangeSeconds, centred on the lesson's moment.
+            double half = ArFreePlayRules.SpeedChangeSeconds * 0.5;
+            double rampStart = state.Time, rampFrom = 0.0, rampTo = pick;
+            double climbStart = state.Time + half;
             double climbEnd = climbStart + v.durationSeconds;
-            double speed = pick;
-            state = new ArRocketMotionState(state.StepIndex, state.Time, state.Distance, speed, 0.0);
             bool alertPending = ArFreePlayRules.L2NeedsAlert(pick, v);
+            bool stopping = false;
             run.RecoverySpeed = ArFreePlayRules.L2RecoverySpeed(pick, v);
             run.RecoveryOnDial = ArFreePlayRules.IsOnDial(run.RecoverySpeed, v);
             guard = 0;
             while (guard++ < 200000)
             {
-                state = ArRocketKinematicsSolver.Step(state, 0.0, dt);
+                double a = ArFreePlayRules.SpeedChangeAcceleration(state.Time + 1e-9, rampStart, rampFrom, rampTo);
+                state = ArRocketKinematicsSolver.Step(state, a, dt);
                 double t = state.Time + 1e-9;
-                if (alertPending && t >= climbStart + ArFreePlayRules.L2AlertTime(v))
+                double stopAt = alertPending ? climbStart + ArFreePlayRules.L2AlertTime(v) : climbEnd;
+                if (!stopping && t >= stopAt - half)
                 {
+                    stopping = true;
+                    rampStart = state.Time; rampFrom = state.Speed; rampTo = 0.0;
+                }
+                else if (stopping && t >= stopAt + half)
+                {
+                    stopping = false;
+                    state = new ArRocketMotionState(state.StepIndex, state.Time, state.Distance, 0.0, 0.0);
+                    if (!alertPending) break;
                     alertPending = false;
                     run.AlertTriggered = true;
                     run.AltitudeAtAlert = state.Distance;
                     if (!applyFix) { run.FinalAltitude = state.Distance; run.Elapsed = state.Time; return run; }
-                    speed = run.RecoverySpeed;
-                    state = new ArRocketMotionState(state.StepIndex, state.Time, state.Distance, speed, 0.0);
-                    climbEnd = state.Time + ArFreePlayRules.L2TimeLeft(v);
+                    rampStart = state.Time; rampFrom = 0.0; rampTo = run.RecoverySpeed;
+                    climbEnd = state.Time + half + ArFreePlayRules.L2TimeLeft(v);
                 }
-                else if (!alertPending && t >= climbEnd) break;
             }
             run.FinalAltitude = state.Distance;
             run.Elapsed = state.Time;

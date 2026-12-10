@@ -153,7 +153,8 @@ namespace TeachingAndLearning.AccelerationRetardation
             string stage = string.IsNullOrEmpty(stageOverride) ? StageName(snap.Segment) : stageOverride;
             Set(stageText, ref lStage, stage);
             Set(stateText, ref lState, simulation.IsRunning ? ArFailureFeedbackFormatter.PlainState(cur.Acceleration) : (simulation.IsFinished ? "MISSION ENDED" : "READY"));
-            if (!landing) Set(distanceText, ref lDistance, "ALTITUDE  " + ArFailureFeedbackFormatter.Num(snap.Altitude, "0") + " m");
+            // the live state, not the snapshot: after a launch is judged the rocket coasts on and its altitude keeps changing
+            if (!landing) Set(distanceText, ref lDistance, "ALTITUDE  " + ArFailureFeedbackFormatter.Num(cur.Distance, "0") + " m");
             if (landing)
             {
                 Set(distanceText, ref lDistance, "DISTANCE TO PAD  " + ArFailureFeedbackFormatter.Num(snap.DistanceToPad) + " m");

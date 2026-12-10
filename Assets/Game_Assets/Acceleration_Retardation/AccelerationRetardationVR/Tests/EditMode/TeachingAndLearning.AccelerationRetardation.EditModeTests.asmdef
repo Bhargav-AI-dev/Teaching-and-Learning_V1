@@ -5,6 +5,7 @@
         "TeachingAndLearning.AccelerationRetardation.Runtime",
         "TeachingAndLearning.AccelerationRetardation.Editor",
         "Unity.InputSystem",
+        "TeachingAndLearning.StudentData",
         "Unity.TextMeshPro",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"

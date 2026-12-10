@@ -21,6 +21,7 @@ namespace TeachingAndLearning.AccelerationRetardation
             paused = !paused;
             if (paused)
             {
+                if (logger != null) logger.Paused();
                 if (sim.IsRunning) sim.Paused = true;
                 pausePanel.ShowPaused(sim.IsRunning);
             }

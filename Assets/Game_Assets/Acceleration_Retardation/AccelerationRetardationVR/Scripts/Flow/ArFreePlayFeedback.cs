@@ -9,7 +9,8 @@ namespace TeachingAndLearning.AccelerationRetardation
 
         static string N(double v, string f = "0") { return ArFailureFeedbackFormatter.Num(v, f); }
 
-        public static string MissionCardBody(ArRocketMissionVariant v)
+        /// <summary>The mission card text. A planned tip takes the place of the mass note, so the card keeps its size.</summary>
+        public static string MissionCardBody(ArRocketMissionVariant v, string tip = null)
         {
             var sb = new StringBuilder();
             if (v.kind == ArMissionKind.Acceleration)
@@ -21,7 +22,7 @@ namespace TeachingAndLearning.AccelerationRetardation
                 sb.Append("The rocket must be at the target height when the burn ends.\n");
                 sb.Append("<color=#FFC928>distance = average speed \u00D7 time</color>   (speed in m/s)\n");
                 sb.Append("<color=#FFC928>average speed = (0 + v) \u00F7 2,   so   v = 2 \u00D7 height \u00F7 time</color>\n");
-                sb.Append(MassNote);
+                sb.Append(TipOrMassNote(tip));
             }
             else
             {
@@ -31,19 +32,21 @@ namespace TeachingAndLearning.AccelerationRetardation
                 sb.Append("The rocket launches, then hovers with the engine fire on. Then it climbs at one constant speed for ").Append(N(v.durationSeconds)).Append(" s.\n");
                 sb.Append("<color=#FFC928>distance = speed \u00D7 time,   so   speed = distance \u00F7 time</color>\n");
                 sb.Append("Climb distance = target - hover = ").Append(N(v.targetHeight - v.hoverAltitude)).Append(" m.\n");
-                sb.Append(MassNote);
+                sb.Append(TipOrMassNote(tip));
             }
             return sb.ToString();
         }
+
+        static string TipOrMassNote(string tip) { return string.IsNullOrEmpty(tip) ? MassNote : "<color=#39E26A>" + tip + "</color>"; }
 
         public static string PickLine(ArRocketMissionVariant v, int pick)
         {
             return "YOUR PICK  <color=#FFC928>" + pick + " m/s</color>   (turn the VELOCITY DIAL)";
         }
 
-        public static string HoverBody(ArRocketMissionVariant v)
+        public static string HoverBody(ArRocketMissionVariant v, string tip = null)
         {
-            return "The rocket hovers at " + N(v.hoverAltitude) + " m with the engine fire on.\n"
+            return (string.IsNullOrEmpty(tip) ? "" : "<color=#39E26A>" + tip + "</color>\n") + "The rocket hovers at " + N(v.hoverAltitude) + " m with the engine fire on.\n"
                 + "Climb " + N(v.targetHeight - v.hoverAltitude) + " m in " + N(v.durationSeconds) + " s:  speed = distance \u00F7 time.\n"
                 + "Turn the VELOCITY DIAL, then press CLIMB.";
         }

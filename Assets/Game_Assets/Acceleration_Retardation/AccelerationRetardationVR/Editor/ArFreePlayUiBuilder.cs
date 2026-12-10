@@ -27,12 +27,16 @@ namespace TeachingAndLearning.AccelerationRetardation.EditorTools
             finally { Object.DestroyImmediate(root); }
         }
 
-        /// <summary>Scales a popup to 80 percent and keeps its bottom edge 1.3 m above the floor so the whole panel stays in view.</summary>
+        /// <summary>
+        /// Scales a popup to 65 percent and keeps its bottom edge 1.82 m above the floor. The console's top lip (about 1.6 m high, 1.47 m
+        /// ahead) hides everything below the sight line over it: for eyes at 1.45 m (a seated or shorter learner in a headset) that line
+        /// meets the panels at 1.8 m, so a lower panel loses its bottom row (the third answer, the LAUNCH button) behind the console.
+        /// </summary>
         static void Fit(ArWorldUiPrefabBuilder.Popup p, float heightMetres)
         {
-            const float scale = 0.8f;
+            const float scale = 0.65f;
             p.root.localScale = Vector3.one * scale;
-            p.root.localPosition = new Vector3(0f, 1.3f + heightMetres * scale * 0.5f, 3.3f);
+            p.root.localPosition = new Vector3(0f, 1.82f + heightMetres * scale * 0.5f, 3.3f);
         }
 
         static ArMissionCardPresenter BuildCard(Transform root)

@@ -34,7 +34,7 @@ namespace TeachingAndLearning.AccelerationRetardation
                 case ArMissionOutcome.SpeedAboveTarget: return "TOO FAST";
                 case ArMissionOutcome.AccelerationBandMissed: return "ACCELERATION NOT STEADY";
                 case ArMissionOutcome.CruiseTimeout: return "CRUISE NOT HELD";
-                case ArMissionOutcome.BrakedTooLate: return "BRAKED TOO LATE";
+                case ArMissionOutcome.BrakedTooLate: return "NOT ENOUGH BRAKING";
                 case ArMissionOutcome.StoppedAbovePad: return "STOPPED ABOVE THE PAD";
                 case ArMissionOutcome.HardImpact: return "HARD IMPACT";
                 case ArMissionOutcome.OffPad: return "MISSED THE PAD";
@@ -60,7 +60,7 @@ namespace TeachingAndLearning.AccelerationRetardation
                 case ArMissionOutcome.CruiseTimeout:
                     return "The speed and acceleration were not held inside the cruise band for " + Num(v.holdSeconds) + " s in a row.";
                 case ArMissionOutcome.BrakedTooLate:
-                    return "Retardation began too late: the rocket was still too fast.";
+                    return "The brake setting was too small: the rocket was still too fast when it reached the pad.";
                 case ArMissionOutcome.StoppedAbovePad:
                     return "The rocket stopped above the pad and ran out of time.";
                 case ArMissionOutcome.HardImpact:
@@ -128,9 +128,9 @@ namespace TeachingAndLearning.AccelerationRetardation
                 case ArMissionOutcome.CruiseTimeout:
                     return "Zero acceleration does not mean zero speed. At constant speed in a straight line the rocket still moves, and the line on the graph is horizontal.";
                 case ArMissionOutcome.BrakedTooLate:
-                    return "Retardation needs time: slowing from a high speed to a low speed takes seconds of steady braking, so braking must begin early.";
+                    return "Too little retardation: the speed did not fall enough. Work out a = (v - u) / t with the card's numbers and set that.";
                 case ArMissionOutcome.StoppedAbovePad:
-                    return "Too much braking stops the rocket in the air. Retardation reduces the speed, but the pad is still below.";
+                    return "Too much braking stops the rocket in the air. Retardation reduces the speed, but the pad is still below: choose a smaller setting.";
                 case ArMissionOutcome.HardImpact:
                     return "Touchdown speed matters: arriving faster than the limit is a hard impact even if the first braking stage was correct.";
                 case ArMissionOutcome.OffPad:

@@ -37,7 +37,7 @@ namespace TeachingAndLearning.AccelerationRetardation.EditorTools
             "PlayerStation", "PlayerStation/XR Origin", "PlayerStation/XR Origin/Camera Offset", "PlayerStation/XR Origin/Camera Offset/Look Pivot (desktop)/Main Camera",
             "PlayerStation/XR Origin/Left Controller", "PlayerStation/XR Origin/Right Controller", "PlayerStation/Desktop Fallback Rig", "PlayerStation/ComfortReferenceFrame",
             "ControlConsole", "ControlConsole/ConsoleBody", "ControlConsole/VelocityDial", "ControlConsole/BrakeLever", "ControlConsole/AlignmentStick",
-            "ControlConsole/ButtonRow/StartButton", "ControlConsole/ButtonRow/PauseButton", "ControlConsole/LeftProceduralHand", "ControlConsole/RightProceduralHand",
+            "ControlConsole/ButtonRow/StartButton", "ControlConsole/ButtonRow/PauseButton",
             "WorldUI", "WorldUI/TitleBoard", "WorldUI/InstructionBoard", "WorldUI/MissionHUD", "WorldUI/SpeedTimeGraph", "WorldUI/TargetBand",
             "WorldUI/ComfortPanel", "FreePlayUI/MissionCardPanel", "FreePlayUI/RescuePanel", "FreePlayUI/MessagePanel",
             "Environment/LaunchZone/TargetMarker", "Environment/LaunchZone/HoverMarker", "Systems/ExplosionFX", "Systems/PlayerLocomotion", "PlayerStation/TeleportPoints",

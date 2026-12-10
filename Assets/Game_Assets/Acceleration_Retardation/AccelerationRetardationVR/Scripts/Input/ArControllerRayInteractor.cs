@@ -101,6 +101,17 @@ namespace TeachingAndLearning.AccelerationRetardation
         void Update()
         {
             if (router == null) return;
+            // While "WHO IS PLAYING?" is open it draws its own controller rays: this pointer stays hidden and presses nothing.
+            if (TeachingAndLearning.StudentData.StudentPrompt.IsOpen)
+            {
+                for (int slot = 0; slot < ArControlInputRouter.PointerSlots; slot++)
+                {
+                    SetHover(slot, null);
+                    if (grabbed[slot] != null) EndGrab(slot);
+                    if (xrRayLines != null && slot < xrRayLines.Length && xrRayLines[slot] != null) xrRayLines[slot].enabled = false;
+                }
+                return;
+            }
             for (int slot = 0; slot < ArControlInputRouter.PointerSlots; slot++)
             {
                 var p = router.GetPointer(slot);

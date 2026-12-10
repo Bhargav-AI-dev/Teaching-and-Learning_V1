@@ -82,9 +82,12 @@ namespace TeachingAndLearning.AccelerationRetardation
 
         void Update()
         {
+            // The headset session goes live a few seconds after Start, when the pivot still holds the desktop eye height.
+            // Left there it stacks on the tracked head height and the learner floats ~1.7 m above the deck.
+            if (XrActive()) { ApplyLook(); return; }
             var kb = Keyboard.current;
             var mouse = Mouse.current;
-            if (kb != null && !XrActive())
+            if (kb != null)
             {
                 bool shift = kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed;
                 var f = new Frame
@@ -110,7 +113,7 @@ namespace TeachingAndLearning.AccelerationRetardation
                 Process(f);
             }
 
-            if (mouse != null && !XrActive())
+            if (mouse != null)
             {
                 // right-drag look (stable: no roll, limited range)
                 if (mouse.rightButton.isPressed)

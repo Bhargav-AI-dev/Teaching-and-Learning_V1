@@ -4,8 +4,8 @@ namespace TeachingAndLearning.AccelerationRetardation
 {
     /// <summary>
     /// Shows the launch rocket (Levels 1-2) or the landing first stage (Level 3) at the position of the authoritative simulation,
-    /// interpolated between fixed states. It never feeds anything back into the physics. A soft limit keeps the displayed
-    /// climb inside the view even if the learner overshoots; the HUD always shows the true values.
+    /// interpolated between fixed states. It never feeds anything back into the physics. The climb is drawn to one scale
+    /// (metresToWorldUnits), so the speeding up and slowing down on screen match the HUD and the graph, overshoots included.
     /// </summary>
     [DefaultExecutionOrder(40)]
     public sealed class ArRocketView : MonoBehaviour
@@ -15,8 +15,6 @@ namespace TeachingAndLearning.AccelerationRetardation
         public GameObject landingRocket;
         public Transform launchPadAnchor;
         public Transform landingPadAnchor;
-        public float softLimitStart = 20f;
-        public float softLimitRange = 3f;
         /// <summary>Degrees of visual lean per m/s of lateral velocity (matches the evaluator's tilt model).</summary>
         public float visualTiltPerMetrePerSecond = 3f;
 
@@ -76,14 +74,6 @@ namespace TeachingAndLearning.AccelerationRetardation
             return a != null ? a.position : Vector3.zero;
         }
 
-        Vector3 SoftLimit(Vector3 p, Vector3 origin)
-        {
-            float h = p.y - origin.y;
-            if (h > softLimitStart) h = softLimitStart + softLimitRange * (float)System.Math.Tanh((h - softLimitStart) / softLimitRange);
-            p.y = origin.y + h;
-            return p;
-        }
-
         void LateUpdate() { ApplyPose(false); }
 
         void ApplyPose(bool initial)
@@ -93,7 +83,6 @@ namespace TeachingAndLearning.AccelerationRetardation
             if (rocket == null) return;
             Vector3 p = initial ? ArRocketSimulationController.WorldPosition(variant, simulation.Origin, 0.0, variant.kind == ArMissionKind.Landing ? variant.startLateralOffset : 0.0)
                                 : simulation.InterpolatedPosition();
-            if (!landing) p = SoftLimit(p, simulation.Origin);
             rocket.transform.position = p;
             if (landing)
             {

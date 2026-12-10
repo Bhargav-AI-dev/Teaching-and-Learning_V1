@@ -28,10 +28,12 @@ namespace TeachingAndLearning.AccelerationRetardation
 
         void NudgeDial(int steps)
         {
-            if (paused || comfortPanel.IsShown || def == null || def.kind == ArMissionKind.Landing) return;
+            if (paused || comfortPanel.IsShown || def == null) return;
             if (locomotion != null && !locomotion.InReach) { OnReachChanged(false); return; }
             var p = states.Phase;
             if (p != ArMissionPhase.Card && p != ArMissionPhase.Hover && p != ArMissionPhase.Alert) return;
+            // Level 3: thumbstick (or arrow key) DOWN means brake harder, two settings per flick (-1, -3, -5 ...)
+            if (def.kind == ArMissionKind.Landing) steps *= -LandingDialStepsPerFlick;
             console.dial.Nudge(steps);
         }
 
@@ -45,7 +47,8 @@ namespace TeachingAndLearning.AccelerationRetardation
         {
             pick = value;
             console.ShowDialValue(value);
-            if (states.Phase == ArMissionPhase.Card) card.SetPick(variant, value);
+            if (logger != null && states.Phase != ArMissionPhase.Flying) logger.Edited();
+            if (states.Phase == ArMissionPhase.Card && variant.kind != ArMissionKind.Landing) card.SetPick(variant, value);
             else if (states.Phase == ArMissionPhase.Hover) card.ShowHover(def, variant, chances.CurrentChanceNumber, chances.MaxChances, value);
         }
 
@@ -76,7 +79,14 @@ namespace TeachingAndLearning.AccelerationRetardation
             console.SetStartLamp(false);
             if (variant.kind == ArMissionKind.Landing)
             {
+                // Level 3: the learner chose the retardation on the dial; LAND releases the rocket with the retro-rockets
+                // firing at that setting. Nothing has to be timed: the choice decides the landing.
                 router.commandsEnabled = true;
+                sim.accelerationProgram = null;
+                landingRetardation = pick;
+                if (hud != null) hud.ShowCaption("Retro-rockets at -" + pick + " m/s²: watch the speed on the graph.", 4f);
+                StartDescent();
+                return;
             }
             else if (variant.kind == ArMissionKind.Acceleration)
             {
@@ -98,6 +108,38 @@ namespace TeachingAndLearning.AccelerationRetardation
             }
             sim.StartRun();
             if (audioService != null) audioService.PlayLaunch();
+        }
+
+        /// <summary>Level 3: releases the rocket; the flight computer brakes it to the target speed and then lands it.</summary>
+        void StartDescent()
+        {
+            releaseCountdown = -1f;
+            hud.stageOverride = null;
+            sim.accelerationProgram = LandingProgram;
+            sim.StartRun();
+            if (audioService != null) audioService.PlayLaunch();
+        }
+
+        /// <summary>
+        /// Level 3. Braking stage (the part the lesson judges): the retro-rockets give the retardation the learner chose on the
+        /// dial, so the right choice ((v - u) / t) slows the rocket to the target speed just as the timer ends; too little hits
+        /// the pad too fast, too much stops it above the pad. After a good braking stage the flight computer lands it: the rocket
+        /// follows the speed profile v(d) = sqrt(v_touch^2 + 2 a d) (a = TouchdownEasing), easing to TouchdownSpeed at contact.
+        /// Steered within the engine's range (gravity to full brake).
+        /// </summary>
+        double LandingProgram(ArRocketMotionState s)
+        {
+            if (s.Time + 1e-9 < variant.durationSeconds)
+            {
+                if (hud != null) hud.stageOverride = "BRAKING -" + landingRetardation + " m/s²";
+                return Math.Max(variant.gravityContribution - variant.reverseThrustMax, Math.Min(variant.gravityContribution, -(double)landingRetardation));
+            }
+            if (hud != null) hud.stageOverride = "AUTO TOUCHDOWN";
+            double d = Math.Max(0.0, variant.LandingStartDistance - s.Distance);
+            double wanted = Math.Sqrt(TouchdownSpeed * TouchdownSpeed + 2.0 * TouchdownEasing * d);
+            // the profile's own slow-down plus a correction toward it (correction alone lags and lands too fast)
+            double a = -TouchdownEasing + 3.0 * (wanted - s.Speed);
+            return Math.Max(variant.gravityContribution - variant.reverseThrustMax, Math.Min(variant.gravityContribution, a));
         }
 
         static double LaunchProgram(ArRocketMotionState s)
@@ -131,20 +173,63 @@ namespace TeachingAndLearning.AccelerationRetardation
                     }
                     break;
                 case L2Stage.Climb:
-                    if (alertPending && t >= climbStart + ArFreePlayRules.L2AlertTime(variant))
+                    // hovering at the alert: the old climb end must not end the run while the learner has the 10 s to fix the speed
+                    if (states.Phase == ArMissionPhase.Alert) break;
+                    // Every speed change is centred on the lesson's moment (alert time, climb end), so the slow-down that starts half a
+                    // change early ends at exactly the altitude the instant stop would have given.
+                    double half = ArFreePlayRules.SpeedChangeSeconds * 0.5;
+                    double stopAt = alertPending ? climbStart + ArFreePlayRules.L2AlertTime(variant) : climbEnd;
+                    if (!stopping && t >= stopAt - half)
                     {
-                        alertPending = false;
-                        sim.SetSpeedImmediate(0.0);
-                        EnterAlert(s);
+                        stopping = true;
+                        BeginSpeedChange(s.Time, s.Speed, 0.0);
                     }
-                    else if (!alertPending && t >= climbEnd)
+                    else if (stopping && t >= stopAt + half)
                     {
+                        stopping = false;
+                        sim.SetSpeedImmediate(0.0);   // clears rounding left by the slow-down
+                        if (alertPending)
+                        {
+                            alertPending = false;
+                            EnterAlert(s);
+                            break;
+                        }
                         l2Stage = L2Stage.Done;
                         bool ok = Math.Abs(s.Distance - variant.targetHeight) <= variant.heightTolerance;
                         sim.RequestFinish(ok, ok ? ArMissionOutcome.Success : (s.Distance < variant.targetHeight ? ArMissionOutcome.FellShort : ArMissionOutcome.Overshot));
+                        break;
                     }
+                    UpdateClimbStage(t);
                     break;
             }
+        }
+
+        /// <summary>Spreads a speed change over SpeedChangeSeconds from <paramref name="start"/> (the rocket never jumps speed in one frame).</summary>
+        void BeginSpeedChange(double start, double from, double to)
+        {
+            rampStart = start; rampFrom = from; rampTo = to;
+            sim.accelerationProgram = ClimbProgram;
+            UpdateClimbStage(start + 1e-9);
+        }
+
+        double ClimbProgram(ArRocketMotionState s)
+        {
+            return rampStart < 0.0 ? 0.0 : ArFreePlayRules.SpeedChangeAcceleration(s.Time + 1e-9, rampStart, rampFrom, rampTo);
+        }
+
+        void UpdateClimbStage(double t)
+        {
+            bool changing = rampStart >= 0.0 && t >= rampStart && t < rampStart + ArFreePlayRules.SpeedChangeSeconds;
+            var ev = sim.Evaluator as ArHoverClimbEvaluator;
+            if (!changing)
+            {
+                if (ev != null) ev.CurrentSegment = ArMissionSegment.Cruise;
+                hud.stageOverride = "CLIMB";
+                return;
+            }
+            bool up = rampTo > rampFrom;
+            if (ev != null) ev.CurrentSegment = up ? ArMissionSegment.Ramp : ArMissionSegment.Braking;
+            hud.stageOverride = up ? "SPEEDING UP" : "SLOWING DOWN";
         }
 
         void EnterHover()
@@ -158,7 +243,7 @@ namespace TeachingAndLearning.AccelerationRetardation
             pick = console.dial.Value;
             console.SetStartLabel("CLIMB");
             console.SetStartLamp(true);
-            card.ShowHover(def, variant, chances.CurrentChanceNumber, chances.MaxChances, pick);
+            card.ShowHover(def, variant, chances.CurrentChanceNumber, chances.MaxChances, pick, CurrentTip);
             if (hud != null) hud.ShowCaption("[rocket hovering, engine fire on]");
         }
 
@@ -170,8 +255,10 @@ namespace TeachingAndLearning.AccelerationRetardation
             if (ev != null) ev.CurrentSegment = ArMissionSegment.Idle;
             effects.externalFlame = 0.3f;
             hud.stageOverride = "ALERT";
-            var q = ArRescueQuestionBank.Create(picker.NextSeed());
+            var q = picker.NextQuestion();
+            questionLogged = false;
             timer.Start(q);
+            if (logger != null) logger.QuestionShown(ArPlanLoader.QuestionId(q.Kind));
             double left = ArFreePlayRules.L2DistanceLeft(climbPick, variant);
             rescue.ShowPanel("LAUNCH IS FAILING \u2014 CHANGE THE SPEED",
                 ArFreePlayFeedback.AlertInfo(variant, climbPick, s.Distance, left, ArFreePlayRules.L2TimeLeft(variant)), q, true);
@@ -192,15 +279,16 @@ namespace TeachingAndLearning.AccelerationRetardation
                 climbPick = pick;
                 card.Hide();
                 sim.Paused = false;
-                sim.SetSpeedImmediate(pick);
                 l2Stage = L2Stage.Climb;
-                climbStart = sim.Current.Time;
+                // the climb clock starts half-way through the speed-up, where a constant-speed climb from the hover point would start
+                climbStart = sim.Current.Time + ArFreePlayRules.SpeedChangeSeconds * 0.5;
                 climbEnd = climbStart + variant.durationSeconds;
                 alertPending = ArFreePlayRules.L2NeedsAlert(pick, variant);
+                stopping = false;
                 var ev = sim.Evaluator as ArHoverClimbEvaluator;
-                if (ev != null) { ev.CurrentSegment = ArMissionSegment.Cruise; ev.ClimbEndTime = climbEnd; }
+                if (ev != null) ev.ClimbEndTime = climbEnd;
+                BeginSpeedChange(sim.Current.Time, 0.0, pick);
                 effects.externalFlame = 1f;
-                hud.stageOverride = "CLIMB";
                 console.SetStartLamp(false);
                 states.TryEnter(ArMissionPhase.Flying);
             }
@@ -213,12 +301,12 @@ namespace TeachingAndLearning.AccelerationRetardation
                     usedFix = true; fixSpeed = need;
                     timer.MarkSaved();
                     rescue.Hide();
-                    sim.SetSpeedImmediate(need);
-                    climbEnd = sim.Current.Time + ArFreePlayRules.L2TimeLeft(variant);
+                    climbEnd = sim.Current.Time + ArFreePlayRules.SpeedChangeSeconds * 0.5 + ArFreePlayRules.L2TimeLeft(variant);
+                    stopping = false;
                     var ev = sim.Evaluator as ArHoverClimbEvaluator;
-                    if (ev != null) { ev.CurrentSegment = ArMissionSegment.Cruise; ev.ClimbEndTime = climbEnd; }
+                    if (ev != null) ev.ClimbEndTime = climbEnd;
+                    BeginSpeedChange(sim.Current.Time, 0.0, need);
                     effects.externalFlame = 1f;
-                    hud.stageOverride = "CLIMB";
                     console.SetStartLamp(false);
                     states.TryEnter(ArMissionPhase.Flying);
                     if (hud != null) hud.ShowCaption("[speed fixed: " + ArFailureFeedbackFormatter.Num(need, "0") + " m/s]");
@@ -238,10 +326,20 @@ namespace TeachingAndLearning.AccelerationRetardation
         {
             if (!initialised || paused || transitioning) return;
             float dt = Time.deltaTime;
+            // the judged Level 1 rocket coasts on while the result, rescue question or message is shown
+            if (sim.IsCoasting) sim.Tick(dt, router.Command);
             switch (states.Phase)
             {
                 case ArMissionPhase.Flying:
                 case ArMissionPhase.Hover:
+                    if (releaseCountdown > 0f)
+                    {
+                        releaseCountdown -= dt;
+                        double net = ArMissionControlMapper.NetAcceleration(def, variant, router.Command);
+                        hud.stageOverride = "SET " + ArFailureFeedbackFormatter.Signed(net, "0.0") + " m/s² · RELEASE IN " + Mathf.CeilToInt(releaseCountdown);
+                        if (releaseCountdown <= 0f) StartDescent();
+                        break;
+                    }
                     sim.Tick(dt, router.Command);
                     break;
                 case ArMissionPhase.Alert:

@@ -15,6 +15,8 @@ namespace TeachingAndLearning.AccelerationRetardation
         public Transform leftController;
         public Transform rightController;
         public float thumbstickDeadZone = 0.2f;
+        /// <summary>Ray steadying, as the XRI rig's stabilized attach: turns smaller than this (degrees per frame) are eased, larger ones follow at once.</summary>
+        public float rayAngleStabilization = 20f;
 
         InputAction[] trigger = new InputAction[2];
         InputAction[] grip = new InputAction[2];
@@ -23,6 +25,8 @@ namespace TeachingAndLearning.AccelerationRetardation
         InputAction[] secondary = new InputAction[2];
         bool[] prevTrigger = new bool[2];
         bool[] prevGrip = new bool[2];
+        Quaternion[] rayRotation = new Quaternion[2];
+        bool[] rayStarted = new bool[2];
         int dialLatch;
 
         static readonly string[] Hands = { "LeftHand", "RightHand" };
@@ -79,6 +83,18 @@ namespace TeachingAndLearning.AccelerationRetardation
             };
         }
 
+        /// <summary>Hand tremor is filtered out of the ray; a deliberate turn moves it straight away.</summary>
+        Vector3 SteadyDirection(int hand, Quaternion target, bool active)
+        {
+            if (!active || !rayStarted[hand]) { rayRotation[hand] = target; rayStarted[hand] = active; return target * Vector3.forward; }
+            float angle = Quaternion.Angle(rayRotation[hand], target);
+            float follow = rayAngleStabilization > 0f ? Mathf.Clamp01(angle / rayAngleStabilization) : 1f;
+            // never slower than a short ease, so the ray settles on the exact aim when the hand is still
+            follow = Mathf.Max(follow, 1f - Mathf.Exp(-12f * Time.unscaledDeltaTime));
+            rayRotation[hand] = Quaternion.Slerp(rayRotation[hand], target, follow);
+            return rayRotation[hand] * Vector3.forward;
+        }
+
         void Update()
         {
             if (router == null) return;
@@ -89,7 +105,9 @@ namespace TeachingAndLearning.AccelerationRetardation
                 bool present = ControllerPresent(h);
                 float t = trigger[h] != null ? trigger[h].ReadValue<float>() : 0f;
                 float g = grip[h] != null ? grip[h].ReadValue<float>() : 0f;
-                var p = BuildPointer(h, h == 0 ? leftController : rightController, t, g, prevTrigger[h], prevGrip[h], present);
+                var controller = h == 0 ? leftController : rightController;
+                var p = BuildPointer(h, controller, t, g, prevTrigger[h], prevGrip[h], present);
+                if (controller != null) p.Direction = SteadyDirection(h, controller.rotation, p.Active);
                 prevTrigger[h] = p.Pressed; prevGrip[h] = p.GripPressed;
                 router.SetPointer(h, p);
                 if (!present) continue;

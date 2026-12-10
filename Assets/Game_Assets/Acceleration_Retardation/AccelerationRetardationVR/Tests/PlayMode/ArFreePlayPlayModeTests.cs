@@ -184,6 +184,9 @@ namespace TeachingAndLearning.AccelerationRetardation.Tests
             yield return p.Load();
             yield return p.ReachCard();
             var cam = Camera.main.transform;
+            // The bridge's own Update (order -90, before locomotion at -60) reads the real keyboard every frame and would
+            // overwrite the scripted stick with "no keys" whenever a keyboard is attached: drive it by hand only.
+            p.desktop.enabled = false;
             Vector3 start = p.locomotion.HeadLocal;
             for (float w = 0f; w < 1.5f; w += Time.unscaledDeltaTime) { p.desktop.Process(new ArDesktopInputBridge.Frame { Move = new Vector2(1f, 0f) }); yield return null; }
             p.desktop.Process(new ArDesktopInputBridge.Frame());
@@ -199,6 +202,7 @@ namespace TeachingAndLearning.AccelerationRetardation.Tests
             p.router.Raise(ArControlAction.Recenter);
             yield return null;
             Assert.IsTrue(p.locomotion.InReach, "recentre returns to the console");
+            p.desktop.enabled = true;
         }
 
         [UnityTest, Timeout(300000)]

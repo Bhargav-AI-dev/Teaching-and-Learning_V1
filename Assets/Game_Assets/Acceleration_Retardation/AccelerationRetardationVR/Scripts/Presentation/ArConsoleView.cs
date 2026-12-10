@@ -16,7 +16,6 @@ namespace TeachingAndLearning.AccelerationRetardation
         public TMP_Text dialPlate, brakePlate, dialPlateSub;
         public ArVelocityDial dial;
         public Renderer startLamp;
-        public ArProceduralHandView hands;
         public Transform[] brakeTicks = new Transform[0];
         public float leverArmLength = 0.36f;
         public float leverX = 0.95f;
@@ -50,12 +49,6 @@ namespace TeachingAndLearning.AccelerationRetardation
             SetX(dialGroup, -leverX * s);
             SetX(brakeGroup, leverX * s);
             SetX(stickGroup, stickX * s);
-            if (hands != null)
-            {
-                Transform leftRest = left ? brakeGrip : dialGrip;
-                Transform rightRest = left ? dialGrip : brakeGrip;
-                hands.SetRests(leftRest, rightRest);
-            }
         }
 
         /// <summary>Positions the detent tick marks on the deck at the arc positions of a lever's detents.</summary>
@@ -85,21 +78,24 @@ namespace TeachingAndLearning.AccelerationRetardation
             var p = t.localPosition; p.x = x; t.localPosition = p;
         }
 
-        /// <summary>Updates the plates for the level: the dial is live in Levels 1-2, the brake lever in Level 3.</summary>
+        /// <summary>Updates the plates for the level: the dial picks a velocity in Levels 1-2 and the brake setting (the
+        /// retardation) in Level 3.</summary>
         public void SetPlates(ArMissionKind kind)
         {
-            bool landing = kind == ArMissionKind.Landing;
-            if (dialPlate != null) dialPlate.text = landing ? "VELOCITY DIAL (OFF)" : "VELOCITY DIAL";
-            if (dialPlateSub != null) dialPlateSub.text = landing ? "OFF" : (dial != null ? dial.Value + " m/s" : string.Empty);
-            if (brakePlate != null) brakePlate.text = landing ? "BRAKE / RETRO" : "BRAKE (LEVEL 3)";
-            if (dial != null) dial.SetInteractable(!landing);
+            landingPlates = kind == ArMissionKind.Landing;
+            if (dialPlate != null) dialPlate.text = landingPlates ? "BRAKE SETTING" : "VELOCITY DIAL";
+            if (dial != null) ShowDialValue(dial.Value);
+            if (brakePlate != null) brakePlate.text = landingPlates ? "BRAKE LEVER (NOT USED)" : "BRAKE (LEVEL 3)";
+            if (dial != null) dial.SetInteractable(true);
             RefreshTicks();
         }
 
-        /// <summary>Shows the dial value on the deck plate (Levels 1-2).</summary>
+        bool landingPlates;
+
+        /// <summary>Shows the dial value on the deck plate: a velocity (Levels 1-2) or the retardation (Level 3).</summary>
         public void ShowDialValue(int value)
         {
-            if (dialPlateSub != null) dialPlateSub.text = value + " m/s";
+            if (dialPlateSub != null) dialPlateSub.text = landingPlates ? "-" + value + " m/s²" : value + " m/s";
         }
 
         /// <summary>Relabels the big green button (LAUNCH, CLIMB, START, CONTINUE).</summary>

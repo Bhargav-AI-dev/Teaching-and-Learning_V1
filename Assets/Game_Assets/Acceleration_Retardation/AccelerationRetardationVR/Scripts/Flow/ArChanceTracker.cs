@@ -61,6 +61,12 @@ namespace TeachingAndLearning.AccelerationRetardation
         /// <summary>A lost rocket with chances left: the same level restarts with a new rocket.</summary>
         public void LoseRocketKeepLevel() { RocketsLost++; }
 
+        /// <summary>Starts the lesson at a level (1-3) with fresh chances: a student's planned start.</summary>
+        public void StartAt(int level)
+        {
+            Level = Math.Max(1, Math.Min(LevelCount, level)); ChancesUsed = 0; TopicComplete = false;
+        }
+
         public void RestartAll()
         {
             Level = 1; ChancesUsed = 0; TopicComplete = false;

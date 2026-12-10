@@ -60,8 +60,8 @@ namespace TeachingAndLearning.AccelerationRetardation.EditorTools
             tpd.trackingType = TrackedPoseDriver.TrackingType.RotationAndPosition;
             tpd.updateType = TrackedPoseDriver.UpdateType.UpdateAndBeforeRender;
             bool hmd = device == "HMD";
-            tpd.positionInput = Action(go.name + " Position", hmd ? "<XRHMD>/centerEyePosition" : "<XRController>{" + device + "}/devicePosition", "Vector3");
-            tpd.rotationInput = Action(go.name + " Rotation", hmd ? "<XRHMD>/centerEyeRotation" : "<XRController>{" + device + "}/deviceRotation", "Quaternion");
+            tpd.positionInput = Action(go.name + " Position", hmd ? "<XRHMD>/centerEyePosition" : "<XRController>{" + device + "}/pointerPosition", "Vector3");
+            tpd.rotationInput = Action(go.name + " Rotation", hmd ? "<XRHMD>/centerEyeRotation" : "<XRController>{" + device + "}/pointerRotation", "Quaternion");
             tpd.trackingStateInput = Action(go.name + " Tracking State", hmd ? "<XRHMD>/trackingState" : "<XRController>{" + device + "}/trackingState", "Integer");
         }
 
@@ -238,7 +238,6 @@ namespace TeachingAndLearning.AccelerationRetardation.EditorTools
             var fp = freeUi.GetComponent<ArFreePlayUiRefs>();
             var ui = worldUi.GetComponent<ArWorldUiRefs>();
             var consoleView = console.GetComponent<ArConsoleView>();
-            var hands = console.GetComponent<ArProceduralHandView>();
 
             // ---------------------------------------------------------------- Systems
             var systems = ArEditorKit.Node("Systems", R, Vector3.zero).transform;
@@ -299,7 +298,6 @@ namespace TeachingAndLearning.AccelerationRetardation.EditorTools
             consoleView.router = router;
             loco.origin = origin.transform; loco.cameraTransform = camGo.transform; loco.station = station; loco.router = router; loco.settings = accessibility; loco.teleportPoints = teleportPoints.ToArray();
             foreach (var tp in teleportPoints) tp.locomotion = loco;
-            hands.router = router; hands.leftController = leftCtl.transform; hands.rightController = rightCtl.transform;
 
             // ---------------------------------------------------------------- wiring: presentation
             rocketView.simulation = sim; rocketView.launchRocket = launchRocket; rocketView.landingRocket = landingRocket;

@@ -25,6 +25,14 @@ namespace TeachingAndLearning.AccelerationRetardation
         /// <summary>The alert countdown and the rescue question time limit, seconds.</summary>
         public const double RescueSeconds = 10.0;
         public const int ChancesPerLevel = 2;
+        /// <summary>Slowing due to gravity once the engine is off (m/s^2, NCERT value).</summary>
+        public const double Gravity = 9.8;
+        /// <summary>
+        /// Level 2 speed changes (climb start, the alert stop, the fix, the stop at the target) take this long instead of happening in one
+        /// frame. The change is spread evenly and centred on the moment the lesson's numbers use, so the rocket covers exactly the distance
+        /// of an instant change: distance = speed x time stays exact.
+        /// </summary>
+        public const double SpeedChangeSeconds = 1.0;
 
         // ---------------------------------------------------------------- Level 1: uniform acceleration from rest
         /// <summary>v = 2 h / t: the launch velocity that reaches height h at the end of a burn of t seconds.</summary>
@@ -85,6 +93,12 @@ namespace TeachingAndLearning.AccelerationRetardation
         public static double L2RecoverySpeed(double velocity, ArRocketMissionVariant m)
         {
             return L2DistanceLeft(velocity, m) / L2TimeLeft(m);
+        }
+
+        /// <summary>Acceleration at time <paramref name="t"/> of a speed change from <paramref name="from"/> to <paramref name="to"/> that begins at <paramref name="start"/>.</summary>
+        public static double SpeedChangeAcceleration(double t, double start, double from, double to)
+        {
+            return t >= start && t < start + SpeedChangeSeconds ? (to - from) / SpeedChangeSeconds : 0.0;
         }
 
         public static bool IsOnDial(double value, ArRocketMissionVariant m)

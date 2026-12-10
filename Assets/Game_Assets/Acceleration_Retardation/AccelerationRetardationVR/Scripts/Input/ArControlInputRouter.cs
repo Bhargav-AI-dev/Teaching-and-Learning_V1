@@ -14,6 +14,8 @@ namespace TeachingAndLearning.AccelerationRetardation
         public const int PointerSlots = 3;
         /// <summary>Lever speed for keyboard / thumbstick input, value units per second.</summary>
         public const float KeyboardLeverRate = 0.75f;
+        /// <summary>Level 3 brake lever speed for keyboard / thumbstick input: twice the throttle's, so it answers the stick quickly.</summary>
+        public const float BrakeLeverRate = 2f * KeyboardLeverRate;
 
         public ArLeverInteractable throttleLever;
         public ArLeverInteractable brakeLever;
@@ -66,7 +68,8 @@ namespace TeachingAndLearning.AccelerationRetardation
             {
                 if (l == null) continue;
                 l.sensitivity = settings.leverSensitivity;
-                l.strongDetents = settings.strongDetents;
+                // Level 3 is judged on holding the -5 m/s^2 notch: a hand in a headset drifts more than the narrow snap allows
+                l.strongDetents = settings.strongDetents || (l == brakeLever && activeKind == ArMissionKind.Landing);
             }
         }
 
@@ -104,7 +107,7 @@ namespace TeachingAndLearning.AccelerationRetardation
                 if (activeKind == ArMissionKind.Landing)
                 {
                     // Level 3: S / Down / B pull the brake, W / Up release it.
-                    float rate = (-axisPrimary + axisBrakeKey) * KeyboardLeverRate;
+                    float rate = (-axisPrimary + axisBrakeKey) * BrakeLeverRate;
                     if (brakeLever != null) brakeLever.ApplyRate(rate, dt);
                 }
                 else if (throttleLever != null)

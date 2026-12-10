@@ -4,6 +4,7 @@
     "references": [
         "TeachingAndLearning.AccelerationRetardation.Runtime",
         "Unity.InputSystem",
+        "TeachingAndLearning.StudentData",
         "Unity.TextMeshPro",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"

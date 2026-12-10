@@ -30,6 +30,8 @@ namespace TeachingAndLearning.AccelerationRetardation
         bool prepared;
         bool running;
         bool finished;
+        bool coasting;
+        double coastAcceleration;
 
         /// <summary>Free-play flight program for Levels 1 and 2: net acceleration for the state reached so far. Null uses the lever mapping (Level 3).</summary>
         public Func<ArRocketMotionState, double> accelerationProgram;
@@ -42,6 +44,8 @@ namespace TeachingAndLearning.AccelerationRetardation
         public bool IsPrepared { get { return prepared; } }
         public bool IsRunning { get { return running; } }
         public bool IsFinished { get { return finished; } }
+        /// <summary>The judged rocket is still flying with the engine off (see <see cref="BeginCoast"/>).</summary>
+        public bool IsCoasting { get { return coasting; } }
         public ArMissionResult Result { get { return result; } }
         public ArRocketMissionVariant Variant { get { return variant; } }
         public ArRocketMissionDefinition Definition { get { return definition; } }
@@ -90,6 +94,7 @@ namespace TeachingAndLearning.AccelerationRetardation
             lastCommand = ArRocketControlCommand.Idle;
             finished = false;
             running = false;
+            coasting = false;
             prepared = true;
             lastSample = BuildSample(current, lastCommand);
         }
@@ -108,6 +113,7 @@ namespace TeachingAndLearning.AccelerationRetardation
         /// <summary>Advances the simulation by frame time using the command from the input router.</summary>
         public void Tick(double frameDelta, in ArRocketControlCommand command)
         {
+            if (coasting) { CoastSteps(clock.Advance(frameDelta)); return; }
             if (!running || finished) return;
             lastCommand = command;
             int steps = clock.Advance(frameDelta);
@@ -153,6 +159,41 @@ namespace TeachingAndLearning.AccelerationRetardation
             if (MissionFinished != null) MissionFinished(result);
         }
 
+        /// <summary>
+        /// After a finished launch, lets the rocket fly on with the engine off: it keeps rising at the given (negative) acceleration until
+        /// it stops at its highest point. The result is already decided, so these steps are not evaluated, recorded or graphed.
+        /// </summary>
+        public void BeginCoast(double acceleration)
+        {
+            if (!finished || current.Speed <= 0.0) return;
+            coasting = true;
+            coastAcceleration = acceleration;
+            clock.paused = false;
+        }
+
+        /// <summary>Holds the rocket where it is (a fall or a new attempt takes over).</summary>
+        public void StopCoast()
+        {
+            if (!coasting) return;
+            coasting = false;
+            clock.paused = true;
+        }
+
+        void CoastSteps(int steps)
+        {
+            for (int i = 0; i < steps && coasting; i++)
+            {
+                previous = current;
+                previousPosition = currentPosition;
+                current = ArRocketKinematicsSolver.Step(current, coastAcceleration, clock.fixedStep);
+                currentPosition = WorldPosition(variant, origin, current.Distance, alignment.Offset);
+                if (current.Speed > 0.0) continue;
+                // highest point: the rocket is held there, so it reads as at rest
+                current = new ArRocketMotionState(current.StepIndex, current.Time, current.Distance, 0.0, 0.0);
+                StopCoast();
+            }
+        }
+
         /// <summary>Replaces the current speed at the current step (the engine throttles to a new constant speed, or the rocket holds). Distance and time are kept.</summary>
         public void SetSpeedImmediate(double speed)
         {
@@ -178,13 +219,13 @@ namespace TeachingAndLearning.AccelerationRetardation
         public Vector3 InterpolatedPosition()
         {
             float a = clock != null ? clock.Alpha : 1f;
-            return Vector3.Lerp(previousPosition, currentPosition, running ? a : 1f);
+            return Vector3.Lerp(previousPosition, currentPosition, running || coasting ? a : 1f);
         }
 
         public double InterpolatedSpeed()
         {
             float a = clock != null ? clock.Alpha : 1f;
-            return previous.Speed + (current.Speed - previous.Speed) * (running ? a : 1f);
+            return previous.Speed + (current.Speed - previous.Speed) * (running || coasting ? a : 1f);
         }
 
         ArTelemetrySample BuildSample(in ArRocketMotionState s, in ArRocketControlCommand cmd)

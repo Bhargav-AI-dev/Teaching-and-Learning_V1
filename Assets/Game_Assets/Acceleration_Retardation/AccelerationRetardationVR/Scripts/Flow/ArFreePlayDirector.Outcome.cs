@@ -1,5 +1,7 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
+using TeachingAndLearning.StudentData;
 using UnityEngine;
 
 namespace TeachingAndLearning.AccelerationRetardation
@@ -14,6 +16,13 @@ namespace TeachingAndLearning.AccelerationRetardation
             router.commandsEnabled = false;
             states.TryEnter(ArMissionPhase.Evaluation);
             if (variant.kind == ArMissionKind.Landing) effects.StopAll();
+            else if (variant.kind == ArMissionKind.Acceleration)
+            {
+                // burn over: engine off, the rocket keeps rising and slows down at g to its highest point
+                effects.externalFlame = 0f;
+                sim.BeginCoast(-ArFreePlayRules.Gravity);
+                if (hud != null) hud.stageOverride = "ENGINE OFF";
+            }
             else effects.externalFlame = result.Success ? 0.4f : 0f;
             StartCoroutine(ResolveRoutine(result));
         }
@@ -22,7 +31,7 @@ namespace TeachingAndLearning.AccelerationRetardation
         {
             bool instant = result.Outcome == ArMissionOutcome.Rescued || result.Outcome == ArMissionOutcome.AlertTimeout;
             if (!skipDelays && !instant) yield return new WaitForSecondsRealtime(resultDelaySeconds);
-            if (result.Outcome == ArMissionOutcome.Rescued) { ShowRescuedMessage(); yield break; }
+            if (result.Outcome == ArMissionOutcome.Rescued) { ShowRescuedMessage(result); yield break; }
             if (result.Success) { ShowSuccess(result); yield break; }
             if (result.Outcome == ArMissionOutcome.AlertTimeout) { OnAttemptLost(result); yield break; }
             StartRescue(result);
@@ -40,6 +49,7 @@ namespace TeachingAndLearning.AccelerationRetardation
         void ShowSuccess(ArMissionResult result)
         {
             states.TryEnter(ArMissionPhase.Success);
+            LogAttempt(result, false);
             int levelDone = chances.Level;
             chances.CompleteLevel();
             if (audioService != null) audioService.PlaySuccess();
@@ -48,6 +58,7 @@ namespace TeachingAndLearning.AccelerationRetardation
                 string status = string.Empty;
                 if (gateway != null) { gateway.Invoke(); status = gateway.StatusMessage; LastGatewayStatus = status; }
                 states.TryEnter(ArMissionPhase.TopicComplete);
+                if (logger != null) logger.End(SessionStatus.Ended);
                 Show("TOPIC COMPLETE", ArFreePlayFeedback.LandingSuccess(result, variant)
                     + "\n\nYou launched with v = 2 \u00D7 h \u00F7 t, climbed at a constant speed with distance \u00F7 time, and slowed down to land: speeding up, constant speed and slowing down.",
                     string.IsNullOrEmpty(status) ? "TOPIC COMPLETE" : status, "PLAY AGAIN", ArMessagePresenter.Tone.Good);
@@ -81,8 +92,10 @@ namespace TeachingAndLearning.AccelerationRetardation
         {
             failedResult = result;
             states.TryEnter(ArMissionPhase.Rescue);
-            var q = ArRescueQuestionBank.Create(picker.NextSeed());
+            var q = picker.NextQuestion();
+            questionLogged = false;
             timer.Start(q);
+            if (logger != null) logger.QuestionShown(ArPlanLoader.QuestionId(q.Kind));
             string what = variant.kind == ArMissionKind.Landing
                 ? ArFailureFeedbackFormatter.Headline(result) + ". "
                 : (result.Outcome == ArMissionOutcome.FellShort ? "The launch fell short. " : "The launch overshot. ");
@@ -98,6 +111,7 @@ namespace TeachingAndLearning.AccelerationRetardation
             var phase = states.Phase;
             if (phase == ArMissionPhase.Rescue && timer.IsRunning)
             {
+                LogQuestion(index, "rescue");
                 bool ok = timer.Answer(index);
                 rescue.LockAnswers(index, ok, (ok ? "CORRECT.  " : "Not quite.  ") + timer.Question.Explanation);
                 if (ok) chances.RegisterRescue();
@@ -106,6 +120,7 @@ namespace TeachingAndLearning.AccelerationRetardation
             else if (phase == ArMissionPhase.Alert && timer.IsRunning)
             {
                 bool ok = index == timer.Question.CorrectIndex;
+                LogQuestion(index, "alert");
                 rescue.LockAnswers(index, ok, (ok ? "CORRECT.  " : "Not quite.  Fix the speed on the dial and press CLIMB.  ") + timer.Question.Explanation);
                 if (ok)
                 {
@@ -119,12 +134,13 @@ namespace TeachingAndLearning.AccelerationRetardation
         IEnumerator AfterRescueAnswer(bool saved)
         {
             if (!skipDelays) yield return new WaitForSecondsRealtime(rescueFeedbackSeconds);
-            if (saved) ShowRescuedMessage();
+            if (saved) ShowRescuedMessage(failedResult);
             else OnRescueFailed();
         }
 
-        void ShowRescuedMessage()
+        void ShowRescuedMessage(ArMissionResult result)
         {
+            LogAttempt(result, true);
             if (states.Phase == ArMissionPhase.Evaluation) states.TryEnter(ArMissionPhase.Rescue);
             rescue.Hide();
             Show("RESCUE SUCCESSFUL", "The abort system saved the rocket. This attempt does not use up a chance.\nSame mission again: use distance, time and speed (m/s).",
@@ -140,6 +156,7 @@ namespace TeachingAndLearning.AccelerationRetardation
         void OnRescueFailed()
         {
             if (states.Phase != ArMissionPhase.Rescue || timer.Current == ArRescueTimer.State.Saved) return;
+            LogQuestion(-1, "rescue");   // the ten seconds ran out (a wrong answer was logged already)
             rescue.Hide();
             OnAttemptLost(failedResult != null ? failedResult : lastResult);
         }
@@ -147,6 +164,7 @@ namespace TeachingAndLearning.AccelerationRetardation
         void OnAlertExpired()
         {
             if (states.Phase != ArMissionPhase.Alert) return;
+            LogQuestion(-1, "alert");
             rescue.Hide();
             sim.RequestFinish(false, ArMissionOutcome.AlertTimeout);
         }
@@ -154,6 +172,7 @@ namespace TeachingAndLearning.AccelerationRetardation
         /// <summary>The attempt is lost (rescue missed or alert expired). Uses a chance; Level 1 misses only blast after the last chance.</summary>
         void OnAttemptLost(ArMissionResult result)
         {
+            LogAttempt(result, false);
             var outcome = chances.RegisterFailure();
             bool final = outcome == ArChanceTracker.FailureResult.FinalFailure;
             bool blast = chances.Level != 1 || final;
@@ -178,6 +197,7 @@ namespace TeachingAndLearning.AccelerationRetardation
 
         IEnumerator FallRoutine(Action onDone)
         {
+            sim.StopCoast();
             rocketView.SetManual(true);
             effects.externalFlame = 0f;
             Vector3 start = rocketView.RocketPosition;
@@ -240,6 +260,58 @@ namespace TeachingAndLearning.AccelerationRetardation
         {
             message.Hide();
             EnterLevel();
+        }
+
+        // ------------------------------------------------------------------ session log
+        /// <summary>Records the attempt once it is decided: a success, a failure a rescue answer saved, or a lost chance.</summary>
+        void LogAttempt(ArMissionResult r, bool rescued)
+        {
+            if (logger == null || attemptLogged || variant == null) return;
+            attemptLogged = true;
+            bool ok = r != null && r.Success;
+            var values = new List<NamedValue>();
+            if (variant.kind == ArMissionKind.Acceleration)
+            {
+                values.Add(new NamedValue("pick", pick));
+                values.Add(new NamedValue("answer", (float)ArFreePlayRules.L1AnswerVelocity(variant.targetHeight, variant.durationSeconds)));
+                values.Add(new NamedValue("height", (float)variant.targetHeight));
+                values.Add(new NamedValue("seconds", (float)variant.durationSeconds));
+                if (r != null) values.Add(new NamedValue("reached", (float)r.Distance));
+            }
+            else if (variant.kind == ArMissionKind.Cruise)
+            {
+                values.Add(new NamedValue("pick", (float)climbPick));
+                values.Add(new NamedValue("answer", (float)ArFreePlayRules.L2AnswerVelocity(variant)));
+                values.Add(new NamedValue("hover", (float)variant.hoverAltitude));
+                values.Add(new NamedValue("target", (float)variant.targetHeight));
+                values.Add(new NamedValue("seconds", (float)variant.durationSeconds));
+                values.Add(new NamedValue("fixed", usedFix ? 1f : 0f));
+                if (usedFix) values.Add(new NamedValue("fixSpeed", (float)fixSpeed));
+            }
+            else if (r != null)
+            {
+                values.Add(new NamedValue("touched", r.TouchedDown ? 1f : 0f));
+                values.Add(new NamedValue("touchdown", (float)r.ContactSpeed));
+                values.Add(new NamedValue("offset", (float)r.ContactOffset));
+                values.Add(new NamedValue("tilt", (float)r.ContactTilt));
+                values.Add(new NamedValue("brakeSpeed", (float)r.StageOneSpeed));
+                values.Add(new NamedValue("startSpeed", (float)variant.startSpeed));
+                values.Add(new NamedValue("assist", settings != null && settings.landingAssist ? 1f : 0f));
+            }
+            values.Add(new NamedValue("rescued", rescued ? 1f : 0f));
+            string reason = ok ? "" : ArPlanLoader.Reason(variant.kind, r != null ? r.Outcome : ArMissionOutcome.None);
+            logger.Attempt(variant.level - 1, variant.variantId, ok, reason, tipShown, values.ToArray());
+        }
+
+        /// <summary>Records the first answer to the current rescue or alert question (-1: time ran out) as a one-question quiz.</summary>
+        void LogQuestion(int answer, string route)
+        {
+            if (logger == null || questionLogged || timer.Question == null) return;
+            questionLogged = true;
+            var q = timer.Question;
+            if (answer >= 0) logger.AnswerPicked(ArPlanLoader.QuestionId(q.Kind), answer);
+            logger.Quiz(new[] { ArPlanLoader.QuestionId(q.Kind) }, new[] { ArPlanLoader.Concept(q.Kind) }, new[] { q.Prompt },
+                new[] { answer }, new[] { q.CorrectIndex }, route);
         }
     }
 }

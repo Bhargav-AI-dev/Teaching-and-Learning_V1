@@ -12,8 +12,11 @@ namespace TeachingAndLearning.AccelerationRetardation
     /// </summary>
     public static class ArMissionDefaults
     {
-        /// <summary>Display travel of the launch rocket (Unity units) when it reaches the target height.</summary>
-        public const float TargetDisplayTravel = 18f;
+        /// <summary>
+        /// Display travel of the launch rocket (Unity units) when it reaches the target height: two lengths of the 45 m rocket, about 44
+        /// degrees above the learner's eye at the console. Less makes a 100-450 m climb look like a slow crawl next to the HUD speed.
+        /// </summary>
+        public const float TargetDisplayTravel = 90f;
         /// <summary>Display descent height of the landing stage (Unity units) at the start of the braking stage.</summary>
         public const float LandingDisplayHeight = 4f;
 
@@ -63,15 +66,16 @@ namespace TeachingAndLearning.AccelerationRetardation
             v.name = "Variant_3" + letter;
             v.variantId = "3" + letter; v.variantLetter = letter; v.level = 3; v.kind = ArMissionKind.Landing;
             v.startSpeed = start; v.targetSpeed = 5.0; v.durationSeconds = time; v.targetAcceleration = -5.0;
-            v.gravityContribution = 1.0; v.reverseThrustMax = 7.0; v.qualificationMin = 4.0; v.qualificationMax = 6.0;
-            v.finalApproachDistance = finalDistance; v.finalApproachTimeLimit = 8.0;
-            v.maxTouchdownSpeed = 2.0; v.maxPadOffset = 1.5; v.maxTiltDegrees = 8.0;
-            v.startLateralOffset = offset; v.crosswindSpeed = wind; v.averageAccelerationTolerance = 0.5;
+            // kept very easy: wide speed window and slow-down tolerance, a forgiving touchdown (the flight computer lands it)
+            v.gravityContribution = 1.0; v.reverseThrustMax = 7.0; v.qualificationMin = 1.0; v.qualificationMax = 15.0;
+            v.finalApproachDistance = finalDistance; v.finalApproachTimeLimit = 15.0;
+            v.maxTouchdownSpeed = 4.0; v.maxPadOffset = 4.0; v.maxTiltDegrees = 20.0;
+            v.startLateralOffset = offset; v.crosswindSpeed = wind; v.averageAccelerationTolerance = 2.5;
             v.massKg = 5000.0;
             v.graphMaxSpeed = CeilTo(start + 5.0, 5.0); v.graphMaxTime = time + 6.0; v.graphMaxAxisStep = 10.0;
             v.metresToWorldUnits = (float)Math.Round(LandingDisplayHeight / v.LandingStartDistance, 4);
             v.summary = summary;
-            v.announcement = "Slow from +" + start.ToString("0") + " to +5 m/s in " + time.ToString("0") + " s, then touch down at 0 to 2 m/s.";
+            v.announcement = "Slow the rocket from +" + start.ToString("0") + " to +5 m/s in " + time.ToString("0") + " s, then it touches down gently.";
             return v;
         }
 
@@ -124,11 +128,11 @@ namespace TeachingAndLearning.AccelerationRetardation
             var d = ScriptableObject.CreateInstance<ArRocketMissionDefinition>();
             d.name = "Mission_Level3"; d.level = 3; d.kind = ArMissionKind.Landing;
             d.title = "LEVEL 3  RETARDATION AND SAFE LANDING";
-            d.objective = "Use the brake / retro lever to slow the rocket, then touch down gently on the pad.";
+            d.objective = "Choose the retardation that slows the rocket to a safe speed, then LAND it on the pad.";
             d.axisStatement = "Positive direction: DOWN toward the pad";
             d.conceptSuccess = "Retardation means the acceleration is opposite the rocket's velocity, so its speed decreases. The negative sign comes from the declared downward-positive mission axis.";
             d.positiveAxisDown = true; d.controlName = "BRAKE / RETRO";
-            d.howToSteps = new[] { "Press START. The rocket begins to descend.", "Pull the BRAKE / RETRO lever to slow down.", "Touch down at 0 to 2 m/s on the pad." };
+            d.howToSteps = new[] { "Work out a = (v - u) / t from the numbers on the card.", "Set the BRAKE SETTING with + and -.", "Press LAND and watch the speed fall on the graph." };
             d.throttleMaxForward = 6.0; d.throttleMaxTrim = 0.0;
             d.variants = new List<ArRocketMissionVariant>
             {

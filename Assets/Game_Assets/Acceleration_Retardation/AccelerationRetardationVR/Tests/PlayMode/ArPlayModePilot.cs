@@ -27,6 +27,7 @@ namespace TeachingAndLearning.AccelerationRetardation.Tests
 
         public IEnumerator Load(bool skipDelays = true)
         {
+            global::TeachingAndLearning.StudentData.CurrentStudent.Set(null);   // a guest: no picker, nothing recorded
 #if UNITY_EDITOR
             yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Single));
 #else

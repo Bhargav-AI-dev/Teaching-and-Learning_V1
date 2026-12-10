@@ -189,9 +189,6 @@ namespace TeachingAndLearning.AccelerationRetardation.EditorTools
                 case "conRed": return Lit("ArCon_Red", Hex(0xD92A22), 0.55f, 0.05f);
                 case "conYellow": return Lit("ArCon_Yellow", Hex(0xF7C41B), 0.3f);
                 case "conScreen": return Unlit("ArCon_Screen", Hex(0x0B1730));
-                case "glove": return Lit("ArCon_Glove", Hex(0xF6F6F6), 0.3f, 0f, Hex(0x505050));
-                case "gloveShade": return Lit("ArCon_GloveShade", Hex(0xD7DBE4), 0.25f);
-                case "gloveCuff": return Lit("ArCon_GloveCuff", Hex(0xE8611F), 0.3f);
                 case "uiNavy": return Unlit("ArUi_Navy", Hex(0x0E1A34));
                 case "uiNavyLight": return Unlit("ArUi_NavyLight", Hex(0x1B2C52));
                 case "uiFrame": return Lit("ArUi_Frame", Hex(0x7A4A22), 0.2f);

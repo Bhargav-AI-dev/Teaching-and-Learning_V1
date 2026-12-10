@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using TeachingAndLearning.StudentData;
 using UnityEngine;
 
 namespace TeachingAndLearning.AccelerationRetardation
@@ -67,7 +68,20 @@ namespace TeachingAndLearning.AccelerationRetardation
         L2Stage l2Stage;
         double climbStart, climbEnd;
         bool alertPending;
-        bool usedFix;
+        /// <summary>The speed change in progress (see ArFreePlayRules.SpeedChangeSeconds); stopping: the slow-down to the alert or to the target has begun.</summary>
+        double rampStart = -1.0, rampFrom, rampTo;
+        bool stopping;
+        /// <summary>Level 3: seconds until the rocket is released (the brake already works); negative when no countdown runs.</summary>
+        float releaseCountdown = -1f;
+        const float ReleaseSeconds = 3f;
+        /// <summary>Level 3 landing assist: the speed the flight computer touches down at (the limit is 2 m/s).</summary>
+        const double TouchdownSpeed = 1.0;
+        /// <summary>Level 3 landing assist: the slow-down (m/s^2) of the speed profile it follows down to the pad.</summary>
+        const double TouchdownEasing = 1.5;
+        /// <summary>Level 3: the retardation (m/s², as a size) chosen on the dial when LAND was pressed.</summary>
+        int landingRetardation = 5;
+        /// <summary>Level 3: brake settings moved by one thumbstick flick.</summary>
+        const int LandingDialStepsPerFlick = 2;        bool usedFix;
         double fixSpeed;
         double climbPick;
         int pick = 10;
@@ -76,6 +90,9 @@ namespace TeachingAndLearning.AccelerationRetardation
         int blastSeed = 17;
         Coroutine fallRoutine;
         string lastMessageTitle = string.Empty;
+        ArActivePlan plan;
+        ModuleSessionLogger logger;
+        bool tipShown, attemptLogged, questionLogged;
 
         // ------------------------------------------------------------------ state for tests and the HUD
         public int Level { get { return chances != null ? chances.Level : 1; } }
@@ -96,6 +113,19 @@ namespace TeachingAndLearning.AccelerationRetardation
         public string LastMessageTitle { get { return lastMessageTitle; } }
         public bool AlertWasShown { get; private set; }
         public bool UsedFix { get { return usedFix; } }
+        /// <summary>The student's checked plan, or null (guest or no plan).</summary>
+        public ArActivePlan Plan { get { return plan; } }
+        /// <summary>The session log, or null for a guest.</summary>
+        public ModuleSessionLogger Logger { get { return logger; } }
+        /// <summary>The planned tip shown on the current mission card, or null.</summary>
+        public string CurrentTip
+        {
+            get
+            {
+                var l = plan != null && def != null ? plan.Level(def.level) : null;
+                return l != null ? ArPlanLoader.TipText(l.tip) : null;
+            }
+        }
         public double RecoverySpeed { get { return variant != null && variant.kind == ArMissionKind.Cruise ? ArFreePlayRules.L2RecoverySpeed(climbPick, variant) : 0.0; } }
 
         // ------------------------------------------------------------------ setup
@@ -132,7 +162,21 @@ namespace TeachingAndLearning.AccelerationRetardation
             HideAllPanels();
         }
 
-        /// <summary>Starts the lesson at Level 1.</summary>
+        /// <summary>Who is playing (call after Initialise, before Begin): loads their plan (missions, tips, start level,
+        /// rescue-question order) and opens the session log. A guest (null) plays the standard lesson, unrecorded.</summary>
+        public void UseStudent(RosterEntry student)
+        {
+            plan = ArPlanLoader.Load(student, catalog);
+            if (picker != null) picker.plan = plan;
+            if (plan != null && chances != null) chances.StartAt(plan.startLevel);
+            if (logger != null) logger.End(SessionStatus.Incomplete);
+            logger = ModuleSessionLogger.Begin(ArPlanLoader.ModuleKey, student, plan != null ? plan.planId : null, plan != null ? plan.startLevel - 1 : 0);
+        }
+
+        void OnApplicationQuit() { if (logger != null) logger.End(SessionStatus.Incomplete); }
+        void OnDestroy() { if (logger != null) logger.End(SessionStatus.Incomplete); }
+
+        /// <summary>Starts the lesson at Level 1 (or the student's planned level).</summary>
         public void Begin()
         {
             if (!initialised) return;
@@ -189,6 +233,7 @@ namespace TeachingAndLearning.AccelerationRetardation
             if (explosion != null) explosion.StopNow();
             bool landing = def.kind == ArMissionKind.Landing;
             l2Stage = L2Stage.None; alertPending = false; usedFix = false; fixSpeed = 0.0; climbPick = 0.0; AlertWasShown = false;
+            rampStart = -1.0; stopping = false; releaseCountdown = -1f;
             sim.landingAssist = settings.landingAssist;
             sim.Prepare(def, variant, rocketView.OriginFor(landing));
             rocketView.Bind(variant);
@@ -209,10 +254,18 @@ namespace TeachingAndLearning.AccelerationRetardation
             board.Apply(def, variant);
             console.SetPlates(def.kind);
             console.SetStartLamp(true);
-            console.SetStartLabel(landing ? "START" : "LAUNCH");
+            console.SetStartLabel(landing ? "LAND" : "LAUNCH");
             if (!landing)
             {
                 console.dial.Configure(variant.dialMin, variant.dialMax, variant.dialStep, variant.dialMin);
+                pick = console.dial.Value;
+                console.ShowDialValue(pick);
+            }
+            else
+            {
+                // Level 3: the dial sets the retardation (m/s², as a size); the engine can give up to its full brake
+                int most = Mathf.FloorToInt((float)(variant.reverseThrustMax - variant.gravityContribution));
+                console.dial.Configure(1, Mathf.Max(1, most), 1, 1);
                 pick = console.dial.Value;
                 console.ShowDialValue(pick);
             }
@@ -225,8 +278,17 @@ namespace TeachingAndLearning.AccelerationRetardation
                 if (variant.kind == ArMissionKind.Cruise) hoverMarker.Place(rocketView.Origin, variant, variant.hoverAltitude); else hoverMarker.Hide();
             }
             if (states.Phase != ArMissionPhase.Card) states.TryEnter(ArMissionPhase.Card);
-            card.ShowCard(def, variant, chances.CurrentChanceNumber, chances.MaxChances, pick);
+            string tip = CurrentTip;
+            tipShown = tip != null;
+            attemptLogged = false;
+            card.ShowCard(def, variant, chances.CurrentChanceNumber, chances.MaxChances, pick, tip);
+            if (tip != null && hud != null) hud.ShowCaption(ArPlanLoader.Plain(tip), 6f);
             if (board.graphBoard != null) board.graphBoard.gameObject.SetActive(graphVisible);
+            if (logger != null)
+            {
+                logger.LevelStarted();
+                if (tip != null) logger.HintShown(false, ArPlanLoader.Plain(tip));
+            }
         }
     }
 }

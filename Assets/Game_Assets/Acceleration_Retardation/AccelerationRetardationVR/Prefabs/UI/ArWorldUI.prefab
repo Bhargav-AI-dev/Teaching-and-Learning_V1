@@ -29560,7 +29560,7 @@ MonoBehaviour:
   rightPosition: {x: 2.2, y: 3.63, z: 4}
   graphBoard: {fileID: 2926701799093029136}
   graphLeft: {x: -2.2, y: 2.14, z: 4}
-  graphRight: {x: 2.2, y: 2.14, z: 4}
+  graphRight: {x: 3, y: 2.14, z: 4}
 --- !u!114 &8242591868685792691
 MonoBehaviour:
   m_ObjectHideFlags: 0

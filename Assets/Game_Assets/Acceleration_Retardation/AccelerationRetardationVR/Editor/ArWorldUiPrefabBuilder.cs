@@ -270,7 +270,8 @@ namespace TeachingAndLearning.AccelerationRetardation.EditorTools
         static readonly Vector3 InstructionLeft = new Vector3(-2.2f, 3.63f, 4.0f);
         static readonly Vector3 InstructionRight = new Vector3(2.2f, 3.63f, 4.0f);
         static readonly Vector3 GraphLeft = new Vector3(-2.2f, 2.14f, 4.0f);
-        static readonly Vector3 GraphRight = new Vector3(2.2f, 2.14f, 4.0f);
+        // Level 3 graph: further right than the instruction board so the big centre screen does not hide it
+        static readonly Vector3 GraphRight = new Vector3(3.0f, 2.14f, 4.0f);
         /// <summary>Title strip: top-centre, above the whole flight path (about 39 degrees above the eye line).</summary>
         static readonly Vector3 TitlePosition = new Vector3(0f, 49.8f, 60f);
 
