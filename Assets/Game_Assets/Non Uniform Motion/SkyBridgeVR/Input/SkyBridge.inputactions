@@ -1,0 +1,54 @@
+{
+    "name": "SkyBridge",
+    "maps": [
+        {
+            "name": "SkyBridge Tracking",
+            "id": "5b0d9a62-1c38-4d0e-9a1b-7a1d3f6c2e01",
+            "actions": [
+                { "name": "Head Position", "type": "Value", "id": "5b0d9a62-1c38-4d0e-9a1b-7a1d3f6c2e11", "expectedControlType": "Vector3", "processors": "", "interactions": "", "initialStateCheck": true },
+                { "name": "Head Rotation", "type": "Value", "id": "5b0d9a62-1c38-4d0e-9a1b-7a1d3f6c2e12", "expectedControlType": "Quaternion", "processors": "", "interactions": "", "initialStateCheck": true },
+                { "name": "Left Position", "type": "Value", "id": "5b0d9a62-1c38-4d0e-9a1b-7a1d3f6c2e13", "expectedControlType": "Vector3", "processors": "", "interactions": "", "initialStateCheck": true },
+                { "name": "Left Rotation", "type": "Value", "id": "5b0d9a62-1c38-4d0e-9a1b-7a1d3f6c2e14", "expectedControlType": "Quaternion", "processors": "", "interactions": "", "initialStateCheck": true },
+                { "name": "Right Position", "type": "Value", "id": "5b0d9a62-1c38-4d0e-9a1b-7a1d3f6c2e15", "expectedControlType": "Vector3", "processors": "", "interactions": "", "initialStateCheck": true },
+                { "name": "Right Rotation", "type": "Value", "id": "5b0d9a62-1c38-4d0e-9a1b-7a1d3f6c2e16", "expectedControlType": "Quaternion", "processors": "", "interactions": "", "initialStateCheck": true }
+            ],
+            "bindings": [
+                { "name": "", "id": "5b0d9a62-1c38-4d0e-9a1b-7a1d3f6c2f01", "path": "<XRHMD>/centerEyePosition", "interactions": "", "processors": "", "groups": "", "action": "Head Position", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "5b0d9a62-1c38-4d0e-9a1b-7a1d3f6c2f02", "path": "<XRHMD>/centerEyeRotation", "interactions": "", "processors": "", "groups": "", "action": "Head Rotation", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "5b0d9a62-1c38-4d0e-9a1b-7a1d3f6c2f03", "path": "<XRController>{LeftHand}/devicePosition", "interactions": "", "processors": "", "groups": "", "action": "Left Position", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "5b0d9a62-1c38-4d0e-9a1b-7a1d3f6c2f04", "path": "<XRController>{LeftHand}/deviceRotation", "interactions": "", "processors": "", "groups": "", "action": "Left Rotation", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "5b0d9a62-1c38-4d0e-9a1b-7a1d3f6c2f05", "path": "<XRController>{RightHand}/devicePosition", "interactions": "", "processors": "", "groups": "", "action": "Right Position", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "5b0d9a62-1c38-4d0e-9a1b-7a1d3f6c2f06", "path": "<XRController>{RightHand}/deviceRotation", "interactions": "", "processors": "", "groups": "", "action": "Right Rotation", "isComposite": false, "isPartOfComposite": false }
+            ]
+        },
+        {
+            "name": "SkyBridge Interaction",
+            "id": "6c1e0b73-2d49-4e1f-8b2c-8b2e4a7d3f02",
+            "actions": [
+                { "name": "Left UI Press", "type": "Button", "id": "6c1e0b73-2d49-4e1f-8b2c-8b2e4a7d3f21", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
+                { "name": "Left UI Press Value", "type": "Value", "id": "6c1e0b73-2d49-4e1f-8b2c-8b2e4a7d3f22", "expectedControlType": "Axis", "processors": "", "interactions": "", "initialStateCheck": true },
+                { "name": "Right UI Press", "type": "Button", "id": "6c1e0b73-2d49-4e1f-8b2c-8b2e4a7d3f23", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
+                { "name": "Right UI Press Value", "type": "Value", "id": "6c1e0b73-2d49-4e1f-8b2c-8b2e4a7d3f24", "expectedControlType": "Axis", "processors": "", "interactions": "", "initialStateCheck": true },
+                { "name": "Primary", "type": "Button", "id": "6c1e0b73-2d49-4e1f-8b2c-8b2e4a7d3f25", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
+                { "name": "Secondary", "type": "Button", "id": "6c1e0b73-2d49-4e1f-8b2c-8b2e4a7d3f26", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
+                { "name": "Menu", "type": "Button", "id": "6c1e0b73-2d49-4e1f-8b2c-8b2e4a7d3f27", "expectedControlType": "Button", "processors": "", "interactions": "", "initialStateCheck": false },
+                { "name": "Navigate", "type": "Value", "id": "6c1e0b73-2d49-4e1f-8b2c-8b2e4a7d3f28", "expectedControlType": "Vector2", "processors": "", "interactions": "", "initialStateCheck": true }
+            ],
+            "bindings": [
+                { "name": "", "id": "6c1e0b73-2d49-4e1f-8b2c-8b2e4a7d3e01", "path": "<XRController>{LeftHand}/{TriggerButton}", "interactions": "", "processors": "", "groups": "", "action": "Left UI Press", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "6c1e0b73-2d49-4e1f-8b2c-8b2e4a7d3e02", "path": "<XRController>{LeftHand}/{Trigger}", "interactions": "", "processors": "", "groups": "", "action": "Left UI Press Value", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "6c1e0b73-2d49-4e1f-8b2c-8b2e4a7d3e03", "path": "<XRController>{RightHand}/{TriggerButton}", "interactions": "", "processors": "", "groups": "", "action": "Right UI Press", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "6c1e0b73-2d49-4e1f-8b2c-8b2e4a7d3e04", "path": "<XRController>{RightHand}/{Trigger}", "interactions": "", "processors": "", "groups": "", "action": "Right UI Press Value", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "6c1e0b73-2d49-4e1f-8b2c-8b2e4a7d3e05", "path": "<XRController>{LeftHand}/{PrimaryButton}", "interactions": "", "processors": "", "groups": "", "action": "Primary", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "6c1e0b73-2d49-4e1f-8b2c-8b2e4a7d3e06", "path": "<XRController>{RightHand}/{PrimaryButton}", "interactions": "", "processors": "", "groups": "", "action": "Primary", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "6c1e0b73-2d49-4e1f-8b2c-8b2e4a7d3e07", "path": "<XRController>{LeftHand}/{SecondaryButton}", "interactions": "", "processors": "", "groups": "", "action": "Secondary", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "6c1e0b73-2d49-4e1f-8b2c-8b2e4a7d3e08", "path": "<XRController>{RightHand}/{SecondaryButton}", "interactions": "", "processors": "", "groups": "", "action": "Secondary", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "6c1e0b73-2d49-4e1f-8b2c-8b2e4a7d3e09", "path": "<XRController>{LeftHand}/{MenuButton}", "interactions": "", "processors": "", "groups": "", "action": "Menu", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "6c1e0b73-2d49-4e1f-8b2c-8b2e4a7d3e0a", "path": "<XRController>{RightHand}/{MenuButton}", "interactions": "", "processors": "", "groups": "", "action": "Menu", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "6c1e0b73-2d49-4e1f-8b2c-8b2e4a7d3e0b", "path": "<XRController>{LeftHand}/{Primary2DAxis}", "interactions": "", "processors": "", "groups": "", "action": "Navigate", "isComposite": false, "isPartOfComposite": false },
+                { "name": "", "id": "6c1e0b73-2d49-4e1f-8b2c-8b2e4a7d3e0c", "path": "<XRController>{RightHand}/{Primary2DAxis}", "interactions": "", "processors": "", "groups": "", "action": "Navigate", "isComposite": false, "isPartOfComposite": false }
+            ]
+        }
+    ],
+    "controlSchemes": []
+}

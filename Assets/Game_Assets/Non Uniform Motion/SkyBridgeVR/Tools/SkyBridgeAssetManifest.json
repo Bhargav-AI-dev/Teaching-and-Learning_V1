@@ -1,0 +1,82 @@
+{
+  "feature": "Sky Bridge - Non-Uniform Motion",
+  "license": "CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/)",
+  "cache": "Library/SkyBridgeAssetCache",
+  "maxArchiveBytes": 157286400,
+  "packs": [
+    {
+      "id": "kenney-nature-kit",
+      "creator": "Kenney",
+      "pack": "NatureKit",
+      "page": "https://kenney.nl/assets/nature-kit",
+      "candidates": ["https://kenney.nl/media/pages/assets/nature-kit/37ac38a37b-1677698939/kenney_nature-kit.zip"],
+      "format": "zip",
+      "priority": "required",
+      "select": [
+        "Models/FBX format/tree_default.fbx",
+        "Models/FBX format/tree_oak.fbx",
+        "Models/FBX format/tree_pineDefaultA.fbx",
+        "Models/FBX format/tree_cone.fbx",
+        "Models/FBX format/plant_bush.fbx",
+        "Models/FBX format/plant_bushLarge.fbx",
+        "Models/FBX format/rock_largeA.fbx",
+        "Models/FBX format/rock_largeB.fbx",
+        "Models/FBX format/rock_smallA.fbx",
+        "Models/FBX format/stone_tallA.fbx",
+        "Models/FBX format/flower_yellowA.fbx",
+        "Models/FBX format/flower_redA.fbx",
+        "Models/FBX format/mushroom_red.fbx",
+        "Models/FBX format/grass_large.fbx",
+        "License.txt"
+      ]
+    },
+    {
+      "id": "kenney-fantasy-town-kit",
+      "creator": "Kenney",
+      "pack": "FantasyTownKit",
+      "page": "https://kenney.nl/assets/fantasy-town-kit",
+      "candidates": ["https://kenney.nl/media/pages/assets/fantasy-town-kit/efe948d309-1754222374/kenney_fantasy-town-kit_2.0.zip"],
+      "format": "zip",
+      "priority": "preferred",
+      "selectPatterns": ["Models/FBX format/lantern", "Models/FBX format/pillar", "Models/FBX format/fence", "Models/FBX format/Textures/", "License.txt"]
+    },
+    {
+      "id": "kenney-ui-pack-sci-fi",
+      "creator": "Kenney",
+      "pack": "UIPackSciFi",
+      "page": "https://kenney.nl/assets/ui-pack-sci-fi",
+      "candidates": ["https://kenney.nl/media/pages/assets/ui-pack-sci-fi/d83f166279-1724181109/kenney_ui-pack-space-expansion.zip"],
+      "format": "zip",
+      "priority": "preferred",
+      "selectPatterns": ["License.txt"]
+    },
+    {
+      "id": "kenney-interface-sounds",
+      "creator": "Kenney",
+      "pack": "InterfaceSounds",
+      "page": "https://kenney.nl/assets/interface-sounds",
+      "candidates": ["https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip"],
+      "format": "zip",
+      "priority": "preferred",
+      "select": [
+        "Audio/click_001.ogg",
+        "Audio/confirmation_001.ogg",
+        "Audio/confirmation_002.ogg",
+        "Audio/error_004.ogg",
+        "Audio/back_001.ogg",
+        "Audio/maximize_006.ogg",
+        "License.txt"
+      ]
+    },
+    {
+      "id": "kenney-impact-sounds",
+      "creator": "Kenney",
+      "pack": "ImpactSounds",
+      "page": "https://kenney.nl/assets/impact-sounds",
+      "candidates": [],
+      "format": "zip",
+      "priority": "optional",
+      "select": []
+    }
+  ]
+}

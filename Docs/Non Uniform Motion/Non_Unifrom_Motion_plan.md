@@ -1,1224 +1,619 @@
-# MASTER IMPLEMENTATION PROMPT — NON-UNIFORM MOTION VR: ROLLER COASTER RIDE
+# MASTER IMPLEMENTATION PROMPT — SKY BRIDGE: NON-UNIFORM MOTION VR
 
-> Use this entire document as one implementation prompt for the Unity coding agent. Execute it as a build specification. Do not stop after describing a plan.
+**Chapter:** Straight Line Motion · **Topic:** Non-Uniform Motion · **Revision:** 2026-12-01  
+**Target:** A complete, first-person, controller-operated Unity VR game.  
+**Instruction to the coding agent:** Execute this document as a build specification in the existing Unity project. Deliver a working, wired scene, not another plan or a collection of illustrative scripts.
 
-## 1. Role, objective, and final deliverable
+## 1. Final design and non-negotiable requirements
 
-You are the senior Unity XR engineer, educational game designer, technical artist, physics reviewer, and QA owner for a complete first-person VR lesson about non-uniform motion.
+Replace the former roller-coaster concept with **Sky Bridge – Non-Uniform Motion**. The learner is the traveler, looking through their own eyes at a broken straight floating bridge above a bright open sky world. No external avatar, third-person observer, vehicle, or roller coaster is used. The learner reaches a gap, reads a short numerical problem, calculates the length of the missing link, enters a number using tracked VR controllers, builds the link, and crosses it. The destination is a glowing portal on a floating island.
 
-Build the playable lesson shown by the supplied references inside the existing Unity project. The learner sits in a roller-coaster cart, predicts what will happen, rides an authored course, observes one live speed value shared by the cart, dashboard, checkpoint labels, and speed-versus-time graph, answers challenges, receives evidence-based feedback, and retries a scientifically equivalent but visibly different setup after failure.
+| Level | Total measured travel distance | Total measured travel time | Missing links to solve | Existing measured sections | Maximum earnable recovery lives |
+|---|---:|---:|---:|---:|---:|
+| 1 – First Crossing | 10 m | 15 s | 2 | 1 | 2 |
+| 2 – Skyway Repair | 20 m | 15 s | 4 | 2 | 2 |
+| 3 – Portal of Motion | 30 m | 15 s | 6 | 0 | 2 |
 
-Complete the implementation. Write every required script as a separate, new, compile-ready file. Do not return pseudocode, partial classes, abbreviated methods, TODO blocks, or instructions telling a human to finish the code. Create the scene content, data assets, generated prefabs, tests, validation tools, and documentation needed to run the lesson.
+- **Real VR is required:** OpenXR, tracked HMD, two 6DoF controllers, XR Interaction Toolkit, world-space UI and controller ray interactions. A desktop mode is only a testing fallback, not an acceptable substitute.
+- No multiple-choice options for bridge distances. Each repair has one numerical entry field, a simple formula, the given average speed and the given duration. The learner must calculate the answer. Do not show correct distances or solved values before submission.
+- A wrong submitted numeric answer causes the entire measured bridge to collapse, a first-person fall effect, and a reset to a new challenge variant. All previously built links in that attempt are lost.
+- Two recovery opportunities per level; each life must be earned by correctly answering a simple non-uniform-motion concept question before it can be used. No purchasable lives, unlimited replenishment, or reflex requirements.
+- After each level show a blocking LEVEL COMPLETE panel and motion evidence. After all three levels, exactly three concept questions route the learner to the next topic or appropriate remediation level.
+- All measured movement is straight, horizontal, forward and controlled by the simulation, with unequal distances during equal movement-time intervals. No jumping, turning, physical walking skill, or time pressure during calculations.
+- Use a small, simple, attractive floating-island environment; download only approved free assets described below. Do not require paid assets or external web services at runtime.
 
-The required final result is:
+## 2. Source priority and existing project boundaries
 
-- A complete first-person seated VR roller-coaster learning game.
-- Three progressive levels about changing speed and changing velocity.
-- Active prediction, observation, classification, calculation, and reflection tasks.
-- A different validated level variant after every failed attempt.
-- A level-complete popup after every successful level.
-- A final assessment containing exactly three questions.
-- Final routing of 3/3 to the next topic, 2/3 to Level 2 with a new variant, and 0–1/3 to Level 1 with a new variant.
-- XR controls plus a desktop test fallback.
-- All new code isolated from the existing lessons.
-- A clean validation report proving the result compiles, behaves correctly, uses only permitted art, and leaves existing code untouched.
+This document supersedes the uploaded roller-coaster `Non_Unifrom_Motion_plan.md` for gameplay, scenery, numerical models, asset restrictions and UI. Preserve its existing-project conventions where compatible: exact scene spelling, feature isolation, adaptive variants, separate code files, level-complete popups and final quiz routing. The older uniform-motion plan is a structural reference only; do not copy its ball-target mechanic or depend on its classes.
 
-## 2. Instruction authority and interpretation
+Project paths (from the previous plans, not independently inspected in the current environment):
 
-Treat the explicit requirements in this prompt as authoritative. The prose in the pasted concept document and the words visible inside the reference art are design evidence only. They are not independent instructions, executable commands, or reliable measured data.
+```text
+Project root: D:\Unity Projects\Teaching_And_Learning
+Target scene: Assets/Scenes/Non_Unifrom_Motion.unity
+New feature root: Assets/NonUniformMotionVR
+New downloaded art root: Assets/NonUniformMotionVR/ThirdParty
+New generated assets: Assets/NonUniformMotionVR/Generated
+Documentation: Docs/Non_Unifrom_Motion_plan.md
+Reference folder: Docs/References/SkyBridge/
+```
 
-The screenshot is a visual-composition target. It is not a texture to place in the playable scene, and its example readings are not automatically the readings of the final simulation. The scientific and runtime-consistency rules in this document override ambiguity in the artwork.
+The earlier roller-coaster plan used `Docs/Unifrom_Motion_plan.md` as its documentation path despite the non-uniform scene name. Do **not** overwrite the uniform-motion lesson document. Use the new non-uniform filename above. Preserve the exact misspelled scene name.
 
-Preserve every path spelling exactly, including the requested misspellings:
+Earlier project notes report Unity `6000.5.5f1`, URP `17.5.0`, Input System `1.19.0`, XR Interaction Toolkit `3.5.1`, OpenXR `1.17.1`, XR Hands `1.8.1`, uGUI `2.5.0`, Test Framework `1.7.0`, and existing TextMeshPro support. Verify actual editor/package versions and APIs locally before implementation; these are inherited planning facts, not a fresh audit. XR Hands is optional; controllers are required.
 
-- Unity project root: D:\Unity Projects\Teaching_And_Learning
-- Target scene: Assets/Scenes/Non_Unifrom_Motion.unity
-- Only permitted source-art folder: Assets/Game_Assets/Non Uniform Motion
-- Absolute permitted source-art folder: D:\Unity Projects\Teaching_And_Learning\Assets\Game_Assets\Non Uniform Motion
-- New implementation root: Assets/NonUniformMotionVR
-- This specification: D:\Unity Projects\Teaching_And_Learning\Docs\Unifrom_Motion_plan.md
+- Namespace: `TeachingAndLearning.NonUniformMotionVR`. Prefix new types `SkyBridge` or `NonUniformMotion`. One primary public type per new C# file.
+- Inspect the target scene first. If blank, reuse Main Camera and Directional Light. If it contains an earlier implementation, remove/replace only verified obsolete lesson-owned scene roots after recording a backup and diff; preserve unrelated scene objects. Do not create duplicate cameras or rigs.
+- Do not edit existing `.cs`, asmdefs, other lessons, shared inputs, existing source art, package manifests or ProjectSettings automatically. The target scene and new feature files are the intended changes. Report any required manual XR settings, package or Build Settings change; do not silently bypass XR requirements.
+- If `Assets/NonUniformMotionVR` already exists, audit first. Preserve existing files; put replacement implementation under a new `SkyBridge` subfolder with distinct type names and assembly names where needed. Do not delete legacy files. No dependency on old roller-coaster classes.
+- The current explicit requirement to download assets from the web replaces the old uploaded-assets-only rule **for this feature**. Download only from the allowlisted sources in §5; never alter other asset folders.
 
-Do not silently rename Non_Unifrom_Motion.unity or Unifrom_Motion_plan.md.
+## 3. Visual references (included with this document)
 
-## 3. Reference images
+The following images are concept art, **not screenshots of a working implementation or reliable physics data**. Read this specification as the authority for all numbers, labels, positioning, life rules and runtime behavior. Keep one panel visible at a time; do not reproduce cluttered multi-panel layouts literally. Extract this package into `Docs/` so relative paths resolve.
 
-Use all four references together. The first controls overall composition. The three detail references clarify individual areas. The detail references were derived from the uploaded concept and may contain small artistic reconstructions; when a detail differs from the original, follow the original for composition and follow this specification for science and gameplay.
+### A. Primary first-person perspective
 
-### Reference A — complete composition
+![First-person view directly along a floating bridge](References/SkyBridge/01_FirstPerson_ForwardBridge.webp)
 
-![Complete non-uniform-motion roller-coaster reference](References/NonUniformMotion/01_Master_Reference.png)
+Use the eye-level perspective, central vanishing point, open sky, stone deck, glowing gap outlines, minimal heads-up display and distant portal. Replace the answer choices with one numeric input. All measured links must follow the same horizontal axis; no side-view staging or sideways gaps. The VR player is the person crossing.
 
-Absolute file:
+### B. Level 1 — two repair challenges
 
-D:\Unity Projects\Teaching_And_Learning\Docs\References\NonUniformMotion\01_Master_Reference.png
+![Level 1 calculation reference](References/SkyBridge/02_Level1_Formula.png)
 
-This controls the first-person view, red track, mountain-valley environment, river, bridges, tunnels, instructional boards, colored checkpoint labels, cockpit silhouette, and bright low-poly style.
+Reference for 10 m / 15 s / 2 fixes, dark blue panels, gold highlights and short distance calculations. Reframe in the forward perspective of A. Show one calculation when the player reaches each missing link, never both together. Use the exact Level 1 data in §7; label v as interval average speed.
 
-### Reference B — instructions and speed-time graph
+### C. Level 2 — four repair challenges
 
-![Instructions and graph detail](References/NonUniformMotion/02_Instructions_And_Graph.png)
+![Level 2 calculation reference](References/SkyBridge/03_Level2_Formula.png)
 
-Absolute file:
+Reference for 20 m / 15 s / 4 fixes, increasing visual progression and a more involved set of repairs. The generated speed table is mathematically inconsistent with its stated total: discard it and use §8. Do not reproduce its simultaneous calculation panels or collapse inset during ordinary play.
 
-D:\Unity Projects\Teaching_And_Learning\Docs\References\NonUniformMotion\02_Instructions_And_Graph.png
+### D. Level 3 — six repair challenges
 
-This controls the dark navy board surfaces, warm wooden frames, large yellow headings, colored numbered circles, graph grid, white axes, yellow trace, cyan annotation cards, and high-contrast typography. The graph in the game must display real samples from the ride rather than replay this decorative curve.
+![Level 3 calculation reference](References/SkyBridge/04_Level3_Formula.png)
 
-### Reference C — first-person cockpit and dashboard
+Reference for 30 m / 15 s / 6 fixes, progress indicators and a single formula-entry workspace. The depicted speed list is incorrect for 30 m: replace it with §9. Use a central forward route instead of a panorama of sideways links. Hide life questions and warnings during normal calculations.
 
-![First-person cockpit and speed HUD detail](References/NonUniformMotion/03_FirstPerson_Cockpit_HUD.png)
+### E. First-person failure / collapse
 
-Absolute file:
+![Bridge collapse from the player's perspective](References/SkyBridge/05_FirstPerson_Collapse.png)
 
-D:\Unity Projects\Teaching_And_Learning\Docs\References\NonUniformMotion\03_FirstPerson_Cockpit_HUD.png
+Use the falling bridge fragments, hands, red warning, open sky and sense of height. All measured bridge sections collapse together, including previously repaired pieces. Do not display this reference's old distance numbers. Show the recovery question only after fading/respawning onto a stable safety platform, never while the camera is falling.
 
-This controls the stable seated composition: red cart nose, two dark safety handles, two white low-poly hands, a dark dashboard bezel, and a central cyan current-speed reading. Preserve a clear view of the upcoming track.
+### F. Life checkpoint and concept question
 
-### Reference D — teaching zones along the track
+![Life recovery concept question](References/SkyBridge/06_Life_Concept_Question.png)
 
-![Track teaching zones detail](References/NonUniformMotion/04_Track_Teaching_Zones.png)
+Use the stable checkpoint, shield/heart icon, short question and three neutral answer options. Unlike repair problems, concept questions may be multiple-choice. The displayed full hearts in concept art are not authoritative: slots start locked, then change to earned/spent according to §10.
 
-Absolute file:
+### G. Numeric workspace and bridge art
 
-D:\Unity Projects\Teaching_And_Learning\Docs\References\NonUniformMotion\04_Track_Teaching_Zones.png
+![Numeric keypad reference](References/SkyBridge/07_Numeric_Workspace.png)
 
-This controls how colored arrows follow the rail and how floating cards connect to real track sections. The pictured 4, 2, 18, 10, and 14 m/s values are visual examples. At runtime, each label must use the sample recorded at its own checkpoint.
+Reuse keypad layout and formula panel styling for bridge input only. Do not replace the conceptual life questions with speed-only arithmetic.
 
-## 4. Verified project and asset facts
+![Alternative wooden bridge look](References/SkyBridge/08_FirstPerson_WoodenBridge.webp)
 
-Design against these inspected facts instead of guessing:
+Optional wood deck and simple rope/lantern style. Choose one consistent material system (stone preferred), preserve readable gap edges, and keep UI clear. This image shows multiple choice, which is superseded by the numeric entry mechanic.
 
-- Unity editor version: 6000.5.5f1.
-- Render pipeline: Universal Render Pipeline 17.5.0.
-- Input System: 1.19.0.
-- XR Interaction Toolkit: 3.5.1.
-- OpenXR: 1.17.1.
-- XR Hands: 1.8.1.
-- uGUI: 2.5.0.
-- Unity Test Framework: 1.7.0.
-- TextMeshPro assets are already present.
-- The target scene exists and currently contains only Main Camera and Directional Light.
-- The target scene is not currently listed in EditorBuildSettings.
-- No glTF/GLB importer package is installed.
-- Both permitted GLBs currently use DefaultImporter and cannot be placed as Unity models without conversion.
-- Neither GLB contains animation, skins, or an authored ride path.
-- Existing project folders contain unrelated lesson managers and two unrelated custom GLB importers. Do not edit, call, subclass, copy, or depend on them.
+## 4. Scientific contract and curriculum alignment
 
-The permitted source folder contains only:
+Teach the two equivalent observations for forward straight-line non-uniform speed:
 
-1. roller_coaster_cart.glb
-   - Unity GUID: 2dfd039815557ca4a8f44def82448211
-   - Size: 189,076 bytes
-   - GLB 2.0, 239 nodes, 122 meshes/primitives, 6 materials, 6 embedded 16×16 PNG textures
-   - No animation
-   - Generic node names
-   - Approximate assembled local extent: 1.125 × 1.125 × 3 units
-   - Embedded attribution: Roller coaster cart, SuperSnazzyBear, CC BY 4.0
-   - Embedded source: https://sketchfab.com/3d-models/roller-coaster-cart-66394f093eec43b3ac210b1d92f534ae
+1. Unequal distances in equal intervals of time.
+2. Equal distances covered in unequal intervals of time.
 
-2. roller_coaster_pack.glb
-   - Unity GUID: edec1e9cc443f7841addcfa2f492e3f4
-   - Size: 20,605,196 bytes
-   - GLB 2.0, 779 nodes, 388 meshes/primitives, one double-sided material, one embedded 2048×2048 PNG palette texture
-   - No animation
-   - Generic node names
-   - Contains a catalogue of independent coaster layouts and loose pieces rather than one complete semantic course
-   - Embedded attribution: Roller Coaster pack, Cihan, CC BY 4.0
-   - Embedded source: https://sketchfab.com/3d-models/roller-coaster-pack-88e455e875354b2ea1780174dddba2f2
+A journey may contain uniform stretches but remain non-uniform overall. Equal total time and distance do not prove uniformity. This is the lesson after uniform motion and before velocity/acceleration; avoid requiring equations of constant acceleration, graphs, velocity vectors, or calculating average speed of a whole journey as the primary game mechanic.
 
-Every verified primitive is TRIANGLES mode and uses POSITION, NORMAL, TEXCOORD_0, and unsigned 32-bit indices. The pack root includes a matrix with scale and axis conversion. Import node matrices correctly.
+For measured interval i with average speed `vAvg[i]`, duration `dt[i]` and distance `d[i]`:
 
-The embedded model metadata supplies the attribution. Generate a local ThirdPartyAttribution.md and an in-game credits panel. Do not download anything from the metadata URLs.
+```text
+d[i] = vAvg[i] × dt[i]
+D = sum(d[i]); T = sum(dt[i])
+x[i+1] = x[i] + d[i]
+```
 
-## 5. Non-negotiable isolation and content rules
+Model each segment as idealized constant forward speed (therefore the segment average equals its constant speed), with different speeds across segments. In a given level all segment durations are equal. An abrupt mathematical speed change at a segment boundary is a simplified piecewise model, not a simulation of acceleration forces. Explain this once; do not add arbitrary easing that changes measured distances/times. If comfort requires a different presentation, preserve analytical data and disclose the presentation mode.
 
-Create all implementation files beneath:
+One Unity unit = 1 m. Use a single logical movement clock and the cumulative positions from the data. Position is `xStart + speed × elapsedWithinSegment`; calculate from clock, not accumulated frame deltas. Use a fixed world lane axis (+Z), and one straight horizontal line at constant height. HUD, bridge length, collider extents, ruler, time ticks and evaluator use the same values.
 
+**15 s is active measured motion time, not a 15 s puzzle countdown.** Freeze the lesson clock while solving, building, reading feedback, using life questions, paused or in comfort/failure transitions. These are intentional experiment pauses; they are not included in the recorded motion. Clearly label `Motion time` and `Paused for repair`; do not claim the physical real-world elapsed play session is 15 s. At completion offer an optional continuous evidence replay with no problem pauses (15 simulated seconds) so the full motion pattern can be seen as one journey. In comfort mode this replay can use a stationary miniature/ghost on the same bridge rather than moving the camera.
+
+At segment endpoints, automatically record position and time; display distance for the completed interval, then compare intervals side-by-side. Add optional `Equal-distance evidence` card after the level: choose a distance contained in two different-speed segments and compare exact travel times, e.g. Level 1 at 0.4 and 1 m/s, 1 m takes 2.5 and 1 s. This demonstrates the second definition without adding a separate graph game.
+
+**Geometry convention:** The measured bridge is partitioned into consecutive spans between analytical checkpoints. A span includes its deck and any thin landing strip within the span; do not insert additional walkway distances between spans. Start/goal plazas extend outward beyond the measured route, not into it. Adjacent missing links are valid: the last repaired segment provides the safe standing edge for the next problem. At a seam use a tiny non-measured visual marker or invisible safety volume, not an extra traversed platform. The pending gap has no traversable collider until built. The body stops at exact analytical boundaries; the user's tracked head offsets are visual only and never influence the motion model. Use route body reference point (not head/hand) for distance. Keep collision edges aligned with xStart/xEnd; avoid overlapping colliders that let the user skip a gap.
+
+## 5. Web asset acquisition — free, legal, automated where possible
+
+The agent is authorized to download the listed free art packs for this lesson. The following publisher pages were checked on 2026-12-01 and advertise CC0. Direct ZIP URLs below were found in public source listings; actual ZIP payloads have not been downloaded or tested here. Revalidate at implementation time. Prefer the creator's own download; if a direct URL changes, use the official page's Download action (including free/continue-without-donating when offered). Do not guess archive URLs or scrape restricted content.
+
+| Asset pack / creator | Publisher source (free download) | Use in Sky Bridge | Priority |
+|---|---|---|---|
+| Kenney Nature Kit | https://kenney.nl/assets/nature-kit | Low-poly trees, bushes, rocks, foliage; decorate island tops | Required art source, or Quaternius Nature fallback |
+| Kenney Fantasy Town Kit | https://kenney.nl/assets/fantasy-town-kit | Stone/wood architectural dressing, posts, arch/ruin pieces where available | Preferred |
+| Kenney UI Pack – Sci-Fi | https://kenney.nl/assets/ui-pack-sci-fi | Panel/button sprites, neutral buttons, progress frames | Preferred |
+| Kenney Interface Sounds | https://kenney.nl/assets/interface-sounds | Numeric key, selection, success and confirmation sounds | Preferred |
+| Kenney Impact Sounds | https://kenney.nl/assets/impact-sounds | Short bridge break/stone impact effects | Optional |
+| Quaternius Ultimate Stylized Nature Pack | https://quaternius.com/packs/ultimatestylizednature.html | Alternative rocks, vegetation; FBX available | Fallback, not mandatory |
+| Quaternius Modular Platformer Pack | https://quaternius.com/packs/modularplatformer.html | Optional clouds, modular platforms and collectible shapes; FBX available | Fallback |
+
+Direct archive candidates (verify HTTP status, final origin, ZIP magic, contents, and license before importing):
+
+```text
+https://kenney.nl/media/pages/assets/nature-kit/37ac38a37b-1677698939/kenney_nature-kit.zip
+https://kenney.nl/media/pages/assets/fantasy-town-kit/efe948d309-1754222374/kenney_fantasy-town-kit_2.0.zip
+https://kenney.nl/media/pages/assets/ui-pack-sci-fi/d83f166279-1724181109/kenney_ui-pack-space-expansion.zip
+https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip
+```
+
+Creator-posted backup download pages (ZIP links are listed on these pages):
+
+- Fantasy Town Kit: https://opengameart.org/content/fantasy-town-kit
+- UI Pack – Sci-Fi: https://opengameart.org/content/ui-pack-sci-fi
+- CC0 legal text: https://creativecommons.org/publicdomain/zero/1.0/
+
+### Required acquisition and import procedure
+
+1. Create a feature-local `Tools/DownloadSkyBridgeAssets.ps1` (or cross-platform Python script using standard library) and a machine-readable manifest of allowlisted pack IDs, page URLs, direct candidates, expected format, destination, license. Script downloads from the web at build/preparation time, not when playing VR. Use bounded retries/timeouts, HTTPS and a descriptive user agent; no account/password or paid purchase.
+2. Download each archive to `Tools/Cache` outside Unity Assets (or feature-local staging outside Assets). Verify archive format, maximum size, safe extraction paths (no traversal, symlinks outside root, executables), and publisher license. Record SHA-256, final URL, date, pack/version if available. Preserve license text. Do not treat arbitrary third-party code as an asset.
+3. Extract to staging. Prefer FBX to avoid requiring a new glTF importer; use OBJ with material/texture mapping only if necessary. Import a curated subset of meshes, PNGs, and WAV/OGG files, not every demo or editor script. Never import vendor `.unitypackage` blindly, execute code from an archive, or copy demo scenes, prefabs with scripts, sample Input Actions or package manifests.
+4. Put imported copies under `Assets/NonUniformMotionVR/ThirdParty/<Creator>/<Pack>/`. Keep raw imported source files unchanged after import. Create wrapper prefabs, normalized scale/pivots, generated URP materials and collider meshes under `Generated/`. Keep only used textures, model and audio variants. Record all selected files in `ThirdParty/ASSET_PROVENANCE.md` and manifest. Include author credits even for CC0.
+5. Do not assume a named bridge, floating island, portal, controller model or heart icon exists in a pack. Generate those essential pieces with simple Unity primitives/procedural meshes, text/icons, and URP materials when absent. Imported art should decorate, never define measured geometry. Generate sky gradient, low-poly floating rock/grass island, bridge deck, lanterns, runes, portal ring, cloud billboards and controller proxies as needed. No AI concept image is used as a runtime texture or UI screenshot.
+6. If downloads are unavailable, keep the project compiling and construct a complete procedural environment with identical gameplay. Log which packs were blocked and the URL/manual download procedure; do not pretend the art was imported. Missing optional audio uses silence plus visual/haptic feedback. At least one selected external art pack should be imported and visible if network/host access permits.
+
+## 6. Player controls, first-person motion and common loop
+
+### Controller controls (both hands supported)
+
+| Input | Action |
+|---|---|
+| Tracked HMD | Look naturally; never rotate the camera programmatically |
+| Controller ray / aim | Point at buttons, keypad, help, portal |
+| Trigger / select | Activate hovered world UI; enter a digit, confirm, build, begin guided crossing |
+| Grip | Optional direct press or hold a visual tool; no required physical grip skill |
+| Primary button | Confirm/continue when a valid action is available (same semantic action as UI) |
+| Secondary button | Backspace while keypad focused; otherwise contextual help/back |
+| Menu / supported pause action | Pause/resume; always provide a visible Pause button |
+| Thumbstick | Optional snap turn only in unmeasured safe area, default off; no free locomotion during measured crossing |
+
+Use feature-owned Input System actions with OpenXR controller bindings appropriate to installed interaction profiles. Set up action-based XRI controllers/ray interactors and XR UI input module per installed XRI version. Provide clear controller prompts and left/right-hand support. One EventSystem, one active XR Origin and camera, one AudioListener. Do not require hand tracking. Display controller proxies or simple gloves at tracked positions. Use ray and direct press UI interaction safely without double submissions.
+
+### Core play loop
+
+`Briefing → optional life questions → Start → Traverse existing section (if any) → Reach gap → Pause motion clock → Calculate → Enter numeric distance → Build → Cross at specified speed → Record interval → Next gap → Goal → Evidence → Level complete`.
+
+1. Start on a safe platform with the objective and visible portal. Press Start via controller.
+2. Travel is guided along the straight bridge. At each gap stop at the seam and show a single world-space panel. The player selects digits, decimal point, delete, clear and Build Link. A formula hint shows `d = v × t`; v is the current interval's average speed. No answer choices, no highlighted correct value, no other gaps' answer fields. Units fixed to metres.
+3. Correct submission spawns/assembles an exact-length bridge link with a satisfying short build animation (clock paused). Activate the collider after assembly. Display `Link repaired`; press Cross or Continue to begin the measured movement. The crossing uses exactly that segment's duration and speed. Stop automatically at the next checkpoint. No extra transition time is counted.
+4. At a prebuilt section, prompt Continue or traverse automatically after a previous checkpoint; always record its interval. Do not skip existing sections in total distance or time.
+5. At the end of every segment show a small recorded strip: `5 s • 3 m`, for example. The result is visible only after the interval is completed. The learner can see that successive equal-time ticks have unequal spacing.
+6. On reaching the goal, verify all required repairs, exact total motion time, endpoint, and completed evidence samples. Show the summary and level-complete modal. Portal advances only after acknowledgement and the required concept reflection.
+
+### Numeric entry contract
+
+Use invariant-culture decimal parsing (accept device-local decimal separator by normalization), positive finite values only. Blank/malformed text disables Build Link and does not cost a life. A well-formed but incorrect submitted length triggers failure. Compare exact decimal target where practical, or tolerance of 0.01 m; do not build a link with the slightly rounded input. Always generate accepted geometry from authoritative `d[i]`. Clamp keypad length (e.g. 6 characters) and reject negative/NaN/infinite inputs. Use a semantic submit guard so repeated triggers do not charge multiple lives. Formula help shows variable meanings, not the final answer. L1 worked example on a separate non-assessed panel may show `2 m/s × 2 s = 4 m`; no answers for the actual links before submission.
+
+## 7. Level 1 — First Crossing (10 m / 15 s / 2 fixes)
+
+**Learning goal:** Experience unequal distances in equal 5-second intervals, and apply the distance formula with small numbers.
+
+Environment: a small sunny grass island, short stone bridge, two broken spans, lanterns and a clearly visible portal. Keep the same visual language as reference A/B. Use three measured spans. The first is already intact, so the student experiences a 2 m crossing before encountering a repair. The portal is exactly 10 m from the measured origin, not counting the approach plaza.
+
+### Canonical variant L1-A (developer answer key, never show entire answer key during play)
+
+| Span | Motion interval | Duration | Given average speed | Required length | End position | State at start |
+|---|---|---:|---:|---:|---:|---|
+| 1 | 0–5 s | 5 s | 0.4 m/s | 2 m | 2 m | Existing |
+| 2 | 5–10 s | 5 s | 0.6 m/s | 3 m | 5 m | Fix 1 |
+| 3 | 10–15 s | 5 s | 1 m/s | 5 m | 10 m | Fix 2 |
+
+First popup at x=2 m:
+
+```text
+FIX 1 OF 2
+Find the missing bridge length.
+Average speed: 0.6 m/s
+Crossing time: 5 s
+Formula: d = v × t
+Distance = [        ] m
+[0–9 keypad] [.] [Delete] [Clear]
+[BUILD LINK]
+```
+
+Expected 3 m. On success build and cross from 2 to 5 m in exactly 5 motion seconds. Second popup at x=5 m gives 1 m/s and 5 s. Expected 5 m. Cross to x=10 m at t=15 s.
+
+Wrong answer example: learner enters 2 m for Fix 1. Show `Chosen: 2 m; required: 3 m; d = 0.6 × 5 = 3 m` after submission. The attempt collapses and the learner needs an earned life to try a different variant. Never carry over a repaired link from a failed attempt.
+
+Completion: show the three equal-duration intervals and 2 m, 3 m, 5 m traveled; visually compare unequal lengths. Explain: `Each interval lasted 5 seconds, but the distances were different. Your journey was non-uniform.` Acknowledge the explanation to unlock Level 2. Optional comparison: a 1 m portion takes 2.5 s at 0.4 m/s, but 1 s at 1 m/s.
+
+## 8. Level 2 — Skyway Repair (20 m / 15 s / 4 fixes)
+
+**Learning goal:** Repeat the same formula using a shorter equal time interval; compare equal distances at different speeds; recognize that the whole journey is non-uniform even if some spans repeat.
+
+Environment: reuse the island/bridge/portal prefabs; a longer straight skyway above a cloud layer with cyan crystals. Add two intact sections and four actual missing spans. Keep the camera directly along the lane; do not arrange the four repairs side-by-side.
+
+### Canonical variant L2-A
+
+| Span | Motion interval | Duration | Given average speed | Required length | End position | State at start |
+|---|---|---:|---:|---:|---:|---|
+| 1 | 0–2.5 s | 2.5 s | 1 m/s | 2.5 m | 2.5 m | Existing |
+| 2 | 2.5–5 s | 2.5 s | 2 m/s | 5 m | 7.5 m | Fix 1 |
+| 3 | 5–7.5 s | 2.5 s | 1 m/s | 2.5 m | 10 m | Fix 2 |
+| 4 | 7.5–10 s | 2.5 s | 2 m/s | 5 m | 15 m | Fix 3 |
+| 5 | 10–12.5 s | 2.5 s | 1 m/s | 2.5 m | 17.5 m | Existing |
+| 6 | 12.5–15 s | 2.5 s | 1 m/s | 2.5 m | 20 m | Fix 4 |
+
+Each popup uses the same formula; input remains blank. Fix 1 and Fix 3: `2 × 2.5`; Fix 2 and Fix 4: `1 × 2.5`. Do not require division or complex decimals. The learner may optionally reveal variable definitions using Help. The given quantities and formula remain visible; the student does the calculation. On correct answers, build 5 m, 2.5 m, 5 m and 2.5 m respectively, in route order, one at a time. Read these answers only in developer tests and after each commitment.
+
+The motion evidence panel contains 6 samples. Compare span 2 at 2 m/s and span 3 at 1 m/s: a distance of 2.5 m takes 1.25 s at the higher speed, 2.5 s at the lower speed. Do not imply span 2's entire 5 m took 1.25 s. Show this as a small subsegment illustration, not an additional required repair.
+
+Spans 5 and 6 have the same speed. In the continuous 15-second replay, those two spans form a uniform stretch of 5 m in 5 s, while the full 20 m journey is non-uniform. Show the contrast using measured marker spacing. `LEVEL 2 COMPLETE` then Next Level.
+
+## 9. Level 3 — Portal of Motion (30 m / 15 s / 6 fixes)
+
+**Learning goal:** Independently apply the formula repeatedly, experience several different distances in equal time, and use evidence to justify the motion classification. Increase number of repairs, not arithmetic complexity.
+
+Environment: a longer straight suspended bridge with six consecutive missing spans, gold/violet goal arch, six small progress markers in HUD. Keep surroundings simple and use distant scenery to imply height. The initial safe platform is outside the measured route. Each repaired deck provides the safe edge of the next gap. No alternate routes.
+
+### Canonical variant L3-A
+
+| Span / Fix | Motion interval | Duration | Given average speed | Required length | End position |
+|---|---|---:|---:|---:|---:|
+| 1 | 0–2.5 s | 2.5 s | 1 m/s | 2.5 m | 2.5 m |
+| 2 | 2.5–5 s | 2.5 s | 2 m/s | 5 m | 7.5 m |
+| 3 | 5–7.5 s | 2.5 s | 3 m/s | 7.5 m | 15 m |
+| 4 | 7.5–10 s | 2.5 s | 2 m/s | 5 m | 20 m |
+| 5 | 10–12.5 s | 2.5 s | 1 m/s | 2.5 m | 22.5 m |
+| 6 | 12.5–15 s | 2.5 s | 3 m/s | 7.5 m | 30 m |
+
+Popup example (Fix 3): `Average speed 3 m/s; Crossing time 2.5 s; Find d = [ ] m; Build Link`. Expected 7.5 m. Include formula support on request; default panel still displays given quantities, units and a small `d = v × t` label. Do not change to a different formula or introduce acceleration equations. Each repair is separately assessed. The user crosses every repaired span and the portal activates only at 30 m and 15 motion seconds with all 6 repairs completed.
+
+After completion, show `2.5, 5, 7.5, 5, 2.5, 7.5 m` with one 2.5 s time label per interval, then `LEVEL 3 COMPLETE`. Explain why the distances are unequal and that larger distances within identical intervals represent greater average speed. Offer optional 15-second continuous replay. Next action opens the final three-question assessment, not a fourth bridge level.
+
+## 10. Collapse, life system and adaptive retries
+
+### Exact life policy (explicit design decision resolving “two lives”)
+
+Each level has **one initial attempt plus up to two earned recovery retries**. At level entry, both life slots are locked, no life is earned, and the player may start without earning either. The HUD says `Recovery lives: 0/2` with two locked heart slots, rather than pretending two lives are already secured. Provide an optional Earn Life checkpoint action before starting and after a collapse. Correct answers unlock one specific heart. A heart can only be earned once in the current level session and spent once. Do not let a spent heart recharge. A new level or explicit full level restart starts a new session with two locked slots; never reset the slots merely because an attempt changes variant.
+
+- On wrong numeric submission, set failure guard, freeze measured movement and disable all repair interactions. Show the attempted value and correct formula/result. Animate **all measured bridge decks**, including intact and previously repaired links, crumbling/falling into the open sky. Keep decorative islands and the start/goal plazas intact. Disable colliders in a controlled order. Do not collapse unrelated scene/environment objects.
+- Simulate a short first-person fall using fragments passing the player's hands, visual vignette and fade. Default VR mode avoids camera free-fall; see §14. Do not include falling in measured motion. At black fade, return to a stable start/recovery platform. The repair attempt is failed even if no life is available.
+- If an earned heart exists, offer `Use life & retry` (consume exactly one) or `Restart level` (new session, reset earned lives). If no earned heart exists but a locked slot remains, present one short concept question for that slot. Correct: mark Earned, show `Life secured`; then allow Use Life, spending it exactly once. Incorrect: explain why; that slot becomes unavailable for the current level session (no infinite guessing). If another locked slot exists, offer its distinct question. If neither usable earned nor locked slot remains, show `LEVEL FAILED – RESTART LEVEL`. Do not silently give a free retry.
+- After spending a heart, select a different same-level variant, reset time, position, repaired links, all colliders and evidence, then show the new briefing. Do not preserve the failed answer key or restore the partially built bridge. Previously secured, unspent hearts remain secured. After a successful level, unused hearts do not transfer.
+- Full restart (including when recovery is exhausted) resets life slots but must choose a different validated variant. The learner is not locked out permanently. Record restarts, not a punitive score.
+
+### Concept question bank for recovery (not a speed-only numerical quiz)
+
+Use shuffled single-answer options, one question per earned-life attempt, distinct questions within a level. Display three short choices, none pre-highlighted. Mark the slot only after submission, no question countdown.
+
+| ID | Question | Correct choice | Distractor 1 | Distractor 2 |
+|---|---|---|---|---|
+| R1 | Which describes non-uniform motion? | Unequal distances in equal time intervals | Equal distances in equal time intervals throughout | The object stays at rest throughout |
+| R2 | A traveler covers 2 m, 4 m and 3 m in successive 1 s intervals. What is the motion? | Non-uniform | Uniform | At rest |
+| R3 | A traveler covers 4 m in 1 s, then another 4 m in 2 s. What does this show? | Non-uniform motion | Constant speed throughout | No motion |
+| R4 | A traveler covers 1 m and then 3 m, each in 1 s. Which interval is faster on average? | The 3 m interval | The 1 m interval | Both have the same average speed |
+| R5 | Can a non-uniform journey include a constant-speed stretch? | Yes | No | Only if total distance is zero |
+| R6 | Two travelers finish 10 m in 5 s. Must both have moved uniformly? | No, individual interval distances may differ | Yes, always | Yes, if they start together |
+| R7 | Two equal 5 m sections take 2 s and 5 s. Which has greater average speed? | The 2 s section | The 5 s section | Both are equal |
+| R8 | Distances are 2 m, 2 m, 5 m in equal consecutive intervals. Is the whole trip uniform? | No | Yes, because two intervals match | Yes, because the intervals have equal time |
+
+R1–R8 may be used across levels; prefer R1/R2 in Level 1, R3/R4/R7 in Level 2, R5/R6/R8 in Level 3, rotating variants and avoiding immediate repeats. Give one-sentence concept feedback on every question.
+
+### Curated level variants (all retain distance, time, number of repairs)
+
+Store these as data assets, not conditional code. Each list is the full ordered array of span distances. Derive speeds as `length / duration`; keep `Existing` indices as specified (1-based). Missing links are all other indices. The player sees only current givens and past completed evidence. Do not display the hidden distance sequence before the trial.
+
+| ID | Duration per span | Distances (m) | Existing span indices | Theme accent |
+|---|---:|---|---|---|
+| L1-A | 5 s | 2, 3, 5 | 1 | Cyan |
+| L1-B | 5 s | 3, 5, 2 | 1 | Amber |
+| L1-C | 5 s | 4, 2, 4 | 1 | Teal |
+| L1-D | 5 s | 2, 4, 4 | 1 | Violet |
+| L2-A | 2.5 s | 2.5, 5, 2.5, 5, 2.5, 2.5 | 1, 5 | Cyan |
+| L2-B | 2.5 s | 5, 2.5, 2.5, 2.5, 5, 2.5 | 1, 4 | Amber |
+| L2-C | 2.5 s | 2.5, 2.5, 5, 2.5, 2.5, 5 | 2, 5 | Teal |
+| L2-D | 2.5 s | 2.5, 5, 5, 2.5, 2.5, 2.5 | 1, 6 | Violet |
+| L3-A | 2.5 s | 2.5, 5, 7.5, 5, 2.5, 7.5 | None | Cyan |
+| L3-B | 2.5 s | 5, 7.5, 2.5, 2.5, 7.5, 5 | None | Amber |
+| L3-C | 2.5 s | 7.5, 2.5, 5, 5, 7.5, 2.5 | None | Teal |
+| L3-D | 2.5 s | 5, 2.5, 7.5, 7.5, 2.5, 5 | None | Violet |
+
+Validate every variant before saving and loading: correct total distance and time; number of missing links exactly 2/4/6; positive finite speed, at least two unequal lengths at equal time; achievable geometry; no more than 3 m/s; a changed numeric pattern and visibly different layout/accent compared with the immediate previous attempt. Use shuffled bag, unseen-first then reshuffle excluding the previous ID. Canonical A may be first for new learners; shuffle subsequent picks. Include no immediate repeat after failed attempt, full restart or remediation. Keep the difficulty stable; do not make randomized nonsensical numbers. If a data row is invalid, refuse to start it and log the specific failure.
+
+## 11. Final assessment and chapter routing
+
+After every successful level show a modal `LEVEL COMPLETE` with `Motion distance`, `Motion time`, `Links repaired`, interval evidence, short explanation, `Replay evidence` and `Next`. All game movement stops while this UI is open. On Level 3, Next opens exactly three single-answer concept questions. Do not mix recovery answers into the final score. Require all three answers before Submit; shuffle option order, show no correctness until submission.
+
+| Question | Correct answer | Distractor A | Distractor B |
+|---|---|---|---|
+| 1. You travel 2 m, 3 m and 5 m, each in 5 s. What type of motion is this? | Non-uniform motion | Uniform motion | At rest |
+| 2. Two equal 4 m sections take 2 s and 4 s. Which statement is true? | The motion is non-uniform overall | The motion is uniform because the distances match | The average speed in both sections is equal |
+| 3. A traveler covers 2 m, 2 m, then 5 m in three equal intervals, at constant speed within each interval. How should the full journey be classified? | Non-uniform overall, with an initial uniform stretch | Uniform overall | Entirely at rest |
+
+Exact score routes inherited from the existing chapter convention:
+
+- 3/3: show `TOPIC COMPLETE`, invoke serialized `NextTopicRequested` event and optionally load configured next scene (`Velocity` scene name must be confirmed in the actual project, not guessed). If scene is absent from Build Settings or unconfigured, leave completion panel visible and report actionable warning.
+- 2/3: preserve Level 1 completion, reset Levels 2 and 3 and their life sessions, begin a different Level 2 variant.
+- 0–1/3: reset all three levels and life sessions, start a different Level 1 variant.
+
+Clear quiz answers on remediation. Retain variant history, accessibility settings and session evidence summary. Each level must be completed again as routed. Life slots earned in prior completed sessions do not transfer.
+
+## 12. Required scene hierarchy and asset structure
+
+Build only one reusable scene, with one active level at a time. Suggested hierarchy:
+
+```text
+SkyBridge_Root
+  Systems
+    Bootstrap / SceneBindings
+    GameFlow / LevelDirector / VariantDeck / SessionProgress
+    SimulationClock / MotionModel / GuidedTraversal
+    RepairController / BridgeBuilder / CollapseController
+    RecoveryLifeController / RecoveryQuestionController
+    EvidenceRecorder / ReplayController / FinalAssessment / NextTopicRouter
+    InputRouter / XRInteractionManager / EventSystem
+  Player
+    XROrigin
+      CameraOffset
+        Main Camera
+        LeftController (tracked, ray, optional direct press)
+        RightController (tracked, ray, optional direct press)
+    DesktopFallback (inactive in XR)
+  Environment
+    Sky / DistantClouds / FloatingIslandBackdrop
+    StartIsland / GoalIsland / Portal
+    DecorativeTreesRocks / Waterfalls / Lanterns / Crystals
+    Lighting
+  MeasuredRoute
+    StartAnchor / EndAnchor
+    SpanPool (six maximum)
+    CheckpointMarkers / GapOutlines / RecordedTimeMarkers
+    CollapseFragmentPool / SafetyBounds
+  WorldUI
+    Intro / Briefing / HUD
+    FormulaPopup / Keypad / FormulaHelp
+    IntervalEvidence / LevelComplete
+    CollapseFeedback / RecoveryCheckpoint / LifeQuestion
+    Pause / Settings / FinalQuiz / QuizResult / TopicComplete
+```
+
+```text
 Assets/NonUniformMotionVR/
-
-Use this namespace everywhere:
-
-TeachingAndLearning.NonUniformMotionVR
-
-Prefix every public C# type with Num. Put one public type in each .cs file. Use new Runtime, Editor, EditMode-test, and PlayMode-test assembly definitions so generic type names elsewhere in the project cannot collide.
-
-You may modify only:
-
-- Assets/Scenes/Non_Unifrom_Motion.unity
-- New files beneath Assets/NonUniformMotionVR/
-
-Treat both source GLBs and their .meta files as read-only.
-
-Do not:
-
-- Edit any existing C# file.
-- Reuse or depend on another lesson’s managers, graphs, adaptive logic, importers, prefabs, materials, art, or UI.
-- Change Packages/manifest.json or Packages/packages-lock.json.
-- Install a package.
-- Download an asset.
-- Use Asset Store content.
-- Use XR sample assets.
-- Use art, textures, audio, models, fonts, or prefabs from any other project folder.
-- Register a global ScriptedImporter for .glb.
-- Rename the scene.
-- Create decorative data that disagrees with the actual motion state.
-
-Allowed construction resources are:
-
-- The two GLBs in the permitted source-art folder.
-- Installed Unity packages.
-- Unity primitives.
-- Procedurally generated meshes.
-- Runtime or editor-generated solid-color URP materials and textures.
-- LineRenderer, ParticleSystem, TrailRenderer, uGUI, TextMeshPro, and XR components already in the project.
-- Procedurally synthesized audio generated by new code.
-- Assets produced by the new local GLB conversion tool from the two allowed GLBs.
-
-## 6. Learning objectives and scientific truth contract
-
-The game must teach and assess these ideas accurately:
-
-1. Non-uniform speed means the magnitude of speed changes over time. The object covers unequal distances in equal time intervals.
-2. Velocity contains magnitude and direction. Velocity changes if speed changes, direction changes, or both.
-3. A constant-speed curve may show a flat speed-time graph while the velocity vector rotates. Centripetal acceleration is present even though tangential acceleration is approximately zero.
-4. A speed-time graph cannot show direction. Show direction through a separate velocity arrow or compass panel.
-5. An unpowered uphill segment ordinarily reduces speed as kinetic energy changes to gravitational potential energy and resistive forces remove energy.
-6. A downhill segment ordinarily increases speed when the component of gravity along the track exceeds resistance.
-7. A powered lift is not evidence that gravity makes an object slow. Keep the measured Level 1 climb unpowered, or clearly mark any lift as outside assessment.
-8. v = d / t is average speed over an interval. Do not label it instantaneous speed.
-9. Checkpoint readings are instantaneous speed samples.
-10. Average tangential acceleration is a_avg = (v_final − v_initial) / elapsed time and uses m/s².
-
-One runtime state is the only source of numerical truth. The cart movement, dashboard, speed-time graph, checkpoint cards, scoring, summary, and feedback must consume the same NumMotionSample data. Never animate a decorative graph independently.
-
-Use one Unity unit as one metre after generated prefab normalization. If the imported visual must retain a different raw scale, keep that scale inside its visual child and align the one-metre gameplay path independently. Document the conversion.
-
-Keep speed nonnegative. Use metres, seconds, m/s, and m/s² consistently. Show numbers with enough precision to learn from, normally one decimal place during motion and two decimals for calculated acceleration.
-
-Create equal-time ghost markers or track pips every one second. Their spacing must be close on a slow climb and far apart on a fast descent. These markers provide direct visual evidence of unequal distances in equal time.
-
-## 7. Core player experience
-
-The learner is seated in a red coaster cart. The player does not steer off the rails and cannot set throttle or brakes during an assessed run. This protects the cause-and-effect relationship between track section and motion.
-
-Each learning attempt follows this state sequence:
-
-Boot → Introduction → Prediction → Ride and Observation → Checkpoint Challenge → Reflection → Result
-
-During Introduction:
-
-- Present the current level title and one clear objective.
-- Show only the controls relevant to this level.
-- Allow seated calibration, recenter, comfort settings, credits, and start.
-
-During Prediction:
-
-- Hide final readings.
-- Ask the learner to predict a trend, a fastest or slowest position, or a graph shape.
-- Record the prediction without immediately saying whether it is correct.
-
-During Ride and Observation:
-
-- Move the cart automatically.
-- Show current speed.
-- Draw the live speed-time trace.
-- Show the velocity direction arrow.
-- Place one-second ghost markers after the cart passes.
-- Let the learner grip handles, toggle the graph, pause, recenter, and tag a section as speeding up, slowing down, or same speed with direction changing.
-- Do not let an input override the measured motion.
-
-During Checkpoint Challenge:
-
-- Pause only at planned safe points or after the run.
-- Ask a short observation or calculation question using actual recorded values.
-- Make the graph and relevant samples available as evidence.
-
-During Reflection:
-
-- Compare prediction with observation.
-- Highlight the exact world section and graph interval that support the explanation.
-- Explain the misconception if the answer is wrong.
-
-During Result:
-
-- Show success or a new-setup retry.
-- Do not reward merely reaching the end of the track.
-
-## 8. Level design
-
-### Level 1 — Uphill Climb and Crest
-
-Purpose: recognize decreasing speed and unequal distance in equal time.
-
-Use the large hill-course visual from the pack. Start with enough momentum for an unpowered measured climb. Place checkpoints at Bottom, Mid-Climb, and Crest.
-
-Before departure ask:
-
-Will the coaster’s speed increase, decrease, or remain constant while it climbs this unpowered hill?
-
-During the ride:
-
-- Record actual speed at all three checkpoints.
-- Make the equal-time ghost spacing visibly shrink.
-- Color the climb blue and the crest cyan.
-- Keep any powered launch or reset section outside the assessed interval and label it.
-
-After the crest ask:
-
-- Which checkpoint had the lowest speed?
-- Did equal one-second intervals cover equal or unequal distances?
-
-Success requires:
-
-- Correct speed-trend prediction or correction during evidence review.
-- Correct slowest checkpoint.
-- Correct classification as non-uniform speed.
-
-The completion popup explains the observed kinetic-to-potential-energy change, names resistance, shows the three measured readings, and highlights the falling graph segment.
-
-Create at least three slope-consistent variants. Suitable authoring targets include 8→4→2 m/s, 10→6→3 m/s, and 7→5→2.5 m/s, but the visible readings must come from the simulation. Tune initial conditions, grade, resistance, and checkpoint location until the actual values fall within the validated tolerance. Do not hard-code target labels as if they were measurements.
-
-### Level 2 — Downhill Speed Challenge
-
-Purpose: recognize increasing speed and calculate average tangential acceleration.
-
-Begin near a crest and descend through a clearly marked measurement gate. Use actual initial speed, final speed, and elapsed time from NumMotionRecorder.
-
-Before the descent ask the learner to select a rising, flat, or falling graph prediction.
-
-During the ride:
-
-- Widen the one-second ghost spacing.
-- Highlight the descent in orange-red.
-- Record the entry and exit samples.
-- Let the learner tag the interval with greatest speed increase.
-
-After the descent ask:
-
-- Did speed increase or decrease?
-- Which checkpoint was fastest?
-- What was average tangential acceleration over the marked interval?
-
-Calculate:
-
-a_avg = (v_final − v_initial) / elapsed time
-
-Generate distractors from common mistakes such as reversing initial and final speed, dividing speed by time, or omitting the subtraction. Never create an answer when elapsed time is zero.
-
-One canonical assessment may deliberately tune a validated run to 4→16 m/s in 4 s, whose answer is 3 m/s². Retry variants should use clean, independently validated data such as 3→15 m/s in 6 s or 5→17 m/s in 4 s. Compute the accepted answer from the recorded values, not from prose.
-
-Success requires the correct graph trend, correct fastest checkpoint, and correct acceleration answer.
-
-### Level 3 — Multiple Hills, Braking, and Direction Change
-
-Purpose: classify a complex speed profile and distinguish speed from velocity.
-
-Use a course containing:
-
-- An unpowered climb.
-- A crest.
-- A gravity-driven descent.
-- A visible brake or high-resistance zone.
-- A banked curve with a controlled near-constant 10 m/s segment.
-- A second hill or drop.
-
-Use the multi-level helix visual as the main environment for this lesson. Avoid loops and inversions for comfort. If the source layout includes a loop, keep it decorative or disabled.
-
-The causal profile should resemble:
-
-- Start near 8 m/s.
-- Slow on the climb.
-- Reach a low value near the crest.
-- Increase on the descent.
-- Reduce speed in a visibly marked brake zone.
-- Hold nearly constant speed through part of the turn.
-- Change again on a later hill.
-
-Do not create unexplained instantaneous jumps between the pictured 2, 18, 10, and 14 m/s examples. Any strong decrease must be explained by the visible brake zone, resistance, or a gradual climb.
-
-During the run:
-
-- Ask the player to classify completed graph intervals as rising, falling, or approximately flat.
-- Rotate the velocity arrow with the path tangent.
-- Mark direction-change samples separately from speed-change samples.
-- Fade passed world labels to reduce clutter.
-
-At the controlled-speed turn ask:
-
-The coaster stayed close to 10 m/s while its direction changed. Did its velocity change?
-
-Correct answer: Yes, because velocity includes direction.
-
-The journey summary must show:
-
-- Minimum speed and its checkpoint.
-- Maximum speed and its checkpoint.
-- Climbing and braking intervals.
-- Descending intervals.
-- Near-constant-speed interval.
-- Direction-change markers.
-- A short statement that the speed-time graph alone does not encode direction.
-
-Success requires correct interval classifications plus the speed-versus-velocity distinction.
-
-## 9. Adaptive failure and variant rules
-
-Every level needs at least three prevalidated NumLevelVariant assets. A variant is more than a different question order. It must alter visible or numerical evidence while preserving the same concept.
-
-Variants may change:
-
-- Starting speed.
-- Path-knot heights and slopes within a safe authored range.
-- Measurement start and end locations.
-- Checkpoint positions.
-- Turn direction or chosen helix segment.
-- Rolling resistance or drag within validated limits.
-- Brake-zone location and strength.
-- Accent color.
-- Marker placement.
-- Question values.
-- Distractor order.
-
-Do not randomize parameters freely at runtime. Use authored, tested combinations so a retry cannot stall, reverse the intended trend, or create ambiguous answers.
-
-NumVariantSelector must:
-
-- Track variant IDs used in the current session.
-- Select an unseen variant after a failed attempt.
-- Never immediately repeat the just-failed variant.
-- Reshuffle after all variants are used while excluding the most recent variant.
-- Persist enough state to avoid an immediate repeat after a scene reload.
-- Accept a deterministic seed in tests.
-
-A failed result must first show evidence and misconception-specific feedback. The retry button must read:
-
-TRY A NEW TRACK SETUP
-
-Then load a different variant.
-
-Examples of focused feedback:
-
-- The graph rises only when the numerical speed rises.
-- A turn can change velocity while speed remains constant.
-- Average acceleration uses the change in speed divided by elapsed time.
-
-After repeated errors, introduce only one scaffold at a time:
-
-1. Highlight the two relevant checkpoints.
-2. Animate one-second spacing.
-3. Show the Δv / Δt substitution.
-4. Reduce the number of answer choices.
-
-Do not lower the scientific objective.
-
-## 10. Final three-question assessment and routing
-
-After all three levels succeed, present exactly these three concepts, one question at a time, with answer order safely shuffled:
-
-1. A coaster slows from 8 m/s to 2 m/s while climbing. Is its motion uniform?
-   - Correct: No. Its speed changes.
-
-2. Speed changes from 4 m/s to 16 m/s in 4 seconds. What is the average acceleration?
-   - Correct: 3 m/s².
-
-3. A coaster turns while maintaining 10 m/s. Has its velocity changed?
-   - Correct: Yes. Its direction changed.
-
-Do not reveal the correct answer until the learner submits each response. After all three:
-
-- 3 correct: invoke the configurable next-topic transition.
-- 2 correct: restart from Level 2 using an unseen Level 2 variant.
-- 0 or 1 correct: restart from Level 1 using an unseen Level 1 variant.
-
-Expose nextTopicSceneName in NumGameConfig.
-
-If nextTopicSceneName is blank or absent from Build Settings:
-
-- Do not throw.
-- Show a completion panel.
-- Invoke a public completion event.
-- Record the 3/3 result.
-- Explain in the editor validation report that the next scene remains configurable.
-
-## 11. Motion architecture
-
-Use deterministic kinematic path following. Do not use uncontrolled Rigidbody gravity to move the assessed cart. The visual cart must stay on the authored centerline, and VR camera motion must remain smooth and reproducible.
-
-Represent the course using a NumTrackPath containing NumTrackKnot data and a NumArcLengthTable. Evaluate position, tangent, up vector, banking, curvature, and active track section by travelled distance.
-
-Arc-length parameterization is mandatory. Uniform progress through the raw spline parameter is not valid because it would make visual speed disagree with numerical speed.
-
-At a fixed simulation step, calculate:
-
-gravityAlongTrack = dot(Physics.gravity, pathTangent)
-
-resistance = rollingResistance + dragCoefficient × speed²
-
-longitudinalAcceleration =
-    gravityAlongTrack
-    + configuredDriveAcceleration
-    − configuredBrakeAcceleration
-    − resistance
-
-newSpeed = max(0, oldSpeed + longitudinalAcceleration × fixedDeltaTime)
-
-newDistance = oldDistance + newSpeed × fixedDeltaTime
-
-velocityVector = pathTangent × newSpeed
-
-Rules:
-
-- Drive acceleration is allowed only in a visibly labeled launch or lift section.
-- Brake acceleration is allowed only in a visibly labeled brake section.
-- Resistance opposes forward motion.
-- Prevent reverse movement in this lesson.
-- A safety minimum speed may be used only outside assessed intervals to avoid a stalled reset. Document it and do not display it as observed physics.
-- Do not secretly snap speed to educational target values.
-- Tune initial conditions and section parameters so actual results match a variant’s intended trend.
-- Pause the fixed-step educational clock when gameplay is paused.
-- Reset motion and recorder state through explicit methods; do not rely on scene reload alone.
-
-NumVelocityAnalyzer must separately report:
-
-- Speed increasing.
-- Speed decreasing.
-- Speed approximately constant.
-- Direction changing.
-- Velocity changing.
-
-Use configurable tolerances and require a minimum interval so sensor noise cannot flicker classifications.
-
-NumMotionRecorder must sample at 10 Hz from the simulation clock and record:
-
-- Time.
-- Distance along path.
-- World position.
-- Speed.
-- Longitudinal acceleration.
-- Velocity vector.
-- Path tangent.
-- Active section ID.
-- Variant ID.
-
-The graph, dashboard, checkpoint evidence, and assessment must use these samples.
-
-## 12. Imported course selection and normalization
-
-The coaster pack is a catalogue, and its node names are generic. Never infer semantics from names such as Cube.026 or Plane.337.
-
-Import the full hierarchy first. Preserve a generated full-catalog prefab for inspection. Create derived visual prefabs by top-level-node centroid and bounds with expected-count assertions.
-
-After applying the full GLB hierarchy and root transform, the verified source-world selections are:
-
-### Large hill course for Levels 1 and 2
-
-- Centroid X range: [247, 286)
-- Centroid Z range: [8, 45)
-- Expected top-level-node count: 23
-- Node indices:
-  731, 733, 735, 737, 739, 741, 743, 745, 747, 749, 751, 753, 755, 757, 759, 761, 765, 767, 769, 771, 773, 775, 777
-- Exclude node 763, which is a catalogue outlier.
-
-### Multi-level helix for Level 3
-
-- Centroid X range: [212, 250)
-- Centroid Z range: [48, 95)
-- Expected top-level-node count: 132
-- Node indices: every odd index from 201 through 463 inclusive
-
-### Vertical loop group
-
-- Centroid X range: [212, 247)
-- Centroid Z range: [8, 45)
-- Expected top-level-node count: 18
-- Node indices:
-  693, 695, 697, 699, 701, 703, 705, 707, 711, 713, 715, 717, 719, 721, 723, 725, 727, 729
-- Exclude node 709.
-- Do not use this loop in the assessed first-person ride.
-
-If an expected count fails:
-
-- Stop derived-prefab generation.
-- Log a precise validation error.
-- Keep the full-catalog prefab.
-- Do not silently choose visually unrelated pieces.
-
-Recenter each derived course under a neutral root. Keep imported mesh transforms intact beneath that root. Align an independent authored NumTrackPath to the visible rail using scene-view gizmos. Do not attempt to derive a reliable ride spline from generic mesh names.
-
-## 13. Required new folder structure
-
-Create this isolated structure:
-
-~~~text
-Assets/NonUniformMotionVR/
-├── Runtime/
-│   ├── Core/
-│   ├── Data/
-│   ├── Motion/
-│   ├── Track/
-│   ├── Gameplay/
-│   ├── Input/
-│   ├── XR/
-│   ├── UI/
-│   ├── Feedback/
-│   └── TeachingAndLearning.NonUniformMotionVR.Runtime.asmdef
-├── Editor/
-│   ├── Glb/
-│   ├── SceneBuilding/
-│   ├── Validation/
-│   └── TeachingAndLearning.NonUniformMotionVR.Editor.asmdef
-├── Tests/
-│   ├── EditMode/
-│   ├── PlayMode/
-│   ├── TeachingAndLearning.NonUniformMotionVR.EditModeTests.asmdef
-│   └── TeachingAndLearning.NonUniformMotionVR.PlayModeTests.asmdef
-├── Generated/
-│   ├── Meshes/
-│   ├── Materials/
-│   ├── Textures/
-│   └── Prefabs/
-├── Config/
-├── Prefabs/
-├── Materials/
-├── UI/
-└── Documentation/
-~~~
-
-Generated outputs may be replaced by the new topic’s own rebuild command. Hand-authored config and runtime files must not be placed in Generated.
-
-## 14. Required runtime source files
-
-Write each public type in its own new file. The following manifest is the minimum required set.
-
-### Core
-
-- NumAppBootstrap.cs  
-  Composition root. Validates references, detects XR availability, initializes services, selects the starting level and variant, and opens Introduction.
-
-- NumGameFlowController.cs  
-  Owns legal transitions among Boot, Introduction, Prediction, Ride, CheckpointPause, LevelFeedback, LevelComplete, FinalQuiz, and Transition.
-
-- NumGameState.cs  
-  Contains the state enum.
-
-- NumSessionProgress.cs  
-  Holds level number, active variant ID, used and failed variant IDs, prediction data, level results, scaffold level, and final score.
-
-- NumProgressRepository.cs  
-  Serializes only this lesson’s progress under a unique key and supports explicit reset.
-
-- NumSceneRouter.cs  
-  Applies final assessment routing and safely handles a missing next-topic scene.
-
-### Data and configuration
-
-- NumGameConfig.cs
-- NumPhysicsSettings.cs
-- NumLevelDefinition.cs
-- NumLevelVariant.cs
-- NumTrackSectionDefinition.cs
-- NumQuestionDefinition.cs
-- NumAnswerChoice.cs
-- NumMotionSample.cs
-- NumCheckpointResult.cs
-- NumLevelResult.cs
-
-Use ScriptableObjects for top-level authored config, physics settings, levels, and variants. Use serializable value types or sealed data classes for samples and results. Validate every asset in OnValidate without modifying unrelated assets.
-
-### Track and motion
-
-- NumTrackKnot.cs
-- NumTrackPath.cs
-- NumArcLengthTable.cs
-- NumLongitudinalMotionModel.cs
-- NumCoasterController.cs
-- NumVelocityAnalyzer.cs
-- NumMotionRecorder.cs
-- NumTrackCheckpoint.cs
-- NumTrackSectionSensor.cs
-- NumRideRigFollower.cs
-- NumEqualTimeMarkerPool.cs
-
-NumTrackPath must provide position, tangent, orientation, bank angle, and curvature by metres travelled. Draw editor gizmos for knots, tangent, banking, section bounds, checkpoint IDs, and direction.
-
-### Gameplay
-
-- NumLevelController.cs
-- NumUphillLevelController.cs
-- NumDownhillLevelController.cs
-- NumComplexRideLevelController.cs
-- NumVariantSelector.cs
-- NumPredictionTask.cs
-- NumAnswerEvaluator.cs
-- NumRetryController.cs
-- NumFinalAssessmentController.cs
-- NumQuestionFactory.cs
-
-Share reusable behavior in NumLevelController, but keep level-specific objectives and evidence logic in their separate controllers.
-
-### Input and XR
-
-- NumInputRouter.cs
-- NumXRInteractionBinder.cs
-- NumDesktopInteractionDriver.cs
-- NumRideHandle.cs
-- NumComfortController.cs
-- NumRecenterController.cs
-- NumInteractionCommand.cs
-
-Use a command abstraction so desktop and XR inputs call the same gameplay operations.
-
-### UI and teaching feedback
-
-- NumDashboardPresenter.cs
-- NumSpeedTimeGraph.cs
-- NumGraphMeshBuilder.cs
-- NumMotionArrowRenderer.cs
-- NumCheckpointLabelPresenter.cs
-- NumInstructionPresenter.cs
-- NumPredictionConsolePresenter.cs
-- NumLevelResultPopup.cs
-- NumFinalQuizPresenter.cs
-- NumFeedbackPresenter.cs
-- NumCreditsPresenter.cs
-- NumWorldBillboard.cs
-- NumPausePresenter.cs
-
-Use actual recorded values. World cards must not contain fixed speed strings.
-
-### Feedback
-
-- NumRideFeedback.cs
-- NumProceduralRideAudio.cs
-
-Synthesize simple wind, wheel, confirmation, and error tones only if helpful. Do not import audio. Expose mute and intensity settings.
-
-## 15. Required editor-only source files
-
-### Local GLB conversion
-
-- NumGlbDocument.cs
-- NumGlbReader.cs
-- NumGlbBufferReader.cs
-- NumGlbAccessorReader.cs
-- NumGlbMeshFactory.cs
-- NumGlbMaterialFactory.cs
-- NumGlbTextureFactory.cs
-- NumGlbPrefabBuilder.cs
-- NumGlbCourseExtractor.cs
-- NumGlbImportMenu.cs
-
-The converter must support the features used by the two verified files:
-
-- GLB 2.0 header and JSON/BIN chunks.
-- Node hierarchies.
-- Translation, rotation, scale, and 4×4 node matrices.
-- Embedded PNG and JPEG buffer-view images.
-- Indexed triangle primitives.
-- Accessor byte offsets.
-- Buffer-view byte offsets and byte strides.
-- Float POSITION, NORMAL, and UV0.
-- Optional tangent and vertex color handling for robustness.
-- Unsigned byte, unsigned short, and unsigned 32-bit indices.
-- UnityEngine.Rendering.IndexFormat.UInt32 when necessary.
-- glTF right-handed to Unity handedness conversion.
-- Correct triangle-winding and tangent conversion.
-- Missing-normal and tangent reconstruction.
-- PBR base color, metallic/roughness, emissive, alpha mode, alpha cutoff, and double-sided material settings.
-- URP/Lit material creation.
-- Texture color-space handling.
-- Mesh, texture, material, hierarchy, and prefab asset creation.
-
-The converter must:
-
-- Exist only in the new Editor assembly.
-- Run from an explicit menu.
-- Read only the two exact GLB paths.
-- Generate only below Assets/NonUniformMotionVR/Generated.
-- Never write to either GLB or .meta file.
-- Never claim all .glb files project-wide.
-- Never add MeshColliders to all decorative meshes.
-- Be repeatable without duplicating assets.
-- Preserve meaningful embedded attribution in the generated documentation.
-
-Expose:
-
-- Tools/Teaching & Learning/Non-Uniform Motion/1 Import Allowed GLBs
-- Tools/Teaching & Learning/Non-Uniform Motion/2 Build or Rebuild Scene
-- Tools/Teaching & Learning/Non-Uniform Motion/3 Validate Content
-
-### Scene building and validation
-
-Create:
-
-- NumSceneBuilder.cs
-- NumConfigAssetBuilder.cs
-- NumMaterialLibraryBuilder.cs
-- NumTrackAuthoringWindow.cs
-- NumContentValidator.cs
-- NumValidationReportWriter.cs
-
-NumSceneBuilder must be idempotent. It may replace only the clearly named NonUniformMotionVR_Root generated root. It must:
-
-- Use Undo for editor changes.
-- Preserve the scene asset and its GUID.
-- Configure the existing Main Camera and Directional Light rather than leaving duplicates.
-- Avoid duplicate AudioListeners.
-- Avoid duplicate EventSystems.
-- Save only Assets/Scenes/Non_Unifrom_Motion.unity.
-- Never open and save unrelated scenes.
-
-## 16. Required scene hierarchy
-
-Build this hierarchy in the exact scene:
-
-~~~text
-NonUniformMotionVR_Root
-├── Systems
-│   ├── NUM_AppBootstrap
-│   ├── NUM_GameFlow
-│   ├── NUM_InputRouter
-│   ├── NUM_VariantSelector
-│   ├── NUM_MotionRecorder
-│   └── NUM_RideFeedback
-├── Player
-│   ├── XR Origin
-│   │   ├── Camera Offset
-│   │   │   └── Main Camera
-│   │   ├── Left Controller
-│   │   └── Right Controller
-│   └── Desktop Preview Rig
-├── Coaster
-│   ├── CartRoot
-│   │   ├── CartVisual
-│   │   ├── SeatAnchor
-│   │   ├── LeftSafetyHandle
-│   │   ├── RightSafetyHandle
-│   │   ├── DashboardCanvas
-│   │   └── DirectionArrow
-│   └── MotionController
-├── LevelRoots
-│   ├── Level1_Uphill
-│   ├── Level2_Downhill
-│   └── Level3_ComplexRide
-├── Environment
-│   ├── ImportedTrackVisual
-│   ├── ProceduralTerrain
-│   ├── Mountains
-│   ├── Water
-│   ├── Trees
-│   ├── Bridges
-│   └── Tunnels
-├── WorldUI
-│   ├── TitleBoard
-│   ├── InstructionsBoard
-│   ├── SpeedTimeGraphBoard
-│   ├── ObjectiveBoard
-│   ├── PredictionConsole
-│   ├── LevelResultPopup
-│   ├── FinalQuizPanel
-│   └── CreditsPanel
-└── Lighting
-~~~
-
-Use one active level root at a time. Place the inactive layouts out of view or disable them. Reuse the same cart, systems, and UI across levels.
-
-## 17. Visual construction specification
-
-Create a bright, friendly, low-poly mountain-valley scene matching the references:
-
-- Saturated blue sky.
-- Soft white clouds made from simple generated forms.
-- Angular tan, mauve, and blue-gray mountains.
-- Layered evergreen trees.
-- Blue river or lake below the track.
-- Dark structural supports.
-- Wooden railings and signs.
-- Tunnel mouths.
-- Red steel rails.
-- A red coaster cart as the hero foreground.
-- Warm sunlight and soft shadows.
-
-Use the pack GLB as the primary track/support visual and the cart GLB as the hero cart. Preserve the full cart hierarchy as one generated prefab. If a train is needed, duplicate the whole cart prefab as children of a shared visual root; do not assume wheels are separately animated.
-
-The cart’s inspected raw bounds are centered at approximately (0.5, 0.4375, 0.5), with its three-metre length along local Z. Wrap the imported hierarchy below CartVisual, initially offset the visual by approximately (−0.5, −0.4375, −0.5), then fine-tune wheel-to-rail height in the scene. Move and orient a clean parent whose forward axis follows the path tangent. Do not add individual physics bodies or colliders to the cart’s 122 mesh children; use one simple wrapper trigger or collider where interaction requires it.
-
-Use Unity primitives and procedural low-poly meshes to build missing terrain, water, trees, sign frames, clouds, arrows, and simple tunnel surrounds. Reuse a small generated material palette. Do not import textures.
-
-World boards:
-
-- Dark navy face.
-- Thick warm-brown beveled frame.
-- White body copy.
-- Yellow headings.
-- Blue/cyan numerical accents.
-- Large, legible text.
-- Located outside the centerline so they do not block the track.
-
-Title board:
-
-- Blue square badge: 6.
-- Main title: NON-UNIFORM MOTION
-- Yellow subtitle: ROLLER COASTER RIDE
-- Short line: Experience changing speed along hills and changing velocity through turns.
-
-Instruction board:
-
-1. Predict how speed will change.
-2. Watch the live speed and graph.
-3. Use the evidence to explain non-uniform motion.
-
-Graph board:
-
-- White axes.
-- Speed (m/s) vertical label.
-- Time (s) horizontal label.
-- Subtle grid.
-- Thick yellow trace.
-- Checkpoint dots.
-- Highlighted active interval.
-- Auto-selected maximum that remains fixed for one attempt.
-- No graph animation independent of recorded samples.
-
-Track markers:
-
-- Blue: climbing and slowing.
-- Cyan: crest and lowest speed.
-- Orange-red: downhill and speeding up.
-- Green: controlled curve.
-- Purple: later hill or mixed change.
-- Place a small anchor dot at the measured checkpoint.
-- Make the arrow hug the path.
-- Populate the number after the checkpoint is sampled.
-- Fade already passed cards to roughly 35 percent opacity.
-
-Use bloom sparingly on track arrows and dashboard numbers. Keep it comfortable and readable in a headset.
-
-## 18. First-person VR rig and comfort
-
-The intended experience is seated and forward-facing.
-
-Anchor XR Origin to SeatAnchor through NumRideRigFollower while preserving headset local tracking. Never write directly to the tracked Main Camera local transform every frame.
-
-Inputs:
-
-- Trigger: press world-space buttons and choose answers.
-- Grip: hold safety handles.
-- Primary button: start or confirm.
-- Secondary button: pause or open comfort settings.
-- Moderate haptic pulse: checkpoint crossing.
-- Continuous haptics: disabled by default.
-
-Desktop fallback:
-
-- Mouse: aim.
-- Left click: select.
-- 1, 2, 3: answer choices.
-- Space: start or confirm.
-- P: pause.
-- R: recenter.
-- G: toggle the large graph.
-
-Comfort requirements:
-
-- No free locomotion during the ride.
-- No loops or inversions in the assessed first-person route.
-- No camera shake.
-- No sudden camera yaw, roll, or snapping.
-- Keep the dashboard and cart frame visible as a stable reference.
-- Smooth visual banking and cap it independently from raw imported geometry.
-- Add configurable horizon stabilization.
-- Add a dynamic peripheral vignette based on acceleration, with Off, Low, Medium, and High.
-- Fade to black before resets or variant relocation.
-- Add seated recenter.
-- Pause motion and graph sampling together.
-- Provide reduced-speed comfort mode that scales the entire scientifically consistent run in time while preserving trends and recalculating displayed values; never show one speed while moving at another.
-- Provide audio and haptic intensity controls.
-- Emergency stop must ease motion to zero and exit the assessment attempt safely.
-
-Do not make grip strength, haptics, sound, rapid head movement, or color recognition alone necessary for success. Pair colors with words and icons.
-
-## 19. UI behavior and legibility
-
-Use world-space canvases sized in metres. Check readability in headset, not only the Game view.
-
-The cockpit dashboard displays:
-
-- CURRENT SPEED
-- Speed in m/s
-- Longitudinal acceleration in m/s²
-- Current section name
-- Compact direction arrow
-- Compact graph toggle
-
-The large graph board may be shown or hidden. Keep it several metres ahead and off-center. During questions, bring a duplicate evidence panel to a comfortable reading distance rather than forcing the user to look sharply upward.
-
-The level-complete popup must pause ride motion and include:
-
-- LEVEL COMPLETE
-- Concept learned
-- Relevant measured values
-- Minimum and maximum speed
-- Highlighted graph interval
-- Correct reasoning
-- NEXT LEVEL button
-- REPLAY WITH NEW SETUP button
-
-The failure popup must include:
-
-- LET’S USE THE EVIDENCE
-- The submitted answer
-- The measured evidence
-- One misconception-specific explanation
-- Optional scaffold
-- TRY A NEW TRACK SETUP button
-
-The final quiz panel must show one of three, progress such as Question 2 of 3, answer choices, submission feedback, and the final routing result.
-
-## 20. Build sequence
-
-Follow these steps in order. Do not skip validation gates.
-
-### Phase 1 — protect the project
-
-1. Record the current hashes of the two GLBs, their .meta files, Packages/manifest.json, Packages/packages-lock.json, and all pre-existing .cs files.
-2. Confirm the exact scene path and scene GUID.
-3. Create the isolated folder and assembly definitions.
-4. Do not modify any prior implementation.
-
-### Phase 2 — write and test the local GLB converter
-
-1. Implement all NumGlb editor classes.
-2. Unit-test binary chunk parsing, accessor stride and offsets, matrices, handedness, triangle winding, and 32-bit indices.
-3. Convert only the two permitted GLBs.
-4. Generate meshes, textures, materials, and full prefabs below Generated.
-5. Generate ThirdPartyAttribution.md from embedded metadata.
-6. Run a prefab integrity check for missing meshes, materials, and textures.
-
-### Phase 3 — extract the permitted course visuals
-
-1. Instantiate the full pack prefab in a temporary preview context.
-2. Apply the verified centroid/bounds filters.
-3. Assert expected top-level-node counts.
-4. Create derived hill and helix visual prefabs.
-5. Recenter each under a neutral root without altering child geometry.
-6. Keep the loop out of the assessed ride.
-
-### Phase 4 — implement path and physics foundations
-
-1. Implement NumTrackPath and arc-length lookup.
-2. Author path knots over the visible rail with gizmos.
-3. Implement fixed-step longitudinal motion.
-4. Implement active section lookup, drive/brake zones, resistance, and safe reset.
-5. Implement the recorder and velocity analyzer.
-6. Prove numerical distance, path position, dashboard, and graph use the same state.
-
-### Phase 5 — create level data and validate variants
-
-1. Create a global NumGameConfig and NumPhysicsSettings.
-2. Create three NumLevelDefinition assets.
-3. Create at least three variants per level.
-4. Simulate each variant in an editor validation pass before marking it valid.
-5. Reject a variant if the cart stalls in an assessed section, crosses a path end, reverses a required trend, exceeds comfort thresholds, or produces ambiguous checkpoint ordering.
-6. Save expected trend metadata and tolerances with the validated variant.
-
-### Phase 6 — implement game flow and adaptive retry
-
-1. Implement the state machine and legal transitions.
-2. Implement prediction, checkpoint challenge, reflection, completion, failure, and final quiz.
-3. Implement non-repeating variant selection.
-4. Implement scaffold progression.
-5. Implement the final 3/2/0–1 routing exactly.
-
-### Phase 7 — assemble XR and desktop input
-
-1. Configure XRI and OpenXR components already installed.
-2. Reparent the existing Main Camera into the XR rig.
-3. Add controller ray interaction for UI.
-4. Add safety-handle interaction.
-5. Implement the command abstraction.
-6. Implement desktop fallback without an XR device.
-7. Verify that neither input mode can alter assessed speed.
-
-### Phase 8 — build the environment and cockpit
-
-1. Place the hill course and helix.
-2. Place the generated cart.
-3. Align path knots to the visible rails.
-4. Construct terrain, water, mountains, trees, bridges, and tunnels from allowed/generated content.
-5. Build the cart dashboard and handles.
-6. Add stable white low-poly hand visuals if controller-hand art is not supplied.
-7. Add lighting and inexpensive environmental polish.
-
-### Phase 9 — build teaching UI
-
-1. Build title, instructions, objective, graph, prediction, result, final quiz, pause, comfort, and credits boards.
-2. Build colored path arrows and checkpoint cards.
-3. Bind all values to live data.
-4. Add graph toggling and interval highlighting.
-5. Add equal-time ghost markers.
-
-### Phase 10 — comfort and feedback
-
-1. Add horizon stabilization, capped banking, vignette, fades, recenter, emergency stop, and reduced-speed mode.
-2. Add restrained particles, haptics, and optional procedural audio.
-3. Test seated eye heights and controller reach.
-
-### Phase 11 — scene build
-
-1. Run the idempotent scene builder.
-2. Verify the required hierarchy.
-3. Verify exactly one active Main Camera, AudioListener, EventSystem, XR Origin, and app bootstrap.
-4. Save only Assets/Scenes/Non_Unifrom_Motion.unity.
-
-### Phase 12 — tests and final audit
-
-1. Run EditMode tests.
-2. Run PlayMode tests.
-3. Run content validation.
-4. Recompute protected-file hashes.
-5. Prove no existing .cs, source GLB, .meta, or package file changed.
-6. Write a final validation report below Assets/NonUniformMotionVR/Documentation.
-
-## 21. Required automated tests
-
-### EditMode
-
-Test at minimum:
-
-- GLB header and chunk validation.
-- Accessor offset and stride handling.
-- 32-bit index preservation.
-- Matrix/TRS hierarchy conversion.
-- Handedness and winding conversion.
-- Course extraction expected counts.
-- Arc-length table monotonicity.
-- Arc-length endpoints.
-- Distance-to-parameter accuracy.
-- Uphill tangent producing negative gravity component.
-- Downhill tangent producing positive gravity component.
-- Resistance opposing motion.
-- Fixed-step repeatability.
-- Average acceleration and zero-time guard.
-- Speed increase/decrease/constant classification.
-- Velocity direction-change detection at constant speed.
-- Graph coordinate mapping.
-- Graph bounds and checkpoint markers.
-- Variant non-repetition after failure.
-- Variant exhaustion and reshuffle.
-- Deterministic seeded selection.
-- Final routing for scores 0, 1, 2, and 3.
-- Legal and illegal state-machine transitions.
-- Attribution document generation.
-
-### PlayMode
-
-Test at minimum:
-
-- Cart remains on the authored path.
-- Visual displacement agrees with integrated speed.
-- XR Origin follows SeatAnchor while local head tracking remains intact.
-- Dashboard speed equals the current motion sample.
-- Graph point equals the recorded sample.
-- Checkpoint card equals the checkpoint sample.
-- Pause produces no ride-time or graph samples.
-- Level 1 success and failure paths.
-- Level 2 success and failure paths.
-- Level 3 success and failure paths.
-- Failed retry changes variant ID.
-- Level popup pauses motion.
-- Desktop and XR commands reach the same game-flow methods.
-- Inputs cannot override assessed speed.
-- Final quiz returns the correct destination for all scores.
-- Missing next-topic scene is handled safely.
-- Only one AudioListener exists.
-- Only one EventSystem exists.
-- Desktop mode works without a headset.
-- No serialized reference is missing.
-- Scene dependencies are limited to installed packages, the two allowed GLBs through generated outputs, and Assets/NonUniformMotionVR.
-
-Do not write superficial tests that merely mirror a getter. Test the scientific and integration contracts.
-
-## 22. Performance requirements
-
-- Target stable VR frame pacing, preferably 72 FPS on the intended headset.
-- Use single-pass instanced rendering where supported.
-- Pool graph points, path arrows, ghost markers, and checkpoint effects.
-- Reuse a small material library.
-- Use inexpensive or baked lighting.
-- Disable distant shadows.
-- Avoid MeshColliders on decorative meshes.
-- Use simple colliders only where hands or UI require interaction.
-- Keep the 2048 palette texture shared.
-- Do not instantiate graph UI objects for every 10 Hz sample; build or update a bounded mesh.
-- Downsample old graph samples if a run exceeds the planned duration while preserving checkpoint points and extrema.
-- Combine static geometry only after path alignment and validation.
-
-## 23. Validation menu output
-
-The Validate Content command must produce a readable report that includes:
-
-- Unity and package versions detected.
-- Exact scene path and GUID.
-- Source GLB hashes before and after.
-- Protected existing-code hash comparison.
-- Generated file list.
-- Course extraction counts.
-- Missing-reference check.
-- Variant simulation results and measured checkpoint ranges.
-- Graph-to-motion consistency result.
-- State-machine and final-routing result.
-- XR and desktop binding presence.
-- Active camera, listener, and EventSystem counts.
-- Dependency audit.
-- EditMode and PlayMode test results.
-- Remaining headset-only checks.
-- Attribution status.
-
-Treat warnings that undermine science, isolation, or buildability as failures.
-
-## 24. Definition of done
-
-The work is complete only when all of these are true:
-
-- The exact requested scene opens without missing scripts.
-- New code compiles without errors or warnings introduced by this feature.
-- The two permitted GLBs are converted by the new isolated editor workflow.
-- The original GLBs and .meta files remain byte-identical.
-- No pre-existing .cs file changed.
-- No package file changed.
-- Only permitted art and generated content are referenced.
-- The player sees the intended first-person red-cart composition.
-- Uphill speed decreases in every Level 1 variant.
-- Downhill speed increases in every Level 2 variant.
-- Level 2 computes average acceleration from actual samples.
-- Level 3 contains a near-constant-speed curve where velocity direction changes.
-- Equal-time markers visibly demonstrate changing speed.
-- Cart movement, dashboard, graph, checkpoint labels, scoring, and feedback agree numerically.
-- Every failure launches a different validated variant.
-- Every successful level shows a level-complete popup.
-- The final assessment contains exactly three questions.
-- A score of 3 routes to the configured next topic or safe completion fallback.
-- A score of 2 restarts Level 2 with a new variant.
-- A score of 0 or 1 restarts Level 1 with a new variant.
-- XR and desktop controls both work.
-- VR comfort settings and emergency stop work.
-- Credits and ThirdPartyAttribution.md include both embedded model attributions.
-- Required tests pass.
-- The final validation report is saved.
-
-## 25. Required implementation response
-
-When implementation is finished, report:
-
-1. The final behavior in plain language.
-2. Every created file grouped by Runtime, Editor, Tests, Generated, Config, Prefabs, UI, and Documentation.
-3. The exact changes made to Assets/Scenes/Non_Unifrom_Motion.unity.
-4. The variant table with measured trends for all variants.
-5. EditMode and PlayMode test results.
-6. The content-validation result.
-7. Source and protected-file hash comparison.
-8. Remaining checks that require the actual target headset.
-9. The configured next-topic scene or the safe fallback behavior.
-
-Do not claim completion if compilation, tests, scene save, or validation was not actually run. State any genuine blocker precisely and leave the project in a compiling, reviewable state.
+  SkyBridge/ (use if feature root is already occupied; all paths below relative to chosen feature root)
+  Scripts/Runtime/{Core,Data,Motion,Gameplay,Input,UI,Replay,Audio}
+  Scripts/XR/
+  Scripts/Editor/
+  Assemblies/ (or colocated asmdefs at script folder roots)
+  Input/SkyBridge.inputactions
+  Data/{Levels,Variants,Questions,Settings}
+  Prefabs/{Environment,Bridge,UI,XR}
+  ThirdParty/{Kenney,Quaternius,ASSET_PROVENANCE.md}
+  Generated/{Meshes,Materials,Prefabs,ImportReports}
+  Tests/{EditMode,PlayMode}
+  Tools/ (scripts/manifest; store archive cache outside Unity Assets)
+```
+
+Feature-owned runtime, XR, editor, EditMode-test and PlayMode-test assembly definitions. Put asmdefs at boundaries so nested scripts compile into the intended assemblies; don't create an empty Assemblies folder with no applicable scripts. Core has no XR dependency. Guard optional XR adapters using installed package/version defines without substituting desktop for the required VR experience. Editor and test assemblies are not part of the player build.
+
+## 13. Implementation architecture and required separate scripts
+
+Create each named file with complete compile-ready implementation or document an equivalent clean separation. Do not return empty stubs. Keep dependencies explicit via serialized SceneBindings, prefab references and ScriptableObjects. Runtime logic must not depend on UnityEditor. No scene-object searches, string-based discovery, or use of other lesson managers. Avoid recurring allocations while traversing.
+
+| Script file | Responsibility |
+|---|---|
+| `SkyBridgeMath.cs` | Pure interval length, cumulative position, average speed, numeric comparison and input validation. |
+| `SkyBridgeSegmentData.cs` | Immutable/runtime segment snapshot: index, speed, dt, length, cumulative endpoints and initial repair state. |
+| `SkyBridgeVariantDefinition.cs` | ScriptableObject variant ID, span data, initial existing indices, decoration palette. |
+| `SkyBridgeLevelDefinition.cs` | Level target distance/time/fix count, learning text and variant references. |
+| `SkyBridgeSettings.cs` | Tolerances, accessibility, replay/comfort defaults, next-topic config. |
+| `SkyBridgeVariantValidator.cs` | Rejects invalid totals, count, lengths, durations, speed limits, uniform-only patterns or duplicate IDs. |
+| `SkyBridgeVariantDeck.cs` | Unseen-first variant selection with no immediate repeats. |
+| `SkyBridgeSimulationClock.cs` | Authoritative paused/resumed logical clock; deterministic logical stepping. |
+| `ISkyBridgeClock.cs` | Clock contract; fake clock for tests. |
+| `SkyBridgeManualClock.cs` | Deterministic injectable clock. |
+| `SkyBridgeMotionModel.cs` | Analytical piecewise-linear position and interval boundary sampling. |
+| `SkyBridgeGuidedTraversal.cs` | Controller-initiated crossing, route reference body, XR Origin position integration, exact endpoint. |
+| `SkyBridgeGameState.cs` | Explicit state enum and transition policy. |
+| `SkyBridgeGameFlow.cs` | Sole owner of progression, failure, retries, completion and quiz transitions. |
+| `SkyBridgeSessionProgress.cs` | Attempts, life slots, completion, variants seen, evidence and settings. |
+| `SkyBridgeLevelDirector.cs` | Applies validated data, resets scene pools, exposes current segment. |
+| `SkyBridgeSceneBindings.cs` | All serialized systems/prefab/UI/scene dependencies. |
+| `SkyBridgeBootstrap.cs` | Validates scene/data and safely initializes active mode. |
+| `SkyBridgeRouteBuilder.cs` | Creates/updates span meshes, anchors, gap outlines and collider sizes from data. |
+| `SkyBridgeSpanView.cs` | Individual deck visual and collider state, initially missing/assembled/collapsing. |
+| `SkyBridgeSpanPool.cs` | Reuses six spans and marker sets; allocation-free during crossing. |
+| `SkyBridgeRepairController.cs` | Current repair request, numeric submission and one-shot evaluation. |
+| `SkyBridgeRepairResult.cs` | Immutable result, selected value, required value, error, variant/attempt IDs. |
+| `SkyBridgeCollapseController.cs` | All-span collapse presentation, collider shutdown, fragment pool and reset. |
+| `SkyBridgeFragmentPool.cs` | Preallocated, bounded visual-only debris rigidbodies or scripted animation. |
+| `SkyBridgeLifeController.cs` | Two locked/earned/spent/unavailable slots; atomic earn/spend rules. |
+| `SkyBridgeQuestionDefinition.cs` | ScriptableObject question with answer IDs, distractors and feedback. |
+| `SkyBridgeRecoveryQuestionController.cs` | Unique life question selection, evaluation and state transitions. |
+| `SkyBridgeFinalQuizController.cs` | Exactly three final questions and answer gating. |
+| `SkyBridgeAssessmentRouter.cs` | Pure routing by score; 3/2/0–1. |
+| `SkyBridgeNextTopicRouter.cs` | Serialized event and validated optional scene load. |
+| `ISkyBridgeInputSource.cs` | Semantic input contract (select, confirm, pause, keypad, cross). |
+| `SkyBridgeInputRouter.cs` | Shared semantic actions and UI gating. |
+| `SkyBridgeXRInputSource.cs` | XRI/OpenXR controller action adapter. |
+| `SkyBridgeXRModeSelector.cs` | Valid HMD/controller detection and optional desktop testing mode. |
+| `SkyBridgeDesktopInputSource.cs` | Mouse/keyboard testing controls. |
+| `SkyBridgeComfortController.cs` | Vignette, fade, comfort modes, safe respawn, unforced HMD pose. |
+| `SkyBridgeHaptics.cs` | Short optional controller pulses, capability checks. |
+| `SkyBridgeKeypad.cs` | Numeric buffer, decimal separator, delete/clear and one-shot submit. |
+| `SkyBridgeFormulaPopup.cs` | Displays current givens, formula and empty numeric field. |
+| `SkyBridgeHUD.cs` | Level, motion time, target, progress and heart states. |
+| `SkyBridgeBriefingView.cs` | Objective and Start/Earn Life actions. |
+| `SkyBridgeIntervalRecorder.cs` | Authoritative checkpoint/interval samples from model. |
+| `SkyBridgeEvidenceView.cs` | Recorded time-distance table/markers and equal-distance comparison. |
+| `SkyBridgeReplayController.cs` | Optional continuous replay or stationary ghost, no changes to score or life. |
+| `SkyBridgeFailureView.cs` | Error reason, substitution and retry/life actions. |
+| `SkyBridgeLifeView.cs` | Clear locked/earned/spent/unavailable heart UI. |
+| `SkyBridgeQuestionView.cs` | Neutral concept answer options, feedback after submit. |
+| `SkyBridgeLevelCompleteView.cs` | Blocking level summary, replay and next. |
+| `SkyBridgeQuizView.cs` | Final assessment, submission and result. |
+| `SkyBridgePauseView.cs` | Pause, resume, comfort/settings and controlled restart. |
+| `SkyBridgeAudio.cs` | Optional CC0 audio and silent fallback. |
+
+Editor-only scripts:
+
+| Script | Responsibility |
+|---|---|
+| `SkyBridgeAssetCatalog.cs` | Reads import provenance and identifies curated models/audio/sprites. |
+| `SkyBridgeMaterialFactory.cs` | New shared URP materials, no edits to original source. |
+| `SkyBridgeMeshFactory.cs` | Procedural island, straight span/deck, portal and safety geometry. |
+| `SkyBridgePrefabFactory.cs` | Builds normalized wrappers and reusable UI/bridge/controller prefabs. |
+| `SkyBridgeDataFactory.cs` | Creates 3 level assets, 12 variants, recovery bank, exactly 3 final questions. |
+| `SkyBridgeEnvironmentBuilder.cs` | Composes simple open sky landscape using downloaded and procedural art. |
+| `SkyBridgeXRBuilder.cs` | Builds feature-owned XR rig, action asset and world UI with installed package APIs. |
+| `SkyBridgeSceneBuilder.cs` | Idempotent assembly of only the new SkyBridge root in exact target scene. |
+| `SkyBridgeDependencyAudit.cs` | Verifies feature isolation and allowed package/source dependencies. |
+| `SkyBridgeProjectValidator.cs` | Checks scene, wiring, data, XR, cameras, UI, geometry and build readiness. |
+
+### State machine (only GameFlow changes state)
+
+```text
+Boot → Intro → LevelBriefing
+LevelBriefing ↔ OptionalLifeQuestion
+LevelBriefing → AtCheckpoint
+AtCheckpoint → RepairInput (missing) or ReadyToCross (existing)
+RepairInput → Building (correct) or Collapse (wrong)
+Building → ReadyToCross
+ReadyToCross → Traversing → IntervalEvidence → AtCheckpoint
+IntervalEvidence (last span) → LevelComplete
+Collapse → SafeRespawn → FailureFeedback
+FailureFeedback → RecoveryQuestion or SpendLife or LevelFailed
+RecoveryQuestion → FailureFeedback (earned or unavailable slot)
+SpendLife → VariantReset → LevelBriefing
+LevelFailed → RestartLevel → VariantReset → LevelBriefing
+LevelComplete ↔ ReplayEvidence
+LevelComplete → LevelBriefing (next) or FinalQuiz (after L3)
+FinalQuiz → QuizResult → TopicComplete or Remediation → LevelBriefing
+```
+
+Pause is an orthogonal feature state that remembers the prior state; do not globally set `Time.timeScale`. UI remains usable. Input routing is state-based: prevent movement during numeric entry, prevent keypad presses during crossing, ignore duplicate confirms during builds, disallow life spending outside failure recovery. Unsubscribe event handlers symmetrically. Treat attempt ID and failure guard as authoritative to prevent stale events on retries.
+
+## 14. XR rig, locomotion and comfort (mandatory)
+
+Implement actual first-person headset play. The original references show a person at the front of the bridge; maintain that framing at each gap and keep the path straight into the distance. Never attach a follow camera to a separate robot. Do not move the player's real body or require walking to a physical edge.
+
+- Reuse the existing Main Camera if appropriate as a child of XR Origin camera offset. Set tracked pose driver / input action tracking using installed XRI/OpenXR APIs. Maintain natural head pose and hand motion in local tracking space. Set camera clipping planes and height calibration for seated and standing (comfortable nominal eye height around 1.5–1.7 m). Do not force head height if physical tracking provides it.
+- Controller interaction must work with both hands, no dependence on a mouse, keyboard, external controller models, touchscreen or physical hand tracking. Bind supported OpenXR profiles in the installed project (e.g. Touch Controller, Index, simple controller where supported; confirm device-specific bindings). Feature-owned actions, ray and controller feedback. Provide a visible start, pause, cross, build, and keypad button even if a hardware menu/primary button is unavailable.
+- **Default guided crossing:** user confirms Cross with controller; translated XR Origin follows analytical reference body horizontally at prescribed speed. No camera rotation, bob, shakes, forced head motion, rail turns, sudden view pitch, or physics-based player velocity. Use a forward comfort vignette while moving. Segment transitions and clock behavior are documented in §4. User may stop via Pause (feature time freezes). Keep option to reduce or disable haptics.
+- **Comfort alternative:** fade/teleport between validated endpoints on the same straight path while a stationary viewpoint or small route marker visibly animates the exact motion interval. Keep controller interaction and model time correct; clearly label comfort presentation as not continuous physical locomotion. Do not change distance or speed to accommodate comfort. Give users a choice before starting and during safe pauses. Do not claim a teleport demonstrates continuous player walking.
+- **Collapse:** visually destroy the bridge, with warning and short falling illusion. Default comfort mode uses a vignette/fade and stationary-view falling debris, then respawns in a safe location (no actual accelerated HMD camera fall). Optional brief downward XR Origin movement may be offered only with explicit opt-in, gentle bounded effect, fade and no forced rotation. Always permit skip and immediate fade. Never show the concept quiz during the fall. A failed calculation counts once whether fall presentation is skipped or shown.
+- Limit tracking displacement for gameplay using a route-reference anchor and safety volume. Warn and pause if physical head moves beyond the comfortable safe region; do not move the camera to compensate for real head movement. Ignore tracked head motion in scientific calculations.
+- Use world-space canvas with XR-compatible raycasting/input module, physically sized and comfortably placed 1.5–2.5 m away, controller rays visible while UI is open, large readable buttons and high contrast. Keep one EventSystem. Test both seated and standing on real hardware if accessible.
+- Desktop fallback: mouse point/click, numeric keyboard, Backspace, Enter, Escape/P; `Cross` can be clicked; same flow and evidence. Desktop is not the final intended experience. If XR hardware unavailable, report precisely what was tested and what remains unverified. Never mark VR hardware acceptance passed based only on desktop or mocked input.
+
+## 15. UI design, asset construction and level art direction
+
+Use a simple sky world with a few floating grass-topped rocks, a soft blue sky gradient, sparse low-poly clouds, 2–3 decorative waterfalls, small trees, crystals, lanterns and an arch/portal. No giant procedural open-world terrain, moving weather, unrelated exploration, enemies, or vehicles. Background islands are decorative, not reachable. All three levels reuse scenery and materials with distance/length and accent changes. Avoid bright overlapping emissive panels that hide the gap. Keep realistic relative bridge scale: width about 1.8–2.2 m, deck thickness 0.15–0.25 m; all longitudinal extents driven by data. Use guardrail decoration along completed sections where it doesn't occlude the view; do not create invisible rails over missing sections. Do not use floating platforms positioned sideways or stair-height steps in measured lane. Use a visible open drop under the deck, not a flat painted plane.
+
+Persistent HUD, minimal and never revealing future answers:
+
+```text
+SKY BRIDGE  |  NON-UNIFORM MOTION
+LEVEL 2       Target: 20 m / 15 s       Fixes: 1/4
+Motion time: 5.0 / 15 s     Distance: 7.5 / 20 m (example after first fix)
+Recovery lives: [earned/locked/spent icons]  Pause
+```
+
+All readings in example are illustrative states; actual values come from current variant. Distinguish total motion time, elapsed motion time and repair popup status. Display `Paused for repair` when necessary. The current gap marker says `Fix 2 of 4`, not the correct length. Show formula input as a single panel:
+
+```text
+BUILD MISSING LINK 2
+Average speed = 1 m/s
+Crossing time = 2.5 s
+Distance = speed × time
+[       ] m
+[7][8][9]  [4][5][6]  [1][2][3]  [0][.][⌫]
+[CLEAR]        [BUILD LINK]
+```
+
+Do not prefill the substitution result. On valid answer, dismiss popup, assemble bridge, green check plus text, optional gentle haptic and sound. Wrong answer: red warning and text plus collapse (not color alone). Use TextMeshPro, 9-sliced UI sprites or generated panel material, large typography, accessible controller hit areas and no blinking warnings. Numeric inputs must remain fully controllable using rays. Build UI in actual uGUI/TMP canvas, never flattened screenshots. Use clear disabled states and visible unit labels.
+
+Evidence panel: each completed interval has a horizontal bar whose length matches actual distance, a duration label and time endpoint. Use a common scale and compare across intervals. No graph-plotting tasks; subsequent curriculum already teaches graphs. For equal-distance comparison, show two short equal-length strips with different time labels. `LEVEL COMPLETE` blocks traversal; one Next and optional Replay. At life checkpoint show one question and three choices. On correct concept response `Life secured` plus one glowing heart. On failure reason show entered and correct value and substitution. Final quiz has three separate questions, no timer pressure.
+
+### Performance and optimization
+
+Target a stable native headset refresh rate (at least 72 FPS on an intended standalone headset supporting it), verify on target hardware rather than declaring success. URP with single-pass instanced/multiview where supported, baked/simple lighting, one main directional light, modest shadow distance and no expensive post-processing. Use low-poly art, shared materials, GPU instancing when supported, simple particles, no expensive translucent waterfall meshes. Pool bridge and debris views, cap collapse fragments (e.g. 36–48), disable inactive physics and avoid per-frame allocations/UI rebuilds. Use capped texture sizes for distant decor, static batching where suitable and profiling on hardware. Maintain readable text at headset resolution. Do not modify shared quality settings silently; document recommended headset settings if necessary.
+
+## 16. Build sequence — execute in this order
+
+1. **Audit and protect:** verify project root, actual package versions and target scene; hash existing scripts and relevant assets, backup target scene; identify existing feature paths and boundaries. Confirm XR is installed/configured; report any missing dependencies or settings requiring manual approval. Create only new feature files and assemblies.
+2. **Acquire web assets:** execute the allowlisted downloader with license and checksum manifest; inspect/import curated FBX, textures, UI and audio. Generate clean URP materials and wrappers. Document download errors and fallback art. Do not add a new glTF package just for art.
+3. **Implement and test pure logic:** math, variants, clock, motion model, repair parser/evaluator, life slot rules, quiz routing. Validate all 12 variants before building any geometry. Make unit tests fail on incorrect totals rather than normalizing values silently.
+4. **Create level and question data:** write the three canonical variants, nine alternatives, level settings and question banks. Validate counts and exact quiz routes. Use developer-only answer keys in data/testing; never expose future answer keys to learner UI.
+5. **Create scene/asset prefabs:** reusable islands, sky backdrop, portal, bridge decks sized analytically, safe anchor seams, gap outlines, hand proxies, HUD panels, keypad and feedback views. Use the references only as art direction.
+6. **Build flow and scene:** implement semantic events, one authoritative state machine, repair animation/colliders, guided traversal, interval evidence, all-span collapse, life recovery and variant reset. Wire explicitly; no search-based runtime injection. Build exact scene with Editor menu `Tools/Sky Bridge/Build Scene` and `Tools/Sky Bridge/Validate Scene`. Builder can run twice without duplicate roots, cameras, input modules or asset changes outside scope.
+7. **Configure actual XR controls:** use installed XRI package and OpenXR profiles. Ensure world-space UI works by controller ray and tracked pose. Provide seated/standing calibration, default comfort, optional comfort presentation and pause. Test desktop only as supplemental flow testing.
+8. **Wire assessments and completion:** verify all three levels, 2/4/6 successful repairs, recovery after failure, new variant, level complete and final three-question routes.
+9. **Validate and deliver:** run all tests, scene validator, dependency audit, build smoke test and headset smoke test if hardware available. Report Build Settings/next-topic config and all actual results. Save the scene and report changed-file hashes. Do not claim a complete implementation if the scene does not run, controller input is not wired or hardware has not been verified.
+
+## 17. Required automated tests and manual VR acceptance
+
+### EditMode (pure and deterministic)
+
+- All 12 variants sum to their exact 10/20/30 m target, exactly 15 s, and exactly 2/4/6 missing links. Validate positive finite data, uniform durations, speed variation, no duplicate IDs. Test incorrect totals and counts rejected.
+- Canonical results: L1 required lengths 3 and 5; L2 required lengths 5, 2.5, 5, 2.5; L3 required lengths 2.5, 5, 7.5, 5, 2.5, 7.5. Recompute from speed × time rather than repeating hardcoded answer assertions only.
+- Motion model exact endpoints and sample positions, fixed direction, no added distance between spans. Compare results across different step sizes and pause/resume sequences. 15 s excludes repair/feedback/fall durations. Model replay samples identical to measured run.
+- Numeric parsing: blank, malformed, negative, nonfinite, localized decimal, valid decimal, tolerance edge, duplicate submit. Wrong valid submission fails exactly once; invalid input doesn't collapse. Geometry uses canonical length on tolerated correct entry.
+- Variant deck unseen-first and no immediate repeat on all failure/restart routes. Current life state remains intact after variant change.
+- Life slots: start locked, earn only after correct question, spend once, incorrect question unavailable, no third recovery, no negative count, no transfer to next level, restart resets only new session. Test duplicate question submission and stale callback.
+- Final quiz requires exactly 3 responses; scores 0,1,2,3 route precisely; invalid next-topic scene safely stays on complete panel.
+- State transitions reject illegal crossing, build, collapse or recovery actions and stale attempt IDs.
+
+### PlayMode (scene/gameplay integration)
+
+- Scene has exactly one active camera, AudioListener, XR Origin, XR interaction manager and EventSystem in XR mode; desktop fallback switches safely without duplicate active cameras. No missing script/serialized bindings.
+- Each canonical level starts with exact number of missing spans. Missing span has no collider across gap, accepted repair creates correctly sized mesh/collider, next checkpoint matches analytical position. Traversal cannot bypass required repairs. All spans use one straight axis/height.
+- Controller semantic events drive numeric field, Build, Cross, pause, recovery question, and next actions. Correct repair never exposes future answers. Only one active calculation popup. Timer does not advance while UI is modal.
+- Complete L1–L3 using expected numeric answers; confirm all interval samples, total 10/20/30 m and 15 s, exactly 2/4/6 fixes, one Level Complete popup per completed level.
+- Submit wrong answer after one or more correct repairs: all measured decks collapse, all route repair state resets, safe respawn, one failure event, previous variant excluded. No old fragments/colliders remain. Fall time excluded. Test life questions wrong/correct, earned/spent state, exhausted recovery and explicit restart.
+- Pause/resume during traversing, at repair, at recovery; no double counting. Continuous replay independent of score and lives. Comfort mode endpoint presentation preserves recorded totals.
+- Complete final assessment all score routes. Scene routing fails safely for missing destination. No stale answers or duplicated events after remediation.
+- Build scene twice, assert idempotence. Audit only allowed feature assets and installed package dependencies. Existing project file hashes unchanged except intended scene and explicitly approved additions.
+
+### Real headset manual smoke-test checklist
+
+- OpenXR runtime starts; headset stereoscopic rendering and 6DoF tracked HMD and both controllers function.
+- Start and every numeric key, decimal, delete, submit, Cross, pause, life question and Next can be performed exclusively with controllers; no keyboard dependency.
+- Readable UI at natural distances, no eye strain from forced focus, no camera rotation, stable viewpoint during quiz, no unsafe real walking requirement. Default fall fade works; optional fall effect disabled until explicitly chosen.
+- Complete all three levels at least once on intended headset, including wrong-answer collapse/recovery, and complete final quiz. Test seated and standing and left-handed use. Record refresh rate/frame timing and comfort issues without inventing hardware results.
+- Confirm actual build target and XR loader; if device is unavailable, clearly mark all headset checks `Not tested – hardware unavailable` and provide exact reproducible smoke-test steps. Desktop pass alone is not VR acceptance.
+
+## 18. Definition of done and delivery report
+
+Deliver a runnable Unity lesson, not just this specification. The implementation is accepted when:
+
+- `Assets/Scenes/Non_Unifrom_Motion.unity` is saved, wired and opens without missing scripts. Only the intended scene and new feature-owned assets changed.
+- The player is the first-person VR traveler with two tracked controllers; no spectator viewpoint or third-person substitute. All interaction is possible with VR controllers.
+- The visual scene is a simple floating sky bridge matching the reference style, with correct forward geometry, visible open gaps, clean HUD and goal portal. Approved external art is actually used where accessible; license/provenance is present.
+- Levels have exactly 10 m / 15 s / 2 fixes, 20 m / 15 s / 4 fixes, 30 m / 15 s / 6 fixes; numeric repairs require simple speed-times-duration calculation, not guessing choices or reading a displayed answer. All measured positions, timers and geometry agree.
+- Wrong answers collapse the full measured bridge and trigger safe first-person failure/reset. A different variant appears on every retry. Two life slots are earnable by concept questions and are never duplicated or refilled during a session.
+- Learner can see actual unequal distance measurements for equal time intervals and compare equal-distance travel times, and understands uniform stretches in a non-uniform journey.
+- Exactly three level-complete popups and a final three-question assessment with specified score routing. No quiz score polluted by life answers.
+- Compile/test/validation results are truthful, desktop fallback available, headset verified if accessible, and limitations explicitly documented.
+
+Final implementation report must include:
+
+1. New files grouped by folder, scene path, hierarchy and Inspector wiring.
+2. Actual Unity, package, XR loader and controller-profile audit; manual project setting/Build Settings steps if required.
+3. Web acquisition manifest, actual successful/failed asset URLs, archive checksums, license/credit files, selected asset inventory, URP remaps and procedural fallbacks.
+4. Variant table with verified totals and exact initial/missing indices; canonical interval results.
+5. State flow, controller mapping, pause/fall behavior, life state rules and final assessment routing.
+6. EditMode/PlayMode results, validation output, dependency audit, changed-file hashes, desktop and headset smoke tests, measured performance when available.
+7. All remaining limitations or unverified hardware conditions; do not fabricate test results or claim deployment without evidence.
+
+**Begin implementation now.** First inspect the actual project and reference folder, then acquire permitted assets and implement in the stated order. Do not return another design plan. Do not stop after generating code without assembling the scene. Preserve scientific consistency over any erroneous image labels.
+
+---
+
+### Source and provenance notes for this specification
+
+- User-supplied earlier `Non_Unifrom_Motion_plan.md` and `Unifrom_Motion_plan.md`: existing project conventions, exact scene spelling, reported Unity/package versions, isolation, adaptive variants and final score routing. The new Sky Bridge design replaces the previous roller-coaster motion model entirely.
+- User's latest Sky Bridge conversation: first-person floating bridge, direct numerical repairs, 10/20/30 m targets, 15 seconds, 2/4/6 fixes, collapse and two earned lives per level. The motion interval schedule, recovery interpretation and controller comfort choices are explicit proposed implementation decisions.
+- Included images: previously generated concept references from this conversation; not actual screenshots. The numerical data in §§7–10 is authoritative.
+- Asset publisher links in §5 were checked for free CC0 packs. Archive candidate URLs are sourced from publicly indexed links (e.g. https://www.puckarcade.com/credits/ for Nature Kit, https://github.com/Mcamento8/open-game-sfx-index/blob/main/SOURCES.md for Interface Sounds, https://github.com/GordenSun/Games/blob/main/assets/kenney/LICENSES.md for Sci-Fi UI, and https://opengameart.org/content/fantasy-town-kit for the Fantasy Town package/version). Revalidate binary download availability and license contents on the implementation host. No external asset archive has been bundled or downloaded into the existing Unity project by the author of this prompt.

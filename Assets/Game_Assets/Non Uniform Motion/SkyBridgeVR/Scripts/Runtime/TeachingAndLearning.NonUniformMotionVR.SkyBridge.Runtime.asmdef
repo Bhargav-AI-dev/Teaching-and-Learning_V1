@@ -1,0 +1,19 @@
+{
+    "name": "TeachingAndLearning.NonUniformMotionVR.SkyBridge.Runtime",
+    "rootNamespace": "TeachingAndLearning.NonUniformMotionVR",
+    "references": [
+        "TeachingAndLearning.StudentData",
+        "Unity.InputSystem",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

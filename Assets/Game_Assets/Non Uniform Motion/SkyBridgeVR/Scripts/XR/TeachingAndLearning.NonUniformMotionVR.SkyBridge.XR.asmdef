@@ -1,0 +1,20 @@
+{
+    "name": "TeachingAndLearning.NonUniformMotionVR.SkyBridge.XR",
+    "rootNamespace": "TeachingAndLearning.NonUniformMotionVR",
+    "references": [
+        "TeachingAndLearning.NonUniformMotionVR.SkyBridge.Runtime",
+        "Unity.InputSystem",
+        "Unity.XR.Interaction.Toolkit",
+        "Unity.XR.CoreUtils",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

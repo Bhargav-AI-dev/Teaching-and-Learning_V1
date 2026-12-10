@@ -1,0 +1,28 @@
+{
+    "name": "TeachingAndLearning.NonUniformMotionVR.SkyBridge.Editor",
+    "rootNamespace": "TeachingAndLearning.NonUniformMotionVR.EditorTools",
+    "references": [
+        "TeachingAndLearning.NonUniformMotionVR.SkyBridge.Runtime",
+        "TeachingAndLearning.NonUniformMotionVR.SkyBridge.XR",
+        "Unity.InputSystem",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI",
+        "Unity.XR.Interaction.Toolkit",
+        "Unity.XR.CoreUtils",
+        "Unity.XR.Management",
+        "Unity.XR.Management.Editor",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Core.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
