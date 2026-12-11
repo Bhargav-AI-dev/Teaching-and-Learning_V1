@@ -16,12 +16,33 @@ namespace DistanceTimeGraph.Logic
         readonly Random rng;
         public readonly List<string> shown = new List<string>();   // every variant shown this session, in order
         readonly Dictionary<string, VariantSpec> generated = new Dictionary<string, VariantSpec>();
+        readonly Dictionary<LevelKind, RunRules> rules = new Dictionary<LevelKind, RunRules>();
+        readonly Dictionary<LevelKind, GeneratorRanges> ranges = new Dictionary<LevelKind, GeneratorRanges>();
         int generatedCount;
+
+        /// How many course elements must change after a failure (a personalised plan may lower or raise it).
+        public int minDifferences = MinDifferences;
+        /// Which unseen course to prefer after a failure: easier (default), equal or harder.
+        public string afterFailure = "easier";
 
         public AdaptiveSelection(IEnumerable<VariantSpec> catalog, int seed)
         {
             this.catalog = catalog.ToList();
             rng = new Random(seed);
+        }
+
+        /// A personalised plan: its courses in order (the first of each level is played first), its after-failure
+        /// preference, and per level the rules every generated course must stay winnable under and the generator ranges.
+        public AdaptiveSelection(SessionPlan plan, int seed)
+            : this(plan.levels.OrderBy(l => l.level).SelectMany(l => l.courses), seed)
+        {
+            minDifferences = plan.minDifferences;
+            afterFailure = plan.afterFailure;
+            foreach (var lp in plan.levels)
+            {
+                rules[(LevelKind)lp.level] = lp.rules;
+                ranges[(LevelKind)lp.level] = lp.ranges;
+            }
         }
 
         public IEnumerable<VariantSpec> Prepared(LevelKind kind) => catalog.Where(v => v.kind == kind);
@@ -51,17 +72,24 @@ namespace DistanceTimeGraph.Logic
         public VariantSpec AfterFailure(VariantSpec failed)
         {
             var unseen = Prepared(failed.kind).Where(v => !Seen(v.id) && Acceptable(v, failed)).ToList();
+            float d = failed.Difficulty;
             if (unseen.Count > 0)
             {
+                if (afterFailure == "equal") return Pick(unseen.OrderBy(v => Math.Abs(v.Difficulty - d)).First());
+                if (afterFailure == "harder")
+                {
+                    var harder = unseen.Where(v => v.Difficulty >= d - 0.01f).OrderBy(v => v.Difficulty).ToList();
+                    return Pick(harder.Count > 0 ? harder[0] : unseen.OrderByDescending(v => v.Difficulty).First());
+                }
                 // The first alternate should be equal or slightly easier: prefer the closest difficulty at or below.
-                var easier = unseen.Where(v => v.Difficulty <= failed.Difficulty + 0.01f).OrderByDescending(v => v.Difficulty).ToList();
+                var easier = unseen.Where(v => v.Difficulty <= d + 0.01f).OrderByDescending(v => v.Difficulty).ToList();
                 return Pick(easier.Count > 0 ? easier[0] : unseen.OrderBy(v => v.Difficulty).First());
             }
-            return Pick(Generate(failed.kind, failed, failed.Difficulty));
+            return Pick(Generate(failed.kind, failed, afterFailure == "harder" ? 99f : d));
         }
 
-        static bool Acceptable(VariantSpec candidate, VariantSpec previous) =>
-            previous == null || (candidate.id != previous.id && !candidate.SameRoute(previous) && VariantSpec.Differences(candidate, previous) >= MinDifferences);
+        bool Acceptable(VariantSpec candidate, VariantSpec previous) =>
+            previous == null || (candidate.id != previous.id && !candidate.SameRoute(previous) && VariantSpec.Differences(candidate, previous) >= minDifferences);
 
         VariantSpec Pick(VariantSpec v)
         {
@@ -78,7 +106,7 @@ namespace DistanceTimeGraph.Logic
             for (int attempt = 0; attempt < 200; attempt++)
             {
                 var v = RandomSpec(kind);
-                if (!Acceptable(v, avoid) || !WithinLimits(v)) continue;
+                if (!Acceptable(v, avoid) || !Playable(v)) continue;
                 if (v.Difficulty <= maxDifficulty + 0.01f) { best = v; break; }
                 if (best == null || v.Difficulty < best.Difficulty) best = v;
             }
@@ -90,8 +118,28 @@ namespace DistanceTimeGraph.Logic
             return best;
         }
 
+        /// Inside the safe limits (or the plan's generator ranges) and winnable under the level's rules.
+        bool Playable(VariantSpec v)
+        {
+            ranges.TryGetValue(v.kind, out var r);
+            rules.TryGetValue(v.kind, out var rr);
+            bool planned = r != null && r.enabled;
+            if (!planned && !WithinLimits(v)) return false;
+            if (planned && PlanValidator.CourseErrors(v).Count > 0) return false;
+            return PlanValidator.Solve(v, rr) != null;
+        }
+
         VariantSpec RandomSpec(LevelKind kind)
         {
+            ranges.TryGetValue(kind, out var r);
+            if (r != null && !r.enabled) r = null;
+            // The level's main distance (goal, bridge end or turnaround), a multiple of 5 m inside the plan's range.
+            int Main(int lo, int hi)
+            {
+                if (r != null) { lo = Math.Max(lo, r.minGoal); hi = Math.Min(hi, r.maxGoal); }
+                if (hi < lo) hi = lo;
+                return 5 * rng.Next((lo + 4) / 5, hi / 5 + 1);
+            }
             var v = new VariantSpec
             {
                 kind = kind,
@@ -104,26 +152,37 @@ namespace DistanceTimeGraph.Logic
             {
                 case LevelKind.Rising:
                     v.start = 0;
-                    v.goal = 5 * rng.Next(4, 17);                                    // 20..80
+                    v.goal = Main(r != null ? 10 : 20, 80);                          // 20..80 (plan: its range)
                     v.place = VariantCatalog.Level1Places[story];
                     v.story = string.Format(VariantCatalog.Level1Stories[story], v.goal);
                     v.title = $"REACH {v.goal} m";
                     v.landmark = new[] { Landmark.BlueGate, Landmark.WindTower, Landmark.ForestStation, Landmark.ParcelStation }[story];
                     break;
                 case LevelKind.Waiting:
-                    v.waitPad = 5 * rng.Next(4, 13);                                 // 20..60
-                    v.bridgeEnd = v.waitPad + 20;                                    // ..80
+                    if (r == null)
+                    {
+                        v.waitPad = 5 * rng.Next(4, 13);                             // 20..60
+                        v.bridgeEnd = v.waitPad + 20;                                // ..80
+                        v.waitTime = rng.Next(2, 4);                                 // 2..3
+                        v.bridgeOpen = rng.Next(6, 12);                              // 6..11
+                        v.bridgeClose = Math.Min(15f, v.bridgeOpen + rng.Next(4, 6)); // open >= 4 s, closes by 15
+                    }
+                    else
+                    {
+                        v.bridgeEnd = Main(30, 80);
+                        v.waitPad = v.bridgeEnd - 5 * rng.Next(2, 5);                // a 10-20 m bridge
+                        v.waitTime = rng.Next(Math.Max(1, r.minWait), Math.Min(5, Math.Max(r.minWait, r.maxWait)) + 1);
+                        v.bridgeOpen = rng.Next((int)v.waitTime + 4, 13);
+                        v.bridgeClose = Math.Min(18f, v.bridgeOpen + Math.Max(3, r.minWindow) + rng.Next(0, 3));
+                    }
                     v.goal = v.bridgeEnd;
-                    v.waitTime = rng.Next(2, 4);                                     // 2..3
-                    v.bridgeOpen = rng.Next(6, 12);                                  // 6..11
-                    v.bridgeClose = Math.Min(15f, v.bridgeOpen + rng.Next(4, 6));    // open >= 4 s, closes by 15
                     v.place = VariantCatalog.Level2Places[story];
                     v.story = $"Cross the {v.place.ToLowerInvariant()}.";
                     v.title = "CROSS THE TIMED BRIDGE";
                     v.landmark = Landmark.BridgePlatform;
                     break;
                 default:
-                    v.turnaround = 5 * rng.Next(8, 17);                              // 40..80
+                    v.turnaround = Main(r != null ? 30 : 40, 80);                    // 40..80 (plan: its range)
                     v.goal = 5 * rng.Next(2, v.turnaround / 5 - 3);                  // 10..turnaround-20
                     v.place = VariantCatalog.Level3Places[story];
                     v.story = $"Return to the {v.place.ToLowerInvariant()}.";

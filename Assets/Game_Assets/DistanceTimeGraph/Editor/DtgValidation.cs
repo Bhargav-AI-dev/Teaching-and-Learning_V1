@@ -132,9 +132,57 @@ namespace DistanceTimeGraph.EditorTools
             Need(LevelRules.Run(G((4, 40), (8, 40), (11, 60)), V("2A")).success && LevelRules.Run(G((4, 40), (6, 40), (9, 60)), V("2A")).safetyStop, "Level 2 rule (wait, cross in the window, safe stop)");
             Need(LevelRules.Run(G((6, 60), (10, 20)), V("3A")).success && !LevelRules.Run(G((6, 50), (10, 20)), V("3A")).success, "Level 3 rule (out to the beacon, back to the pad)");
             var qs = Assessment.Questions();
-            Need(Assessment.Route(Assessment.Score(qs, new[] { 0, 1, 0 })) == AssessmentRoute.NextTopic && Assessment.Route(Assessment.Score(qs, new[] { 0, 1, 1 })) == AssessmentRoute.FromLevel2
-                 && Assessment.Route(Assessment.Score(qs, new[] { 0, 0, 1 })) == AssessmentRoute.FromLevel1 && Assessment.Route(Assessment.Score(qs, new[] { 1, 0, 1 })) == AssessmentRoute.FromLevel1,
-                "assessment routing for scores 3 / 2 / 1 / 0");
+            Need(Assessment.MissedLevels(qs, new[] { 0, 1, 0 }).Count == 0 && Assessment.MissedLevels(qs, new[] { 0, 1, 1 }).SequenceEqual(new[] { 2 })
+                 && Assessment.MissedLevels(qs, new[] { 1, 0, 1 }).SequenceEqual(new[] { 0, 1, 2 }),
+                "final check: each missed question sends only its own level back");
+
+            CheckPersonalisation(V);
+        }
+
+        /// The link with the personalisation agent (Agent/): failure reasons, plan rules, the plan validator (same
+        /// numbers as Agent/tests/test_agent.py), the question bank and the StudentData folder.
+        static void CheckPersonalisation(Func<string, VariantSpec> V)
+        {
+            GraphModel G(params (int t, int d)[] pts) { var g = new GraphModel(20, 80, 0); foreach (var p in pts) g.Add(p.t, p.d); return g; }
+            Need(LevelRules.Run(G((4, 30)), V("1A")).reason == "short" && LevelRules.Run(G((4, 50)), V("1A")).reason == "overshoot"
+                 && LevelRules.Run(G((4, 40), (5, 60)), V("2A")).reason == "no_wait" && LevelRules.Run(G((4, 40), (6, 40), (9, 60)), V("2A")).reason == "early"
+                 && LevelRules.Run(G((6, 60)), V("3A")).reason == "no_return" && LevelRules.Run(G((6, 60), (10, 30)), V("3A")).reason == "wrong_return",
+                "failure reasons for the agent (short, overshoot, no_wait, early, no_return, wrong_return)");
+            var slow = new RunRules { maxSpeed = 5 };
+            Need(LevelRules.Run(G((4, 40)), V("1A"), slow).reason == "too_fast" && LevelRules.Run(G((8, 40)), V("1A"), slow).success
+                 && LevelRules.Run(G((12, 40)), V("1A"), new RunRules { finishBy = 10 }).reason == "too_slow"
+                 && LevelRules.Run(G((2, 20), (4, 40)), V("1A"), new RunRules { maxPoints = 2 }).reason == "too_many_points",
+                "plan rules: speed limit, time budget, point limit");
+
+            var d1 = V("1D");
+            var bridge = V("2A");
+            Need(PlanValidator.Solve(d1, new RunRules { maxSpeed = 2 }) == null && PlanValidator.Solve(d1, new RunRules { maxSpeed = 4 })?.Last().t == 15
+                 && PlanValidator.Solve(bridge, new RunRules { maxPoints = 3 }) == null && PlanValidator.Solve(bridge)?.Select(p => p.t).SequenceEqual(new[] { 0, 1, 8, 9 }) == true,
+                "plan solver matches the agent's (Agent/tutor_agent/modules/distance_time_graph/rules.py)");
+            Need(VariantCatalog.Defaults().All(c => PlanValidator.CourseErrors(c).Count == 0 && PlanValidator.Solve(c) != null), "built-in courses are valid and winnable");
+
+            var bank = StudentStore.Bank();
+            Need(StudentStore.Available, $"StudentData folder found ({StudentStore.Root})");
+            Need(bank.Count >= 12 && bank.Select(q => q.id).Distinct().Count() == bank.Count && new[] { 1, 2, 3 }.All(l => bank.Any(q => q.level == l)),
+                $"question bank: {bank.Count} valid questions, unique ids, every level covered");
+
+            // A plan with one bad course, a rule no course can meet and an unknown question is repaired, never rejected.
+            var bad = new SessionPlan { planId = "check", studentId = "check", questionIds = new List<string> { "rise-steeper", "made-up", "fall-return" } };
+            for (int l = 0; l < 3; l++) bad.levels.Add(new LevelPlan { level = l, courses = VariantCatalog.Defaults().FindAll(c => (int)c.kind == l) });
+            bad.levels[0].courses[0].goal = 95;
+            bad.levels[2].rules = new RunRules { maxSpeed = 2 };
+            var fixes = new List<string>();
+            var clean = PlanValidator.Sanitize(bad, bank, fixes);
+            Need(PlanValidator.PlanErrors(bad, bank).Count > 0 && clean.levels[0].courses.Count == 3 && !clean.levels[2].rules.Any
+                 && clean.questionIds.SequenceEqual(new[] { "rise-steeper", "fall-return" }) && clean.levels.All(lp => lp.courses.All(c => PlanValidator.Solve(c, lp.rules) != null)),
+                "unsafe plan is repaired: bad course and impossible rule dropped, unknown question dropped");
+
+            var filled = QuestionBank.Fill(new AssessmentQuestion { prompt = "{L1.goal} {L2.waitPad} {L3.back}", options = new[] { "", "", "" } },
+                new List<VariantSpec> { V("1B"), V("2C"), V("3A") });
+            Need(filled.prompt == "30 50 40", "question placeholders use the student's courses");
+            var picked = Assessment.Pick(bank, new List<string>(), new[] { 0, 1, 2 }, new HashSet<int> { 1 }, new HashSet<string>());
+            Need(picked.Count == 3 && picked.Select(q => q.level).SequenceEqual(new[] { 1, 2, 3 }) && picked[1].difficulty >= picked[0].difficulty,
+                "final check: one question per level, harder on a failed level");
         }
 
         // ---------------- pictures ----------------
@@ -193,7 +241,7 @@ namespace DistanceTimeGraph.EditorTools
 
             // Final check, answered but not submitted, then submitted with two right.
             var answers = new[] { -1, -1, -1 };
-            flow.assessment.Open(answers, null, null);
+            flow.assessment.Open(Assessment.Questions(), answers, null, null);
             flow.assessment.Choose(0, 0);
             flow.assessment.Choose(1, 1);
             Shot(flow, eye, "assessment_unanswered.png");

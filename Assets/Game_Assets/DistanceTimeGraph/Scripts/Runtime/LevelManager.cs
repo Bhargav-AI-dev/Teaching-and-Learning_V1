@@ -18,6 +18,8 @@ namespace DistanceTimeGraph
         public Renderer[] flags;
         public Light sun;
         public Material skybox;
+        [Tooltip("Longitude (degrees) of the sun in a panoramic HDRI sky; the sky is turned each course so its sun sits behind the sun light. NaN leaves the sky as it is.")]
+        public float skySunLongitude = float.NaN;
         public Transform backArrowsRoad;          // chevrons along the road shown while a return is planned or driven
 
         public VariantSpec Current { get; private set; }
@@ -81,6 +83,14 @@ namespace DistanceTimeGraph
             m.SetLabel(label);
         }
 
+        /// The Skybox/Panoramic _Rotation that puts a sky image's sun (at sunLongitude, atan2(z, x) in degrees) in the
+        /// direction the sun light comes from.
+        public static float SkyRotationFor(Vector3 sunForward, float sunLongitude)
+        {
+            var toSun = -sunForward;
+            return Mathf.Repeat(Mathf.Atan2(toSun.z, toSun.x) * Mathf.Rad2Deg - sunLongitude, 360f);
+        }
+
         public void ApplyLighting(LightingPreset l)
         {
             if (sun != null)
@@ -102,6 +112,8 @@ namespace DistanceTimeGraph
                 // The procedural sky turns green at the horizon with a strong tint, so only lean the neutral grey toward the preset.
                 if (skybox.HasProperty("_SkyTint")) skybox.SetColor("_SkyTint", Color.Lerp(new Color(0.5f, 0.5f, 0.5f), l.skyTop, 0.3f));
                 if (skybox.HasProperty("_GroundColor")) skybox.SetColor("_GroundColor", l.skyHorizon);
+                if (sun != null && !float.IsNaN(skySunLongitude) && skybox.HasProperty("_Rotation"))
+                    skybox.SetFloat("_Rotation", SkyRotationFor(sun.transform.forward, skySunLongitude));
                 RenderSettings.skybox = skybox;
             }
             if (sun != null) RenderSettings.sun = sun;

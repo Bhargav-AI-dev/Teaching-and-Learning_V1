@@ -1,6 +1,8 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using DistanceTimeGraph.Logic;
+using TeachingAndLearning.StudentData;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.InputSystem;
@@ -8,8 +10,10 @@ using UnityEngine.SceneManagement;
 
 namespace DistanceTimeGraph
 {
-    /// Runs the topic: Introduction, then three levels (edit, run, complete or attempt recorded and a new course), the
-    /// final check and its routing. Graph editing is only possible in the edit states.
+    /// Runs the topic: WHO IS PLAYING? (when StudentData/roster.json lists students), Introduction, then three levels
+    /// (edit, run, complete or attempt recorded and a new course), the final check and its routing. Graph editing is
+    /// only possible in the edit states. A named student plays their personalised plan (StudentData/students/<id>/plan.json,
+    /// written by the agent in Agent/) and the session is logged for the agent; a guest plays the built-in courses.
     public class GameFlowManager : MonoBehaviour
     {
         [Header("Data")]
@@ -34,6 +38,10 @@ namespace DistanceTimeGraph
         public DimVeil veil;
         public AssessmentManager assessment;
 
+        [Header("Students (StudentData folder, see Agent/README.md)")]
+        [Tooltip("Ask WHO IS PLAYING? at the start when StudentData/roster.json lists students. Off: always a guest.")]
+        public bool askWhoIsPlaying = true;
+
         [Header("Next topic")]
         public UnityEvent NextTopicRequested = new UnityEvent();
         [Tooltip("Loaded after TOPIC COMPLETE when set (and in Build Settings). Falls back to the catalog's value.")]
@@ -54,6 +62,25 @@ namespace DistanceTimeGraph
         GraphModel savedGraph;   // the learner's graph while an older attempt is replayed
         AttemptRecord lastAttempt;
 
+        // Personalisation
+        RosterEntry student;                     // null = guest
+        SessionPlan plan;                        // the student's plan (already made safe), null = built-in courses
+        List<AssessmentQuestion> bank;
+        SessionLogger logger;                    // null for a guest
+        StudentPicker picker;
+        Transform legend;
+        bool hintShown;                          // the level's hint sentence is on screen for the current course
+        readonly int[] failures = new int[3];                      // failed runs per level this session
+        readonly HashSet<int> failedLevels = new HashSet<int>();   // levels with a failed run: harder final questions
+        readonly HashSet<string> askedQuestions = new HashSet<string>();
+        readonly VariantSpec[] passedCourse = new VariantSpec[3];  // the course each level was last completed on
+        readonly List<int> practise = new List<int>();             // levels the final check sent back, in order
+
+        static readonly LevelPlan BuiltInLevel = new LevelPlan();
+        /// The current plan's settings for a level (rules, hints, hint sentence), or the built-in ones.
+        LevelPlan Settings(int level) => plan?.Level(level) ?? BuiltInLevel;
+        RunRules Rules => Settings(LevelIndex).rules;
+
         void Start()
         {
             UiKit.OnClick(console.run, RunGraph);
@@ -63,8 +90,41 @@ namespace DistanceTimeGraph
             UiKit.OnClick(console.reset, ResetLevel);
             UiKit.OnClick(console.delete, () => graph.DeleteSelected());
             graph.Changed += OnGraphChanged;
+            graph.Changed += () => logger?.Edited();
             graph.SelectionChanged += RefreshConsole;
             assessment.Close();
+            ChooseStudent();
+        }
+
+        void OnApplicationQuit() => logger?.End("incomplete");
+        void OnDestroy() => logger?.End("incomplete");
+
+        // ---------------- who is playing ----------------
+
+        void ChooseStudent()
+        {
+            bank = StudentStore.Bank();
+            // Picked already in this run (in an earlier module or a previous visit): no need to ask again.
+            if (askWhoIsPlaying && CurrentStudent.Chosen) { StartSession(CurrentStudent.Student); return; }
+            var roster = askWhoIsPlaying && StudentStore.Available ? StudentStore.Roster() : new List<RosterEntry>();
+            if (roster.Count == 0) { StartSession(null); return; }
+            popup.Hide();
+            veil.SetDim(true);
+            if (picker == null) picker = StudentPicker.Create(popup.transform.parent);
+            picker.Show(roster, who => { CurrentStudent.Set(who); StartSession(who); });
+        }
+
+        void StartSession(RosterEntry who)
+        {
+            student = who;
+            plan = null;
+            if (who != null)
+            {
+                try { plan = StudentStore.Plan(who.id, bank); }
+                catch (Exception e) { Debug.LogWarning($"[DTG] plan for {who.id} not used: {e.Message}"); }
+                logger = new SessionLogger(who, plan, plan?.startLevel ?? 0);
+            }
+            variants.UsePlan(plan);
             ShowIntroduction();
         }
 
@@ -75,7 +135,7 @@ namespace DistanceTimeGraph
             if (State != s) Dtg.Log($"state {State} -> {s}");
             State = s;
             graph.Editable = GameStates.CanEdit(s) && !replaying;
-            preview.Active = graph.Editable;
+            preview.Active = graph.Editable && Settings(LevelIndex).hints.previewCar;
             if (!graph.Editable) graph.Select(-1);
             graph.Refresh();
             RefreshConsole();
@@ -85,15 +145,24 @@ namespace DistanceTimeGraph
         {
             SetState(GameState.Introduction);
             veil.SetDim(true);
-            var first = variants.First(LevelKind.Rising);
-            ApplyCourse(0, first);
+            int startLevel = plan?.startLevel ?? 0;
+            var first = variants.First((LevelKind)startLevel);
+            ApplyCourse(startLevel, first);
             SetState(GameState.Introduction);
+            string welcome = student == null ? "" : $"<b>Welcome, {(string.IsNullOrEmpty(student.name) ? student.id : student.name)}.</b>" +
+                (startLevel > 0 ? $" You start at Level {startLevel + 1}." : "") + "\n";
             popup.Show("DISTANCE FROM START–TIME GRAPH",
-                "The graph is the car's program. Plot points on the graph to move the car.\n\n" +
+                welcome + "The graph is the car's program. Plot points on the graph to move the car.\n\n" +
                 "<color=#29DBFF>Rising line</color>: the car moves away from the start.\n" +
                 "<color=#FFD63D>Horizontal line</color>: the car stays in one place.\n" +
                 "<color=#FF8C1F>Falling line</color>: the car moves back toward the start.",
-                Palette.Cyan, ("START", () => { popup.Hide(); veil.SetDim(false); SetState(GameStates.Edit(0)); }));
+                Palette.Cyan, ("START", () =>
+                {
+                    popup.Hide();
+                    veil.SetDim(false);
+                    for (int i = 0; i < startLevel; i++) progress.levelComplete[i] = true;   // skipped: mastered earlier
+                    SetState(GameStates.Edit(startLevel));
+                }));
         }
 
         /// Loads a course: the world layout, a fresh graph at the start point, ghosts of this course only.
@@ -104,8 +173,13 @@ namespace DistanceTimeGraph
             level.Apply(v);
             var model = new GraphModel(catalog.maxTime, catalog.maxDistance, v.start);
             graph.SetModel(model);
-            graph.ReturnHint = v.kind == LevelKind.Returning;
-            graph.SetBridgeBand(v.kind == LevelKind.Waiting, v.bridgeOpen, v.bridgeClose);
+            var settings = Settings(levelIndex);
+            var hints = settings.hints;
+            graph.ReturnHint = v.kind == LevelKind.Returning && hints.returnCallout;
+            graph.SegmentColours = hints.segmentColours;
+            if (legend == null && graph.plot != null) legend = graph.plot.parent.Find("Legend");
+            if (legend != null) legend.gameObject.SetActive(hints.segmentColours);
+            graph.SetBridgeBand(v.kind == LevelKind.Waiting && hints.bridgeBand, v.bridgeOpen, v.bridgeClose);
             graph.SetHighlight(-1, null);
             graph.SetCursor(-1f, 0f);
             car.Teleport(v.start);
@@ -114,7 +188,12 @@ namespace DistanceTimeGraph
             ghosts.Show(progress.attempts.FindAll(a => a.variantId == v.id));
             string heading = $"LEVEL {levelIndex + 1} · {v.title}";
             string text = v.Instruction + (v.kind == LevelKind.Waiting ? $"\n<b>BRIDGE OPEN {v.bridgeOpen:0}–{v.bridgeClose:0} s</b>" : "");
+            if (settings.rules.Any) text += $"\n<color=#FF8C1F><b>RULES: {settings.rules.Describe().ToUpperInvariant()}</b></color>";
+            hintShown = !string.IsNullOrEmpty(settings.hintText) && failures[levelIndex] >= settings.hintAfterFailures;
+            if (hintShown) text += $"\n<color=#FFD63D>HINT: {settings.hintText}</color>";
             activity.SetActivity(heading, text);
+            logger?.CourseLoaded();
+            if (hintShown) logger?.HintShown(false, settings.hintText);
             activity.SetBanner(banner, Palette.Blue);
             RefreshCards();
             rearCamera.Follow(car.transform, "LIVE");
@@ -137,14 +216,20 @@ namespace DistanceTimeGraph
             var v = Current;
             if (v == null) return;
             var model = graph.Model;
-            var plan = LevelRules.Run(model, v);
+            var judged = LevelRules.Run(model, v, Rules);
             var last = model[model.Count - 1];
+            if (!Settings(LevelIndex).hints.prediction)
+            {
+                activity.SetPrediction("", Palette.SoftInk);
+                RefreshConsole();
+                return;
+            }
             switch (v.kind)
             {
                 case LevelKind.Waiting:
-                    bool safe = plan.success;
+                    bool safe = judged.success;
                     bridge.Preview(safe);
-                    string arrival = plan.arrivalTime >= 0 ? $"Predicted arrival at {v.bridgeEnd} m: {plan.arrivalTime:0.#} s" : $"The plan does not reach {v.bridgeEnd} m yet";
+                    string arrival = judged.arrivalTime >= 0 ? $"Predicted arrival at {v.bridgeEnd} m: {judged.arrivalTime:0.#} s" : $"The plan does not reach {v.bridgeEnd} m yet";
                     activity.SetPrediction($"{arrival}\nBridge preview: {(safe ? "SAFE" : "NOT SAFE")}", safe ? Palette.Green : Palette.Orange);
                     break;
                 case LevelKind.Returning:
@@ -208,7 +293,7 @@ namespace DistanceTimeGraph
         {
             if (!GameStates.CanEdit(State) || replaying || graph.Model.Count < 2) return;
             var program = graph.Model.Clone();
-            var profile = LevelRules.Run(program, Current);
+            var profile = LevelRules.Run(program, Current, Rules);
             graph.SetHighlight(-1, null);
             level.ResetMarkers();
             SetState(GameStates.Run(LevelIndex));
@@ -219,7 +304,8 @@ namespace DistanceTimeGraph
         public void TogglePause()
         {
             if (!playback.Playing) return;
-            if (playback.Paused) playback.Resume(); else playback.Pause();
+            if (playback.Paused) playback.Resume();
+            else { playback.Pause(); if (!replaying) logger?.Paused(); }
             RefreshConsole();
         }
 
@@ -249,6 +335,7 @@ namespace DistanceTimeGraph
         {
             var a = progress.attempts.FindLast(x => Current != null && x.variantId == Current.id);
             if (a == null || !GameStates.CanEdit(State)) return;
+            logger?.Replayed();
             StartReplay(a, StopReplay);
         }
 
@@ -290,6 +377,8 @@ namespace DistanceTimeGraph
             };
             progress.Record(record);
             lastAttempt = record;
+            logger?.Attempt(LevelIndex, Current, Rules, record.points, profile, hintShown);
+            if (!profile.success) { failures[LevelIndex]++; failedLevels.Add(LevelIndex); }
             Dtg.Log($"run finished on {Current.id}: {(profile.success ? "SUCCESS" : "FAIL")} - {profile.headline} {profile.detail}");
             RefreshCards();
 
@@ -297,6 +386,7 @@ namespace DistanceTimeGraph
             {
                 progress.levelComplete[LevelIndex] = true;
                 progress.completedVariant[LevelIndex] = Current.id;
+                passedCourse[LevelIndex] = Current;
                 ghosts.Show(progress.attempts.FindAll(a => a.variantId == Current.id));
                 ShowComplete();
             }
@@ -313,7 +403,7 @@ namespace DistanceTimeGraph
         {
             SetState(GameStates.Complete(LevelIndex));
             veil.SetDim(true);
-            bool last = LevelIndex == 2;
+            bool last = NextLevelIndex() < 0;
             popup.Show($"LEVEL {LevelIndex + 1} COMPLETE", Lessons[LevelIndex], Palette.Green,
                 (last ? "FINAL QUESTIONS" : "NEXT LEVEL", NextLevel),
                 ("REPLAY SUCCESS", ReplaySuccess));
@@ -330,6 +420,7 @@ namespace DistanceTimeGraph
         {
             // 1. The car is already frozen safely where the run ended. 2-3. Replay once with the cursor and highlight.
             graph.SetHighlight(record.profile.causeSegment, record.profile.headline);
+            if (!Settings(LevelIndex).hints.autoReplay) { ShowAttemptRecorded(record); yield break; }
             yield return new WaitForSeconds(0.9f);
             bool done = false;
             StartReplay(record, () => done = true);
@@ -354,6 +445,7 @@ namespace DistanceTimeGraph
         void WatchResult(AttemptRecord record)
         {
             popup.Hide();
+            logger?.Replayed();
             StartReplay(record, () =>
             {
                 playback.Stop();
@@ -370,65 +462,82 @@ namespace DistanceTimeGraph
             BeginLevel(LevelIndex, next, $"NEW ROUTE · {next.place.ToUpperInvariant()}");
         }
 
+        /// The level after this one: the next level, or while practising after the final check, the next level sent
+        /// back. -1 when the final check comes next.
+        int NextLevelIndex()
+        {
+            if (practise.Count > 0)
+            {
+                int i = practise.IndexOf(LevelIndex);
+                return i >= 0 && i + 1 < practise.Count ? practise[i + 1] : -1;
+            }
+            return LevelIndex < 2 ? LevelIndex + 1 : -1;
+        }
+
         void NextLevel()
         {
-            if (LevelIndex < 2)
+            int n = NextLevelIndex();
+            if (n >= 0)
             {
-                int n = LevelIndex + 1;
-                BeginLevel(n, variants.First((LevelKind)n, null));
+                BeginLevel(n, variants.First((LevelKind)n, practise.Count > 0 ? passedCourse[n] : null));
                 return;
             }
-            // All three levels complete: freeze the car and open the final check.
+            // Every level done: the final check, on all three levels, or after practice only on the practised ones.
+            var levels = practise.Count > 0 ? new List<int>(practise) : new List<int> { 0, 1, 2 };
+            practise.Clear();
+            OpenFinalCheck(levels);
+        }
+
+        void OpenFinalCheck(List<int> levels)
+        {
             popup.Hide();
             playback.Stop();
             SetState(GameState.FinalAssessment);
             veil.SetDim(true);
-            assessment.Open(progress.answers, OnAssessmentRoute, () => SetState(GameState.AssessmentResult));
+            var chosen = Assessment.Pick(bank, plan?.questionIds, levels, failedLevels, askedQuestions);
+            if (chosen.Count == 0) { OnAssessmentRoute(new List<int>()); return; }
+            var courses = new List<VariantSpec>(passedCourse);
+            var shown = chosen.ConvertAll(q => QuestionBank.Fill(q, courses));
+            foreach (var q in chosen) askedQuestions.Add(q.id);
+            Dtg.Log($"final check on levels {string.Join(",", levels.ConvertAll(l => l + 1))}: {string.Join(", ", chosen.ConvertAll(q => q.id))}");
+            logger?.QuestionsShown(shown.ConvertAll(q => q.id));
+            assessment.AnswerChosen = (q, o) => logger?.AnswerPicked(q.id, o);
+            assessment.askConfidence = ConfidenceAsk.Enabled(logger);
+            assessment.ConfidenceChosen = (q, level) => logger?.Confidence(q.id, level);
+            assessment.Open(shown, progress.answers, OnAssessmentRoute, (qs, answers, missed) =>
+            {
+                logger?.Quiz(qs, answers, missed);
+                SetState(GameState.AssessmentResult);
+            });
         }
 
         // ---------------- assessment routing ----------------
 
-        void OnAssessmentRoute(int score)
+        /// All correct: the next topic. Otherwise each missed question's level is practised again on a new route (in level
+        /// order, nothing else is reset), followed by new questions on those levels.
+        void OnAssessmentRoute(List<int> missed)
         {
             SetState(GameState.NextTopicOrReview);
-            var route = Assessment.Route(score);
-            Dtg.Log($"assessment route: {route} (score {score})");
-            switch (route)
+            Dtg.Log($"assessment route: {Assessment.RouteName(missed)}");
+            if (missed.Count > 0)
             {
-                case AssessmentRoute.NextTopic:
-                    NextTopicRequested?.Invoke();
-                    string scene = !string.IsNullOrEmpty(nextTopicSceneName) ? nextTopicSceneName : catalog.nextTopicSceneName;
-                    if (!string.IsNullOrEmpty(scene) && Application.CanStreamedLevelBeLoaded(scene)) SceneManager.LoadScene(scene);
-                    else if (NextTopicRequested.GetPersistentEventCount() == 0)
-                    {
-                        assessment.Close();
-                        popup.Show("TOPIC COMPLETE", "You understand how graph shape controls straight-line motion.\n\nThe next topic will open here once it is assigned.", Palette.Green);
-                    }
-                    break;
-                case AssessmentRoute.FromLevel2:
-                {
-                    var completed = FindSpec(progress.completedVariant[1]);
-                    progress.ResetFromLevel2();
-                    ghosts.Clear();
-                    BeginLevel(1, variants.First(LevelKind.Waiting, completed), "REVIEW · NEW ROUTE");
-                    break;
-                }
-                default:
-                {
-                    var completed = FindSpec(progress.completedVariant[0]);
-                    progress.ResetAll();
-                    ghosts.Clear();
-                    BeginLevel(0, variants.First(LevelKind.Rising, completed), "RESTART · NEW ROUTE");
-                    break;
-                }
+                progress.ResetLevels(missed);
+                ghosts.Clear();
+                practise.Clear();
+                practise.AddRange(missed);
+                int first = missed[0];
+                BeginLevel(first, variants.First((LevelKind)first, passedCourse[first]), "PRACTICE · NEW ROUTE");
+                return;
             }
-        }
-
-        VariantSpec FindSpec(string id)
-        {
-            if (string.IsNullOrEmpty(id)) return null;
-            var v = catalog.variants.Find(x => x.id == id);
-            return v ?? (Current != null && Current.id == id ? Current : null);
+            logger?.End("ended");
+            NextTopicRequested?.Invoke();
+            string scene = !string.IsNullOrEmpty(nextTopicSceneName) ? nextTopicSceneName : catalog.nextTopicSceneName;
+            if (!string.IsNullOrEmpty(scene) && Application.CanStreamedLevelBeLoaded(scene)) SceneManager.LoadScene(scene);
+            else if (NextTopicRequested.GetPersistentEventCount() == 0)
+            {
+                assessment.Close();
+                popup.Show("TOPIC COMPLETE", "You understand how graph shape controls straight-line motion.\n\nThe next topic will open here once it is assigned.", Palette.Green);
+            }
         }
 
         // ---------------- keyboard fallback (Editor play-testing) ----------------

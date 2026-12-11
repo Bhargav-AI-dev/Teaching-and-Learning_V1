@@ -1,0 +1,11 @@
+Realistic textures for the Distance Time Graph scene. All CC0 (public domain) from Poly Haven, https://polyhaven.com
+
+DTG_Asphalt_*       asphalt_02                            (2k)  -> DTG_Road
+DTG_Concrete_*      concrete_wall_008                     (2k)  -> DTG_Deck, DTG_Platform
+DTG_StoneBrick_*    castle_brick_02_white                 (1k)  -> DTG_Stone
+DTG_MetalPlate_*    metal_plate                           (1k)  -> DTG_Rail, DTG_Bollard
+DTG_WoodPlanks_*    brown_planks_03                       (1k)  -> DTG_Wood
+DTG_Sky_PartlyCloudy_4k.hdr   kloofendal_48d_partly_cloudy_puresky (4k HDRI) -> DTG_Sky_HDRI (sun at longitude 34.2, elevation 47.9)
+
+*_Mask.png is packed from Poly Haven's ARM map for URP Lit: R = metallic, G = ambient occlusion, A = smoothness (1 - roughness).
+Applied by Tools > Distance Time Graph > Apply Realistic Look (Editor/DtgRealism.cs).

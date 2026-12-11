@@ -24,6 +24,15 @@ namespace DistanceTimeGraph
             }
         }
 
+        /// Plays a personalised plan's courses instead of the catalog's (null: back to the catalog). Call before the
+        /// first course is handed out.
+        public void UsePlan(SessionPlan plan)
+        {
+            int seed = catalog != null && catalog.randomSeed != 0 ? catalog.randomSeed : System.Environment.TickCount;
+            selection = plan != null ? new AdaptiveSelection(plan, seed) : null;
+            if (plan != null) Dtg.Log($"courses from plan {plan.planId}: {string.Join(" | ", plan.levels.ConvertAll(l => string.Join(",", l.courses.ConvertAll(c => c.id))))}");
+        }
+
         public VariantSpec First(LevelKind kind, VariantSpec avoid = null)
         {
             var v = Selection.First(kind, avoid);

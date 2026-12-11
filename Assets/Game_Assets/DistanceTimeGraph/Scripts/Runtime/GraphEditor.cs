@@ -26,6 +26,7 @@ namespace DistanceTimeGraph
         public bool Dragging { get; private set; }
         public GraphPoint DragStartPoint { get; private set; }
         public bool ReturnHint { get; set; }  // Level 3: "LOWER POINT = RETURN" while a point is dragged down
+        public bool SegmentColours { get; set; } = true;   // off: every segment white, so the student reads the slope
 
         public event Action Changed;          // points added, moved or deleted
         public event Action SelectionChanged;
@@ -277,7 +278,7 @@ namespace DistanceTimeGraph
                 var b = ToPanel(Model[i + 1].t, Model[i + 1].d);
                 UiKit.Line(segments[i].rectTransform, a, b, 7f);
                 float slope = Model.Slope(i);
-                segments[i].color = slope > 0 ? Palette.Cyan : slope < 0 ? Palette.Orange : Palette.Yellow;
+                segments[i].color = !SegmentColours ? Color.white : slope > 0 ? Palette.Cyan : slope < 0 ? Palette.Orange : Palette.Yellow;
             }
 
             while (dots.Count < n)

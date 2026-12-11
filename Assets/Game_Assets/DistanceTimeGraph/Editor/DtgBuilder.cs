@@ -183,6 +183,7 @@ namespace DistanceTimeGraph.EditorTools
             ui.assessment.gameObject.SetActive(false);
 
             MarkStatic(world);
+            DtgRealism.Apply();   // PBR textures, HDRI sky, post-processing (Mats.Create resets the materials to flat colours)
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, ScenePath);
             AssetDatabase.SaveAssets();

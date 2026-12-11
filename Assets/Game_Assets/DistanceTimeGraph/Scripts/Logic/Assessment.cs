@@ -1,73 +1,131 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace DistanceTimeGraph.Logic
 {
+    /// A final-check question. The built-in three live in Assessment.Questions(); a class's own bank is
+    /// StudentData/question_bank.json (same fields). `level` (1-3) is the level whose idea the question checks.
     [Serializable]
     public class AssessmentQuestion
     {
+        public string id = "";
+        public string concept = "";   // rising | flat | falling | speed | reading
+        public int level = 1;
+        public int difficulty = 1;    // 1 easy .. 3 hard
         public string prompt;
         public string[] options;
         public int correct;
+        public string explanation = "";
+
+        public AssessmentQuestion Clone()
+        {
+            var c = (AssessmentQuestion)MemberwiseClone();
+            c.options = options == null ? null : (string[])options.Clone();
+            return c;
+        }
     }
 
-    public enum AssessmentRoute { NextTopic, FromLevel2, FromLevel1 }
-
-    /// The final check: three questions, all of which must be answered before submitting, and the routing by score.
+    /// The final check: one question per level (1-3 questions on the panel), all answered before submitting. Levels
+    /// with a failed run this session get a harder question. Every missed question sends only its own level back for
+    /// practice, followed by new questions on those levels; all correct completes the topic.
     public static class Assessment
     {
         public const string Title = "FINAL CHECK · WHAT DID YOU DISCOVER?";
+        public const int MaxQuestions = 3;
 
         public static AssessmentQuestion[] Questions() => new[]
         {
             new AssessmentQuestion
             {
+                id = "rise-steeper", concept = "rising", level = 1, difficulty = 1,
                 prompt = "What does a steeper upward graph segment make the car do?",
                 options = new[] { "Move away from the start faster", "Remain at the same distance", "Move back toward the start" },
                 correct = 0
             },
             new AssessmentQuestion
             {
+                id = "flat-wait", concept = "flat", level = 2, difficulty = 1,
                 prompt = "The graph remains at 40 m from 6 s to 9 s. What does the car do?",
                 options = new[] { "Moves forward for three seconds", "Waits at 40 m for three seconds", "Returns to the start" },
                 correct = 1
             },
             new AssessmentQuestion
             {
+                id = "fall-return", concept = "falling", level = 3, difficulty = 1,
                 prompt = "The graph falls from 60 m to 20 m as time increases. What does this mean?",
                 options = new[] { "The car moves back toward the start", "The car remains at 60 m", "The car instantly resets" },
                 correct = 0
             },
         };
 
-        /// -1 means unanswered.
-        public static bool AllAnswered(IList<int> answers)
+        /// One question for each level in `levels` (0-based), in level order. A failed level gets the hardest unasked
+        /// question; otherwise a preferred (planned) question first, then the easiest unasked one. Questions already
+        /// asked this session are used again only when a level has nothing new.
+        public static List<AssessmentQuestion> Pick(IList<AssessmentQuestion> bank, IList<string> preferred, IEnumerable<int> levels,
+            ICollection<int> failedLevels, ICollection<string> asked)
         {
-            if (answers == null || answers.Count < 3) return false;
-            foreach (var a in answers) if (a < 0) return false;
+            var chosen = new List<AssessmentQuestion>();
+            preferred = preferred ?? new List<string>();
+            foreach (int level in levels.Distinct().OrderBy(l => l).Take(MaxQuestions))
+            {
+                var all = bank.Where(q => q.level == level + 1).ToList();
+                var pool = all.Where(q => asked == null || !asked.Contains(q.id)).ToList();
+                if (pool.Count == 0) pool = all;
+                if (pool.Count == 0) continue;
+                bool failed = failedLevels != null && failedLevels.Contains(level);
+                var best = pool
+                    .Select((q, i) => (q, i))
+                    .OrderBy(x => failed ? -x.q.difficulty : 0)
+                    .ThenBy(x => preferred.Contains(x.q.id) ? 0 : 1)
+                    .ThenBy(x => x.q.difficulty)
+                    .ThenBy(x => x.i)
+                    .First().q;
+                chosen.Add(best);
+            }
+            return chosen;
+        }
+
+        /// -1 means unanswered.
+        public static bool AllAnswered(IList<int> answers, int count)
+        {
+            if (answers == null || answers.Count < count) return false;
+            for (int i = 0; i < count; i++) if (answers[i] < 0) return false;
             return true;
         }
 
-        public static int Score(AssessmentQuestion[] questions, IList<int> answers)
+        public static int Score(IList<AssessmentQuestion> questions, IList<int> answers)
         {
             int n = 0;
-            for (int i = 0; i < questions.Length && i < answers.Count; i++) if (answers[i] == questions[i].correct) n++;
+            for (int i = 0; i < questions.Count && i < answers.Count; i++) if (answers[i] == questions[i].correct) n++;
             return n;
         }
 
-        public static AssessmentRoute Route(int score) =>
-            score >= 3 ? AssessmentRoute.NextTopic : score == 2 ? AssessmentRoute.FromLevel2 : AssessmentRoute.FromLevel1;
+        /// The levels (0-based, ascending) whose questions were missed: each goes back for practice. Empty = topic complete.
+        public static List<int> MissedLevels(IList<AssessmentQuestion> questions, IList<int> answers)
+        {
+            var levels = new SortedSet<int>();
+            for (int i = 0; i < questions.Count; i++)
+                if (i >= answers.Count || answers[i] != questions[i].correct) levels.Add(Math.Max(0, questions[i].level - 1));
+            return levels.ToList();
+        }
 
-        public static string ResultTitle(int score) => score >= 3 ? "TOPIC COMPLETE" : $"{score} OF 3 CORRECT";
+        public static string RouteName(IList<int> missed) =>
+            missed.Count == 0 ? "NextTopic" : "Practise:" + string.Join(",", missed.Select(l => l + 1));
 
-        public static string ResultMessage(int score) =>
-            score >= 3 ? "You understand how graph shape controls straight-line motion."
-            : score == 2 ? "Review waiting and return motion from Level 2."
-            : "Let’s rebuild the idea from the beginning.";
+        public static string ResultTitle(int score, int total) => score >= total ? "TOPIC COMPLETE" : $"{score} OF {total} CORRECT";
 
-        public static string ResultButton(int score) =>
-            score >= 3 ? "NEXT TOPIC" : score == 2 ? "START FROM LEVEL 2" : "RESTART FROM LEVEL 1";
+        public static string ResultMessage(IList<int> missed)
+        {
+            if (missed.Count == 0) return "You understand how graph shape controls straight-line motion.";
+            string names = string.Join(" and ", missed.Select(l => $"Level {l + 1}"));
+            return $"Practise {names} again with a new route, then answer new questions about {(missed.Count == 1 ? "it" : "them")}.";
+        }
+
+        public static string ResultButton(IList<int> missed) =>
+            missed.Count == 0 ? "NEXT TOPIC" : $"PRACTISE LEVEL {missed[0] + 1}";
     }
+
 
     /// The 13 steps of the topic (plus the failure review inside a level).
     public enum GameState
@@ -128,19 +186,10 @@ namespace DistanceTimeGraph.Logic
 
         public void ClearAnswers() { for (int i = 0; i < answers.Length; i++) answers[i] = -1; }
 
-        /// Two correct: Level 1 stays complete; Levels 2 and 3 and their attempts are cleared.
-        public void ResetFromLevel2()
+        /// Missed final-check questions: only those levels, their attempts and the answers are cleared. Settings stay.
+        public void ResetLevels(IEnumerable<int> levels)
         {
-            for (int i = 1; i < 3; i++) { levelComplete[i] = false; }
-            attempts.RemoveAll(a => a.level >= 1);
-            ClearAnswers();
-        }
-
-        /// One or zero correct: all level progress, graphs, attempts and answers are cleared. Settings stay.
-        public void ResetAll()
-        {
-            for (int i = 0; i < 3; i++) { levelComplete[i] = false; }
-            attempts.Clear();
+            foreach (int i in levels) { levelComplete[i] = false; attempts.RemoveAll(a => a.level == i); }
             ClearAnswers();
         }
     }
