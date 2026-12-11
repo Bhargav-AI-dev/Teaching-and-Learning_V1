@@ -1,0 +1,21 @@
+{
+  "_comment": "Local settings. The server always binds to 127.0.0.1. launchTarget: \"editor\" opens the lesson scene in Play mode in the Unity Editor on this PC (starting Unity if it is closed); \"quest\" opens the installed APK on a USB-connected Quest. unityEditorPath / unityProjectPath: leave empty to use the Hub editor matching the project's version and the folder above MotionLab/. questSerial: leave empty to auto-select when exactly one authorized device is connected. adbPath: leave empty to use adb on PATH, then Unity's bundled adb.exe. recordGameplay (editor mode only): each lesson launched for a student is recorded from the Game view (what the headset shows, no audio) to StudentData/students/<id>/recordings/<module>/<date-time>_session<n>.mp4; recordingFps / recordingMaxWidth set the video's frame rate and largest width. liveView (editor mode only): the operator page can watch the Game view live on this laptop at liveViewFps frames per second, liveViewWidth pixels wide.",
+  "port": 8765,
+  "launchTarget": "editor",
+  "unityEditorPath": "",
+  "unityProjectPath": "",
+  "editorStartTimeoutSeconds": 900,
+  "editorOpenTimeoutSeconds": 180,
+  "editorRequireVr": true,
+  "studentDataPath": "",
+  "recordGameplay": true,
+  "recordingFps": 30,
+  "recordingMaxWidth": 1280,
+  "liveView": true,
+  "liveViewFps": 10,
+  "liveViewWidth": 960,
+  "questSerial": "",
+  "adbPath": "",
+  "adbTimeoutSeconds": 10,
+  "launchTimeoutSeconds": 30
+}

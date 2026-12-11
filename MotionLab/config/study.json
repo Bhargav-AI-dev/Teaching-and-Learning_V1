@@ -1,0 +1,20 @@
+{
+  "_comment": "Study settings. defaultPlace: pre-filled in the check-in Place field (the operator can change it per visit). export.columns: the CSV export columns, in order (see README for the allowed names).",
+  "defaultPlace": "IIIT",
+  "export": {
+    "includeStudentId": true,
+    "columns": [
+      "session_id",
+      "student_id",
+      "session_date",
+      "place",
+      "module_id",
+      "module_label",
+      "launch_status",
+      "launch_attempts",
+      "study_status",
+      "completed_at",
+      "completion_note"
+    ]
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "_comment": "Motion Lab module manifest. One entry per lesson APK. 'package' and 'activity' must come from the built APK or the installed app (python -m motionlab inspect-apk / inspect-device --write). Never type them in by guesswork; a lesson stays unavailable while either is null.",
+  "schema": 1,
+  "modules": [
+    {
+      "id": "direction_origin",
+      "label": "Direction & Origin",
+      "concept": "A reference point x = 0 and a chosen positive direction give every position a signed value.",
+      "unityScene": "Assets/Scenes/Direction_Origin.unity",
+      "viz": "numberline",
+      "pilot": true,
+      "package": null,
+      "activity": null,
+      "verifiedFrom": null
+    },
+    {
+      "id": "distance_displacement",
+      "label": "Distance & Displacement",
+      "concept": "Distance is the length of the path taken; displacement is the straight arrow from start to finish.",
+      "unityScene": "Assets/Scenes/Distance_And_Displacement.unity",
+      "viz": "displacement",
+      "pilot": false,
+      "package": null,
+      "activity": null,
+      "verifiedFrom": null
+    },
+    {
+      "id": "rest_and_motion",
+      "label": "Rest & Motion",
+      "concept": "Whether something is at rest or moving depends on the frame of reference.",
+      "unityScene": "Assets/Scenes/Rest_and_Motion.unity",
+      "viz": "frames",
+      "pilot": false,
+      "package": null,
+      "activity": null,
+      "verifiedFrom": null
+    },
+    {
+      "id": "speed",
+      "label": "Speed",
+      "concept": "Speed is distance covered per unit time.",
+      "unityScene": "Assets/Scenes/Speed.unity",
+      "viz": "trail-speed",
+      "pilot": false,
+      "package": null,
+      "activity": null,
+      "verifiedFrom": null
+    },
+    {
+      "id": "velocity",
+      "label": "Velocity",
+      "concept": "Velocity is displacement per unit time, so it carries a direction.",
+      "unityScene": "Assets/Scenes/Velocity.unity",
+      "viz": "trail-velocity",
+      "pilot": false,
+      "package": null,
+      "activity": null,
+      "verifiedFrom": null
+    },
+    {
+      "id": "distance_time_graph",
+      "label": "Distance–Time Graph",
+      "concept": "On a distance–time graph the slope is the speed.",
+      "unityScene": "Assets/Scenes/Distance_Time_Graph.unity",
+      "viz": "graph-dt",
+      "pilot": false,
+      "package": null,
+      "activity": null,
+      "verifiedFrom": null
+    },
+    {
+      "id": "velocity_time_graph",
+      "label": "Velocity–Time Graph",
+      "concept": "On a velocity–time graph the slope is acceleration and the area is displacement.",
+      "unityScene": "Assets/Scenes/Velocity_Time_Graph.unity",
+      "viz": "graph-vt",
+      "pilot": false,
+      "package": null,
+      "activity": null,
+      "verifiedFrom": null
+    },
+    {
+      "id": "uniform_motion",
+      "label": "Uniform Motion",
+      "concept": "Equal distances in equal intervals of time.",
+      "unityScene": "Assets/Scenes/Unfirom_Motion.unity",
+      "viz": "trail-uniform",
+      "pilot": false,
+      "package": null,
+      "activity": null,
+      "verifiedFrom": null
+    },
+    {
+      "id": "non_uniform_motion",
+      "label": "Non-Uniform Motion",
+      "concept": "Unequal distances in equal intervals of time.",
+      "unityScene": "Assets/Scenes/Non_Unifrom_Motion.unity",
+      "viz": "trail-nonuniform",
+      "pilot": false,
+      "package": null,
+      "activity": null,
+      "verifiedFrom": null
+    },
+    {
+      "id": "acceleration_retardation",
+      "label": "Acceleration & Retardation",
+      "concept": "Speeding up and slowing down are both changes in velocity over time.",
+      "unityScene": "Assets/Scenes/Acceleration_Retardation.unity",
+      "viz": "trail-accel",
+      "pilot": false,
+      "package": null,
+      "activity": null,
+      "verifiedFrom": null
+    },
+    {
+      "id": "equations_of_motion",
+      "label": "Equations of Motion",
+      "concept": "v = u + at, s = ut + ½at², v² = u² + 2as.",
+      "unityScene": "Assets/Scenes/Equations_of_Motion.unity",
+      "viz": "graph-eom",
+      "pilot": false,
+      "package": null,
+      "activity": null,
+      "verifiedFrom": null
+    }
+  ]
+}
