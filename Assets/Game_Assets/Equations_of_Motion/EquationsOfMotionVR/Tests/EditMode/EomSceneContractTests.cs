@@ -42,7 +42,8 @@ namespace TeachingAndLearning.EquationsOfMotion.Tests
             {
                 var a = System.AppDomain.CurrentDomain.GetAssemblies().First(x => x.GetName().Name == asm);
                 foreach (var r in a.GetReferencedAssemblies())
-                    Assert.IsFalse(r.Name.StartsWith("TeachingAndLearning.") && !r.Name.StartsWith("TeachingAndLearning.EquationsOfMotion"), asm + " references " + r.Name);
+                    // TeachingAndLearning.StudentData is the shared student layer (who is playing, plans, session logs), not a lesson.
+                    Assert.IsFalse(r.Name.StartsWith("TeachingAndLearning.") && !r.Name.StartsWith("TeachingAndLearning.EquationsOfMotion") && r.Name != "TeachingAndLearning.StudentData", asm + " references " + r.Name);
             }
         }
     }

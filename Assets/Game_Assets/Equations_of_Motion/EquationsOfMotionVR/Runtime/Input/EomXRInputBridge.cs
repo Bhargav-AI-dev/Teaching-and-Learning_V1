@@ -7,7 +7,8 @@ namespace TeachingAndLearning.EquationsOfMotion
     /// <summary>
     /// XR controllers to router pointers (actions created in code, no global input edits). Trigger presses buttons /
     /// pulls blocks / fires; grip grabs nearby blocks; A = confirm, X = hint, B/Y = pause, left stick click = recover
-    /// blocks, right stick click = recenter. Head and controller poses come from tracked pose drivers and are never overridden.
+    /// blocks, right stick click = recenter (stick movement is EomThumbstickLocomotion). Head and controller poses come from
+    /// tracked pose drivers and are never overridden.
     /// </summary>
     [DefaultExecutionOrder(-90)]
     public sealed class EomXRInputBridge : MonoBehaviour

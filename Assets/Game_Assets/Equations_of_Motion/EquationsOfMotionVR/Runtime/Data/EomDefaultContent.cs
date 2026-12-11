@@ -12,60 +12,46 @@ namespace TeachingAndLearning.EquationsOfMotion
         const string Minus = "\u2212";
         const string MS2 = " m/s\u00b2";
 
-        static string FvText(double u, double a, double t, string who)
+        static EomProblemVariant P(string id, EomProblemFamily f, double u, double a, double t, double s = 0, string who = "")
         {
-            string start = u == 0 ? who + " starts from rest and accelerates" : who + " moving at " + u + " m/s accelerates";
-            return start + " uniformly at " + a + MS2 + " for " + t + " s. What is the final velocity?";
+            return EomProblemText.Make(id, f, u, a, t, s, who);
         }
 
         public static List<EomProblemDefinition> EscapeProblems()
         {
             var fv = new EomProblemDefinition { family = EomProblemFamily.FinalVelocity, title = "Final velocity", concept = "v = u + at: velocity grows by a every second." };
-            fv.variants.Add(EomProblemVariant.Make("E-FV-1", fv.family, EomQuantity.V, FvText(0, 2, 5, "A car"), u: 0, a: 2, t: 5));
-            fv.variants.Add(EomProblemVariant.Make("E-FV-2", fv.family, EomQuantity.V, FvText(3, 2, 4, "A cyclist"), u: 3, a: 2, t: 4));
-            fv.variants.Add(EomProblemVariant.Make("E-FV-3", fv.family, EomQuantity.V, FvText(2, 3, 4, "A cart"), u: 2, a: 3, t: 4));
+            fv.variants.Add(P("E-FV-1", fv.family, 0, 2, 5, who: "A car"));
+            fv.variants.Add(P("E-FV-2", fv.family, 3, 2, 4, who: "A cyclist"));
+            fv.variants.Add(P("E-FV-3", fv.family, 2, 3, 4, who: "A cart"));
 
             var za = new EomProblemDefinition { family = EomProblemFamily.ZeroAccelerationDisplacement, title = "Displacement", concept = "With a = 0, s = ut + \u00bdat\u00b2 reduces to s = ut." };
-            za.variants.Add(EomProblemVariant.Make("E-ZA-1", za.family, EomQuantity.S, "A train moves in a straight line at 15 m/s for 4 s with zero acceleration. Taking forward as positive, what is its displacement?", u: 15, a: 0, t: 4));
-            za.variants.Add(EomProblemVariant.Make("E-ZA-2", za.family, EomQuantity.S, "A bus moves in a straight line at 12 m/s for 5 s with zero acceleration. Taking forward as positive, what is its displacement?", u: 12, a: 0, t: 5));
-            za.variants.Add(EomProblemVariant.Make("E-ZA-3", za.family, EomQuantity.S, "A boat moves in a straight line at 8 m/s for 6 s with zero acceleration. Taking forward as positive, what is its displacement?", u: 8, a: 0, t: 6));
+            za.variants.Add(P("E-ZA-1", za.family, 15, 0, 4, who: "A train"));
+            za.variants.Add(P("E-ZA-2", za.family, 12, 0, 5, who: "A bus"));
+            za.variants.Add(P("E-ZA-3", za.family, 8, 0, 6, who: "A boat"));
 
             var up = new EomProblemDefinition { family = EomProblemFamily.UpwardMotion, title = "Upward motion", concept = "Velocity can reach zero while the acceleration stays " + Minus + "10 m/s\u00b2." };
-            foreach (var d in new[] { new[] { 20.0, 2.0 }, new[] { 30.0, 2.0 }, new[] { 15.0, 1.0 } })
-            {
-                var p = EomProblemVariant.Make("E-UP-" + (up.variants.Count + 1), up.family, EomQuantity.V,
-                    "Positive is upward. A ball is thrown up at +" + d[0] + " m/s with a constant acceleration of " + Minus + "10" + MS2 + ". What is its velocity after " + d[1] + " s?",
-                    u: d[0], a: -10, t: d[1]);
-                p.positiveDirection = "upward";
-                up.variants.Add(p);
-            }
-            foreach (var p in fv.variants) p.forwardContinues = true;
-            foreach (var p in za.variants) p.forwardContinues = true;
+            up.variants.Add(P("E-UP-1", up.family, 20, -10, 2));
+            up.variants.Add(P("E-UP-2", up.family, 30, -10, 2));
+            up.variants.Add(P("E-UP-3", up.family, 15, -10, 1));
             return new List<EomProblemDefinition> { fv, za, up };
         }
 
         public static List<EomProblemDefinition> GalleryProblems()
         {
             var gv = new EomProblemDefinition { family = EomProblemFamily.GalleryVelocity, title = "Find v from u, a, t", concept = "v = u + at uses u, a and t to find v." };
-            foreach (var d in new[] { new[] { 10.0, 3, 5 }, new[] { 2.0, 4, 3 }, new[] { 5.0, 2, 6 } })
-                gv.variants.Add(EomProblemVariant.Make("G-V-" + (gv.variants.Count + 1), gv.family, EomQuantity.V,
-                    "u = " + d[0] + " m/s, a = " + d[1] + MS2 + ", t = " + d[2] + " s. Find v.", u: d[0], a: d[1], t: d[2]));
+            gv.variants.Add(P("G-V-1", gv.family, 10, 3, 5));
+            gv.variants.Add(P("G-V-2", gv.family, 2, 4, 3));
+            gv.variants.Add(P("G-V-3", gv.family, 5, 2, 6));
 
             var gd = new EomProblemDefinition { family = EomProblemFamily.GalleryDisplacement, title = "Find s from u, a, t", concept = "s = ut + \u00bdat\u00b2 uses u, a and t to find s." };
-            foreach (var d in new[] { new[] { 4.0, 2, 3 }, new[] { 0.0, 4, 5 }, new[] { 2.0, 2, 4 } })
-                gd.variants.Add(EomProblemVariant.Make("G-D-" + (gd.variants.Count + 1), gd.family, EomQuantity.S,
-                    "u = " + d[0] + " m/s, a = " + d[1] + MS2 + ", t = " + d[2] + " s. Find s.", u: d[0], a: d[1], t: d[2]));
+            gd.variants.Add(P("G-D-1", gd.family, 4, 2, 3));
+            gd.variants.Add(P("G-D-2", gd.family, 0, 4, 5));
+            gd.variants.Add(P("G-D-3", gd.family, 2, 2, 4));
 
             var gn = new EomProblemDefinition { family = EomProblemFamily.GalleryNoTimeVelocity, title = "Find v without time", concept = "v\u00b2 = u\u00b2 + 2as finds v when the time is not given." };
-            foreach (var d in new[] { new[] { 6.0, 2, 16 }, new[] { 4.0, 3, 8 }, new[] { 0.0, 2, 25 } })
-            {
-                var p = EomProblemVariant.Make("G-N-" + (gn.variants.Count + 1), gn.family, EomQuantity.V,
-                    "u = " + d[0] + " m/s, a = " + d[1] + MS2 + ", s = " + d[2] + " m, moving forward the whole time. Find v without using time.", u: d[0], a: d[1], s: d[2]);
-                p.forwardContinues = true;
-                gn.variants.Add(p);
-            }
-            foreach (var p in gv.variants) p.forwardContinues = true;
-            foreach (var p in gd.variants) p.forwardContinues = true;
+            gn.variants.Add(P("G-N-1", gn.family, 6, 2, 0, 16));
+            gn.variants.Add(P("G-N-2", gn.family, 4, 3, 0, 8));
+            gn.variants.Add(P("G-N-3", gn.family, 0, 2, 0, 25));
             return new List<EomProblemDefinition> { gv, gd, gn };
         }
 

@@ -8,6 +8,17 @@ namespace TeachingAndLearning.EquationsOfMotion
     /// Level 2: three blank-input cards, a shared Known/Unknown/Equation workbench and keypad. Invalid input never costs an
     /// attempt, solved cards never count twice, a wrong answer replaces only that card's numbers, and the hatch opens at 3/3.
     /// </summary>
+    /// <summary>One scored escape-room answer, for the session log.</summary>
+    public sealed class EomEscapeSubmission
+    {
+        public EomProblemVariant variant;
+        public double value, expected;
+        public bool correct;
+        /// <summary>The equation chosen on the workbench for the card (EomEquationId), -1 for none.</summary>
+        public int equation = -1;
+        public string reason = "";
+    }
+
     public sealed class EomEscapeController : MonoBehaviour
     {
         public EomGameConfig config;
@@ -26,6 +37,10 @@ namespace TeachingAndLearning.EquationsOfMotion
         public int ActiveCard { get; private set; }
         public event Action Completed;
         public event Action<string> TaskSolved;
+        /// <summary>Every scored submission (not invalid input), raised before a wrong card gets new numbers.</summary>
+        public event Action<EomEscapeSubmission> Submitted;
+        public event Action HintShown;
+        public event Action Edited;
         readonly List<string> solvedFamilies = new List<string>();
         readonly int[] hintLevels = new int[3];
         bool wired;
@@ -120,6 +135,7 @@ namespace TeachingAndLearning.EquationsOfMotion
                 default: return;
             }
             card.RefreshEntry();
+            if (Edited != null) Edited();
         }
 
         public void ShowWorkbenchFeedback(string text, bool good)
@@ -143,7 +159,12 @@ namespace TeachingAndLearning.EquationsOfMotion
             double expected = EomKinematicsMath.Solve(v);
             card.Attempts++;
             if (retry != null) retry.RecordAttempt(2);
-            if (EomAnswerEvaluator.IsCorrect(value, expected, config.absoluteTolerance, config.relativeTolerance))
+            int chosen = workbench != null ? workbench.Equation(card.index) : -1;
+            bool right = EomAnswerEvaluator.IsCorrect(value, expected, config.absoluteTolerance, config.relativeTolerance);
+            if (Submitted != null)
+                Submitted(new EomEscapeSubmission { variant = v, value = value, expected = expected, correct = right, equation = chosen,
+                    reason = right ? "" : Reason(v, value, chosen, config.absoluteTolerance, config.relativeTolerance) });
+            if (right)
             {
                 string fam = card.Definition.family.ToString();
                 string explanation = EomWorkedSolution.Substitution(v);
@@ -168,11 +189,25 @@ namespace TeachingAndLearning.EquationsOfMotion
             string hint = WrongAnswerHint(card, value);
             if (audioFx != null) audioFx.Play(EomSound.Error);
             var def = card.Definition;
-            var next = def.Find(selector != null ? selector.Next("escape-" + def.family, def.Ids()) : def.variants[(def.variants.IndexOf(v) + 1) % def.variants.Count].id);
+            string nextId;
+            if (def.ordered || selector == null) { nextId = def.NextAfter(v.id); if (selector != null) selector.MarkUsed("escape-" + def.family, nextId); }
+            else nextId = selector.Next("escape-" + def.family, def.Ids());
+            var next = def.Find(nextId);
             card.Show(def, next);
             card.SetFeedback(hint + "\nNew numbers on this card \u2014 try again.", Bad);
             if (workbench != null) workbench.ResetCard(i);
             return EomSubmitOutcome.Incorrect;
+        }
+
+        /// <summary>Failure code for the agent (prompts.py): wrong_equation, sign_error, forgot_u or wrong_value.</summary>
+        public static string Reason(EomProblemVariant v, double value, int equation, double abs, double rel)
+        {
+            double expected = EomKinematicsMath.Solve(v);
+            if (equation >= 0 && !EomEquationApplicability.IsDirect((EomEquationId)equation, v.knownMask, v.unknown)) return "wrong_equation";
+            if (Math.Abs(expected) > 1e-9 && EomAnswerEvaluator.IsCorrect(-value, expected, abs, rel)) return "sign_error";
+            if (v.family == EomProblemFamily.UpwardMotion && value < 0 && expected >= 0) return "sign_error";
+            if (v.unknown == EomQuantity.V && v.IsKnown(EomQuantity.T) && Math.Abs(v.u) > 1e-9 && EomAnswerEvaluator.IsCorrect(value, v.a * v.t, abs, rel)) return "forgot_u";
+            return "wrong_value";
         }
 
         string WrongAnswerHint(EomProblemCard card, double value)
@@ -195,6 +230,7 @@ namespace TeachingAndLearning.EquationsOfMotion
             string h = EomHintController.ForProblem(card.Variant, hintLevels[ActiveCard]);
             hintLevels[ActiveCard] = Mathf.Min(hintLevels[ActiveCard] + 1, EomHintController.MaxLevel);
             if (presenter != null) presenter.SetFeedback("Hint: " + h, Neutral);
+            if (HintShown != null) HintShown();
             return h;
         }
 

@@ -2,6 +2,7 @@
     "name": "TeachingAndLearning.EquationsOfMotion.Runtime",
     "rootNamespace": "TeachingAndLearning.EquationsOfMotion",
     "references": [
+        "TeachingAndLearning.StudentData",
         "Unity.InputSystem",
         "Unity.TextMeshPro",
         "Unity.RenderPipelines.Universal.Runtime",

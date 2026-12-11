@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TeachingAndLearning.StudentData;
 using UnityEngine;
 
 namespace TeachingAndLearning.EquationsOfMotion
@@ -39,6 +40,16 @@ namespace TeachingAndLearning.EquationsOfMotion
         public event Action<EomGameState> StateChanged;
         bool wired;
 
+        // ---- personalisation (StudentData): the chosen student's plan and session log
+        EomActivePlan plan;                 // null for a guest or a student without a plan
+        EomGameConfig planConfig;           // runtime copy of config holding the planned problems
+        ModuleSessionLogger logger;         // null for a guest
+        bool planApplied, hintPending;
+        public EomActivePlan Plan { get { return plan; } }
+        public ModuleSessionLogger Logger { get { return logger; } }
+        /// <summary>0-based level the plan starts at (0 without a plan).</summary>
+        public int PlanStartLevel { get { return plan != null ? plan.startLevel : 0; } }
+
         static readonly Dictionary<EomGameState, EomGameState[]> Allowed = new Dictionary<EomGameState, EomGameState[]>
         {
             { EomGameState.Boot, new[] { EomGameState.Introduction } },
@@ -68,7 +79,74 @@ namespace TeachingAndLearning.EquationsOfMotion
             return true;
         }
 
-        void Start() { if (autoStart) Boot(); }
+        void Start() { if (autoStart) StudentPrompt.WhenChosen(_ => { if (this != null) Boot(); }); }
+
+        void OnApplicationQuit() { if (logger != null) logger.End(SessionStatus.Incomplete); }
+
+        void OnDestroy()
+        {
+            if (logger != null) logger.End(SessionStatus.Incomplete);
+            if (planConfig != null) Destroy(planConfig);
+        }
+
+        /// <summary>Loads the chosen student's plan (once): planned problems go into a runtime copy of the config, the
+        /// symbol card and first final check follow the plan, and progress is kept per student.</summary>
+        void ApplyStudentPlan()
+        {
+            if (planApplied) return;
+            planApplied = true;
+            var student = CurrentStudent.Student;
+            repository.profile = student != null ? student.id : string.Empty;
+            plan = EomPlanLoader.Load(student, config.questions);
+            if (plan != null)
+            {
+                planConfig = EomPlanLoader.Apply(config, plan);
+                config = assembly.config = escape.config = gallery.config = assessment.config = planConfig;
+                assembly.alwaysShowLegend = plan.showSymbolCard;
+                assessment.planned = plan.questionIds;
+            }
+            logger = ModuleSessionLogger.Begin(EomPlanLoader.ModuleKey, student, plan != null ? plan.planId : null, PlanStartLevel);
+        }
+
+        void LogAttempt(int level, string id, bool ok, string reason, params NamedValue[] values)
+        {
+            if (logger == null) return;
+            logger.Attempt(level, id, ok, reason, hintPending, values);
+            hintPending = false;
+        }
+
+        /// <summary>The student pressed a hint button.</summary>
+        void OnHintShown()
+        {
+            hintPending = true;
+            if (logger != null) logger.HintShown(true);
+        }
+
+        void LogProblem(int level, EomProblemVariant v, bool ok, string reason, params NamedValue[] extra)
+        {
+            var values = new List<NamedValue>
+            {
+                new NamedValue("family", (int)v.family), new NamedValue("u", (float)v.u), new NamedValue("a", (float)v.a)
+            };
+            if (v.IsKnown(EomQuantity.T)) values.Add(new NamedValue("t", (float)v.t));
+            if (v.IsKnown(EomQuantity.S)) values.Add(new NamedValue("s", (float)v.s));
+            values.AddRange(extra);
+            LogAttempt(level, v.id, ok, reason, values.ToArray());
+        }
+
+        void LogQuiz(EomAssessmentRoute route)
+        {
+            if (logger == null || assessment.Questions == null) return;
+            var ids = new List<string>(); var concepts = new List<string>(); var prompts = new List<string>();
+            var answers = new List<int>(); var right = new List<int>();
+            for (int i = 0; i < assessment.Questions.Count; i++)
+            {
+                var q = assessment.Questions[i];
+                ids.Add(q.id); concepts.Add(EomPlanLoader.Concept(q.family)); prompts.Add(q.prompt);
+                answers.Add(i < assessment.Chosen.Count ? assessment.Chosen[i] : -1); right.Add(q.correctIndex);
+            }
+            logger.Quiz(ids, concepts, prompts, answers, right, route.ToString());
+        }
 
         void Wire()
         {
@@ -79,13 +157,29 @@ namespace TeachingAndLearning.EquationsOfMotion
             escape.TaskSolved += fam => { if (Progress.MarkSolved(Progress.escapeSolved, fam)) Save(); };
             gallery.Completed += OnGalleryCompleted;
             assessment.Finished += OnAssessmentFinished;
+            assembly.Checked += (verified, complete, rowFails) => LogAttempt(0, "layout-" + (assembly.Layout != null ? assembly.Layout.layoutId : 0), complete, "rows_wrong",
+                new NamedValue("rowsCorrect", verified), new NamedValue("rowFails", rowFails), new NamedValue("legend", assembly.legend != null && assembly.legend.Visible ? 1 : 0));
+            escape.Submitted += s => LogProblem(1, s.variant, s.correct, s.reason,
+                new NamedValue("answer", (float)s.value), new NamedValue("expected", (float)s.expected), new NamedValue("equation", s.equation));
+            gallery.Picked += (v, eq, ok) =>
+            {
+                var direct = EomEquationApplicability.DirectEquations(v.knownMask, v.unknown);
+                LogProblem(2, v, ok, "wrong_equation", new NamedValue("equation", (int)eq), new NamedValue("correctEquation", direct.Count > 0 ? (int)direct[0] : -1));
+            };
+            assembly.HintShown += OnHintShown;
+            escape.HintShown += OnHintShown;
+            gallery.HintShown += OnHintShown;
+            assessment.QuestionShown += q => { if (logger != null) logger.QuestionShown(q.id); };
+            assessment.AnswerChosen += (q, choice) => { if (logger != null) { logger.AnswerPicked(q.id, choice); logger.QuestionHidden(); } };
+            assessment.ConfidenceChosen += (q, level) => { if (logger != null) logger.Confidence(q.id, level); };
+            escape.Edited += () => { if (logger != null) logger.Edited(); };
             if (instructions.primaryButton != null) instructions.primaryButton.Pressed += b => OnPrimary();
             if (instructions.secondaryButton != null) instructions.secondaryButton.Pressed += b => RestartTopic();
             if (levelResult.continueButton != null) levelResult.continueButton.Pressed += b => Continue();
             if (levelResult.replayButton != null) levelResult.replayButton.Pressed += b => Replay();
             if (assessment.presenter != null && assessment.presenter.continueButton != null) assessment.presenter.continueButton.Pressed += b => AfterAssessment();
             router.CommandRaised += OnCommand;
-            router.PauseChanged += p => { if (pause != null) pause.SetVisible(p); };
+            router.PauseChanged += p => { if (pause != null) pause.SetVisible(p); if (p && logger != null) logger.Paused(); };
             if (pause != null)
             {
                 pause.Wire();
@@ -101,6 +195,7 @@ namespace TeachingAndLearning.EquationsOfMotion
         public void Boot()
         {
             config.EnsureContent();
+            ApplyStudentPlan();
             Progress = repository.Load();
             selector.History = Progress.history;
             selector.SetSeed(config.seed);
@@ -119,11 +214,13 @@ namespace TeachingAndLearning.EquationsOfMotion
             stations.Place(0);
             assembly.Deactivate(); escape.Deactivate(); gallery.Deactivate();
             if (Progress.level >= 5) Progress.ResetFrom(1);
+            int first = PlanStartLevel + 1;
+            if (Progress.level < first) Progress.level = first;     // the plan skips mastered levels
             if (popupAnchors.Length > 0) instructions.PlaceAt(popupAnchors[0]);
-            bool resume = Progress.level > 1;
+            bool resume = Progress.level > first || (first > 1 && (Progress.escapeSolved.Count > 0 || Progress.gallerySolved.Count > 0));
             instructions.Show("9. EQUATIONS OF MOTION",
                 "Complete the challenges in three levels to open the exit.\n\nLevel 1  Equation Assembly \u2014 build all three equations.\nLevel 2  Kinematics Escape Room \u2014 solve three problems to open the hatch.\nLevel 3  Equation Shooting Gallery \u2014 pick the equation that solves each problem.\n\n" + EomEquationDefinition.Condition,
-                resume ? "CONTINUE LEVEL " + Mathf.Min(Progress.level, 4) : "START",
+                resume ? "CONTINUE LEVEL " + Mathf.Min(Progress.level, 4) : (first > 1 ? "START AT LEVEL " + first : "START"),
                 resume ? "RESTART TOPIC" : null);
             if (title != null) title.SetSubtitle("Complete the challenges in three levels to open the exit.");
         }
@@ -167,6 +264,7 @@ namespace TeachingAndLearning.EquationsOfMotion
         {
             if (!Go(EomGameState.Assembly)) return;
             Progress.level = 1; Progress.layoutId = layoutId; Save();
+            if (logger != null) logger.LevelStarted();
             escape.Deactivate(); gallery.Deactivate();
             Station(0, () => assembly.Begin(EomAssemblyLayout.Generate(layoutId, config.seed)));
         }
@@ -190,6 +288,7 @@ namespace TeachingAndLearning.EquationsOfMotion
         {
             if (!Go(EomGameState.EscapeTasks)) return;
             Progress.level = 2; Save();
+            if (logger != null) logger.LevelStarted();
             assembly.Deactivate(); gallery.Deactivate();
             Station(1, () => escape.Begin(firstAttempt, Progress.escapeSolved));
         }
@@ -206,6 +305,7 @@ namespace TeachingAndLearning.EquationsOfMotion
         {
             if (!Go(EomGameState.Gallery)) return;
             Progress.level = 3; Save();
+            if (logger != null) logger.LevelStarted();
             if (escape.hatch != null) escape.hatch.Unlock();
             assembly.Deactivate(); escape.Deactivate();
             Station(2, () => gallery.Begin(firstAttempt, Progress.gallerySolved));
@@ -225,7 +325,7 @@ namespace TeachingAndLearning.EquationsOfMotion
             if (!Go(EomGameState.FinalAssessment)) return;
             Progress.level = 4; Save();
             assembly.Deactivate(); escape.Deactivate(); gallery.Deactivate();
-            Station(2, () => assessment.Begin(Progress.assessmentRound));
+            Station(2, () => { assessment.askConfidence = ConfidenceAsk.Enabled(logger); assessment.Begin(Progress.assessmentRound); });
         }
 
         void Continue()
@@ -241,6 +341,7 @@ namespace TeachingAndLearning.EquationsOfMotion
         {
             if (State != EomGameState.LevelComplete && State != EomGameState.HatchUnlocked) return;
             levelResult.Hide();
+            if (logger != null) logger.Replayed();
             if (CompletedLevel == 1) EnterAssembly(selector.NextLayout(config.layoutCount));
             else if (CompletedLevel == 2) { Progress.escapeSolved.Clear(); EnterEscape(false); }
             else { Progress.gallerySolved.Clear(); EnterGallery(false); }
@@ -252,11 +353,13 @@ namespace TeachingAndLearning.EquationsOfMotion
             Progress.lastScore = correct;
             var route = EomAssessmentRoutingPolicy.Route(correct);
             LastRoute = route;
+            LogQuiz(route);
             string summary = correct + " / 3 correct\n\n" + assessment.Summary() + "\n" + EomAssessmentRoutingPolicy.Describe(route);
             if (route == EomAssessmentRoute.TopicComplete)
             {
                 Go(EomGameState.TopicComplete);
                 Progress.level = 5; Progress.topicComplete = true; Save();
+                if (logger != null) logger.End(SessionStatus.Ended);
                 if (finalExit != null) finalExit.Unlock();
                 if (audioFx != null) audioFx.Play(EomSound.Fanfare);
                 assessment.presenter.ShowSummary("TOPIC COMPLETE", summary, "FINISH");

@@ -11,6 +11,15 @@ namespace TeachingAndLearning.EquationsOfMotion
         public string title = string.Empty;
         public string concept = string.Empty;
         public List<EomProblemVariant> variants = new List<EomProblemVariant>();
+        /// <summary>Planned problems (EomPlanLoader): a wrong answer brings the next one in list order instead of a random unseen one.</summary>
+        [NonSerialized] public bool ordered;
+
+        /// <summary>The id after <paramref name="id"/> in list order, wrapping round.</summary>
+        public string NextAfter(string id)
+        {
+            int i = variants.FindIndex(v => v.id == id);
+            return variants[(i + 1) % variants.Count].id;
+        }
 
         public EomProblemVariant Find(string id)
         {

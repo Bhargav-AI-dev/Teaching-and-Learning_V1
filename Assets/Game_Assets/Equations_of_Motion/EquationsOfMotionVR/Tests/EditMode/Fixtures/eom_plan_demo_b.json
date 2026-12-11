@@ -1,0 +1,260 @@
+{
+  "schema": 1,
+  "module": "equations_of_motion",
+  "planId": "demo-b-20261101T152012",
+  "studentId": "demo-b",
+  "createdUtc": "2026-11-01T15:20:12+00:00",
+  "startLevel": 0,
+  "questionIds": [
+    "Q-V-2",
+    "Q-D-3",
+    "Q-N-2"
+  ],
+  "rationale": "Rule-based plan from recent sessions (Level 1 strong, Level 2 strong, Level 3 strong). A struggling level or problem type starts with small whole numbers; a strong one starts with a harder problem using halves.",
+  "teacherNote": "Level 1 strong, Level 2 strong, Level 3 strong.",
+  "showSymbolCard": false,
+  "escape": [
+    {
+      "id": "p2_FV1",
+      "family": "FinalVelocity",
+      "who": "A scooter",
+      "u": 4.5,
+      "a": 1.5,
+      "t": 3.0,
+      "s": 0.0,
+      "difficulty": 3
+    },
+    {
+      "id": "p2_FV2",
+      "family": "FinalVelocity",
+      "who": "A car",
+      "u": 0.0,
+      "a": 2.0,
+      "t": 5.0,
+      "s": 0.0,
+      "difficulty": 1
+    },
+    {
+      "id": "p2_FV3",
+      "family": "FinalVelocity",
+      "who": "A cyclist",
+      "u": 3.0,
+      "a": 2.0,
+      "t": 4.0,
+      "s": 0.0,
+      "difficulty": 1
+    },
+    {
+      "id": "p2_FV4",
+      "family": "FinalVelocity",
+      "who": "A cart",
+      "u": 2.0,
+      "a": 3.0,
+      "t": 4.0,
+      "s": 0.0,
+      "difficulty": 1
+    },
+    {
+      "id": "p2_ZA1",
+      "family": "ZeroAccelerationDisplacement",
+      "who": "A tram",
+      "u": 12.5,
+      "a": 0.0,
+      "t": 4.0,
+      "s": 0.0,
+      "difficulty": 3
+    },
+    {
+      "id": "p2_ZA2",
+      "family": "ZeroAccelerationDisplacement",
+      "who": "A train",
+      "u": 15.0,
+      "a": 0.0,
+      "t": 4.0,
+      "s": 0.0,
+      "difficulty": 2
+    },
+    {
+      "id": "p2_ZA3",
+      "family": "ZeroAccelerationDisplacement",
+      "who": "A bus",
+      "u": 12.0,
+      "a": 0.0,
+      "t": 5.0,
+      "s": 0.0,
+      "difficulty": 2
+    },
+    {
+      "id": "p2_ZA4",
+      "family": "ZeroAccelerationDisplacement",
+      "who": "A boat",
+      "u": 8.0,
+      "a": 0.0,
+      "t": 6.0,
+      "s": 0.0,
+      "difficulty": 2
+    },
+    {
+      "id": "p2_UP1",
+      "family": "UpwardMotion",
+      "who": "",
+      "u": 25.0,
+      "a": -10.0,
+      "t": 2.5,
+      "s": 0.0,
+      "difficulty": 3
+    },
+    {
+      "id": "p2_UP2",
+      "family": "UpwardMotion",
+      "who": "",
+      "u": 20.0,
+      "a": -10.0,
+      "t": 2.0,
+      "s": 0.0,
+      "difficulty": 2
+    },
+    {
+      "id": "p2_UP3",
+      "family": "UpwardMotion",
+      "who": "",
+      "u": 30.0,
+      "a": -10.0,
+      "t": 2.0,
+      "s": 0.0,
+      "difficulty": 1
+    },
+    {
+      "id": "p2_UP4",
+      "family": "UpwardMotion",
+      "who": "",
+      "u": 15.0,
+      "a": -10.0,
+      "t": 1.0,
+      "s": 0.0,
+      "difficulty": 1
+    }
+  ],
+  "gallery": [
+    {
+      "id": "p2_GV1",
+      "family": "GalleryVelocity",
+      "who": "",
+      "u": 12.0,
+      "a": 2.5,
+      "t": 4.0,
+      "s": 0.0,
+      "difficulty": 3
+    },
+    {
+      "id": "p2_GV2",
+      "family": "GalleryVelocity",
+      "who": "",
+      "u": 10.0,
+      "a": 3.0,
+      "t": 5.0,
+      "s": 0.0,
+      "difficulty": 1
+    },
+    {
+      "id": "p2_GV3",
+      "family": "GalleryVelocity",
+      "who": "",
+      "u": 2.0,
+      "a": 4.0,
+      "t": 3.0,
+      "s": 0.0,
+      "difficulty": 1
+    },
+    {
+      "id": "p2_GV4",
+      "family": "GalleryVelocity",
+      "who": "",
+      "u": 5.0,
+      "a": 2.0,
+      "t": 6.0,
+      "s": 0.0,
+      "difficulty": 1
+    },
+    {
+      "id": "p2_GD1",
+      "family": "GalleryDisplacement",
+      "who": "",
+      "u": 3.0,
+      "a": 1.5,
+      "t": 4.0,
+      "s": 0.0,
+      "difficulty": 3
+    },
+    {
+      "id": "p2_GD2",
+      "family": "GalleryDisplacement",
+      "who": "",
+      "u": 0.0,
+      "a": 4.0,
+      "t": 5.0,
+      "s": 0.0,
+      "difficulty": 2
+    },
+    {
+      "id": "p2_GD3",
+      "family": "GalleryDisplacement",
+      "who": "",
+      "u": 4.0,
+      "a": 2.0,
+      "t": 3.0,
+      "s": 0.0,
+      "difficulty": 1
+    },
+    {
+      "id": "p2_GD4",
+      "family": "GalleryDisplacement",
+      "who": "",
+      "u": 2.0,
+      "a": 2.0,
+      "t": 4.0,
+      "s": 0.0,
+      "difficulty": 1
+    },
+    {
+      "id": "p2_GN1",
+      "family": "GalleryNoTimeVelocity",
+      "who": "",
+      "u": 1.0,
+      "a": 1.5,
+      "t": 0.0,
+      "s": 8.0,
+      "difficulty": 3
+    },
+    {
+      "id": "p2_GN2",
+      "family": "GalleryNoTimeVelocity",
+      "who": "",
+      "u": 6.0,
+      "a": 2.0,
+      "t": 0.0,
+      "s": 16.0,
+      "difficulty": 1
+    },
+    {
+      "id": "p2_GN3",
+      "family": "GalleryNoTimeVelocity",
+      "who": "",
+      "u": 4.0,
+      "a": 3.0,
+      "t": 0.0,
+      "s": 8.0,
+      "difficulty": 1
+    },
+    {
+      "id": "p2_GN4",
+      "family": "GalleryNoTimeVelocity",
+      "who": "",
+      "u": 0.0,
+      "a": 2.0,
+      "t": 0.0,
+      "s": 25.0,
+      "difficulty": 1
+    }
+  ]
+}

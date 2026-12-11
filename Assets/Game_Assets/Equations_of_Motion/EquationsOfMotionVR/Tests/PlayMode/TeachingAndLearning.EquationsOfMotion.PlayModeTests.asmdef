@@ -2,6 +2,7 @@
     "name": "TeachingAndLearning.EquationsOfMotion.PlayModeTests",
     "rootNamespace": "TeachingAndLearning.EquationsOfMotion.Tests",
     "references": [
+        "TeachingAndLearning.StudentData",
         "TeachingAndLearning.EquationsOfMotion.Runtime",
         "Unity.InputSystem",
         "Unity.TextMeshPro",

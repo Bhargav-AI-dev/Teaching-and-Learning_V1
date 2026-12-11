@@ -30,6 +30,9 @@ namespace TeachingAndLearning.EquationsOfMotion
         public int[] Arrangement { get; private set; }
         public int WrongSelections { get; private set; }
         public event Action Completed;
+        /// <summary>Every selection: the problem, the equation picked and whether it was right (raised before new numbers load).</summary>
+        public event Action<EomProblemVariant, EomEquationId, bool> Picked;
+        public event Action HintShown;
         readonly List<EomProblemFamily> solved = new List<EomProblemFamily>();
         int draws;
         int hintLevel;
@@ -86,6 +89,7 @@ namespace TeachingAndLearning.EquationsOfMotion
             string key = "gallery-" + fam;
             string id;
             if (canonical || selector == null) { id = def.variants[0].id; if (selector != null) selector.MarkUsed(key, id); }
+            else if (def.ordered && Current != null && Current.family == fam) { id = def.NextAfter(Current.id); selector.MarkUsed(key, id); }
             else id = selector.Next(key, def.Ids());
             Current = def.Find(id);
             Arrangement = EomGalleryTargetLayout.Arrange(config.seed, draws++, Arrangement);
@@ -106,6 +110,7 @@ namespace TeachingAndLearning.EquationsOfMotion
             if (source != null) source.Flash();
             if (retry != null) retry.RecordAttempt(3);
             bool correct = EomEquationApplicability.IsDirect(eq, Current.knownMask, Current.unknown);
+            if (Picked != null) Picked(Current, eq, correct);
             if (correct)
             {
                 solved.Add(Families[RoundIndex]);
@@ -143,6 +148,7 @@ namespace TeachingAndLearning.EquationsOfMotion
             string h = hintLevel < 3 ? EomHintController.ForProblem(Current, hintLevel == 0 ? 1 : (hintLevel == 1 ? 2 : 0)) : EomWorkedSolution.ExampleFor(Current.family);
             hintLevel = Mathf.Min(hintLevel + 1, 3);
             if (presenter != null) presenter.SetFeedback("Hint: " + h, new Color(0.95f, 0.96f, 1f));
+            if (HintShown != null) HintShown();
             return h;
         }
 

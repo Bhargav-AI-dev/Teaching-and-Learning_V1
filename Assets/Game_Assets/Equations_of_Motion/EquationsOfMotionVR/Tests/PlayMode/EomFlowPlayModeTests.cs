@@ -32,10 +32,11 @@ namespace TeachingAndLearning.EquationsOfMotion.Tests
             Assert.IsTrue(a.CheckRow(p.RowFor(EomEquationId.VelocityTime).rowIndex).Correct);
             Assert.AreEqual(EomGameState.Assembly, p.Flow.State, "one row is not enough");
             p.FillRow(p.RowFor(EomEquationId.DisplacementTime), EomEquationDefinition.DisplacementTime.Canonical);
+            int layout = a.Layout.layoutId;
             a.CheckAll();
             Assert.AreEqual(2, a.VerifiedCount);
             Assert.AreEqual(EomGameState.Assembly, p.Flow.State, "two rows are not enough");
-            Assert.IsTrue(a.newSetupButton.gameObject.activeSelf, "failed CHECK ALL offers TRY NEW SETUP");
+            Assert.AreEqual(layout, a.Layout.layoutId, "an unfilled row alone keeps the board");
             p.FillRow(p.RowFor(EomEquationId.VelocityDisplacement), EomEquationDefinition.VelocityDisplacement.Canonical);
             a.CheckAll();
             Assert.AreEqual(3, a.VerifiedCount);
@@ -62,6 +63,27 @@ namespace TeachingAndLearning.EquationsOfMotion.Tests
             Assert.IsFalse(p.Snap.Grab(locked, 1), "verified rows lock against grabs");
             p.Flow.assembly.ResetRow(r1.rowIndex);
             Assert.IsFalse(r1.Locked);
+        }
+
+        [UnityTest]
+        public IEnumerator Assembly_WrongCheckAll_GivesNewSetup_KeepsVerifiedRows_AndHints()
+        {
+            yield return Start();
+            var a = p.Flow.assembly;
+            int before = a.Layout.layoutId;
+            p.FillRow(p.RowFor(EomEquationId.VelocityTime), EomEquationDefinition.VelocityTime.Canonical);
+            var wrong = new[] { EomTokenId.S, EomTokenId.Equals, EomTokenId.U, EomTokenId.T, EomTokenId.Plus, EomTokenId.Half, EomTokenId.A, EomTokenId.T };
+            p.FillRow(p.RowFor(EomEquationId.DisplacementTime), wrong);
+            int rowBefore = p.RowFor(EomEquationId.VelocityTime).rowIndex;
+            Assert.AreEqual(1, a.CheckAll());
+            Assert.AreNotEqual(before, a.Layout.layoutId, "a wrong row brings a new setup at once");
+            Assert.AreNotEqual(rowBefore, p.RowFor(EomEquationId.VelocityTime).rowIndex, "the rows moved");
+            Assert.AreEqual(1, a.VerifiedCount, "the verified equation is kept");
+            Assert.IsTrue(p.RowFor(EomEquationId.VelocityTime).Locked);
+            StringAssert.Contains("t²", p.RowFor(EomEquationId.DisplacementTime).status.text, "the wrong equation's hint moved with it");
+            Assert.AreEqual(0, p.RowFor(EomEquationId.DisplacementTime).FilledCount(), "the wrong row starts empty");
+            Assert.AreEqual(21 - EomEquationDefinition.VelocityTime.SlotCount, a.blocks.Count(b => b.AtHome), "every other block is back in the tray");
+            Assert.IsFalse(a.newSetupButton.gameObject.activeSelf);
         }
 
         [UnityTest]

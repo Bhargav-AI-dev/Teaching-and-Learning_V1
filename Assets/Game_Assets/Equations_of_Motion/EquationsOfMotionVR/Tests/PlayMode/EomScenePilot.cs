@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Globalization;
 using UnityEngine;
+using TeachingAndLearning.StudentData;
 using UnityEngine.SceneManagement;
 
 namespace TeachingAndLearning.EquationsOfMotion.Tests
@@ -17,6 +18,7 @@ namespace TeachingAndLearning.EquationsOfMotion.Tests
         public static IEnumerator Load(EomScenePilot p)
         {
             PlayerPrefs.DeleteKey(EomProgressRepository.Key);
+            CurrentStudent.Set(null);   // a guest: the student picker never opens and nothing is recorded
 #if UNITY_EDITOR
             yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Single));
 #else

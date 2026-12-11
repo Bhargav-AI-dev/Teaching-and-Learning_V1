@@ -7,6 +7,9 @@ namespace TeachingAndLearning.EquationsOfMotion
     {
         public const string Key = "TeachingAndLearning.EquationsOfMotion.Progress.v1";
         public bool persist = true;
+        /// <summary>The student whose progress this is ("" = a guest or no student data): each student resumes their own.</summary>
+        public string profile = string.Empty;
+        string StorageKey { get { return string.IsNullOrEmpty(profile) ? Key : Key + "." + profile; } }
         public EomSessionProgress Current = new EomSessionProgress();
 
         public EomSessionProgress Load()
@@ -15,7 +18,7 @@ namespace TeachingAndLearning.EquationsOfMotion
             if (!persist) return Current;
             try
             {
-                string json = PlayerPrefs.GetString(Key, string.Empty);
+                string json = PlayerPrefs.GetString(StorageKey, string.Empty);
                 if (!string.IsNullOrEmpty(json))
                 {
                     var p = JsonUtility.FromJson<EomSessionProgress>(json);
@@ -30,14 +33,14 @@ namespace TeachingAndLearning.EquationsOfMotion
         public void Save()
         {
             if (!persist) return;
-            PlayerPrefs.SetString(Key, JsonUtility.ToJson(Current));
+            PlayerPrefs.SetString(StorageKey, JsonUtility.ToJson(Current));
             PlayerPrefs.Save();
         }
 
         public void Clear()
         {
             Current = new EomSessionProgress();
-            if (persist) { PlayerPrefs.DeleteKey(Key); PlayerPrefs.Save(); }
+            if (persist) { PlayerPrefs.DeleteKey(StorageKey); PlayerPrefs.Save(); }
         }
     }
 }

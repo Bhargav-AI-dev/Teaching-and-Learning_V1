@@ -191,6 +191,9 @@ namespace TeachingAndLearning.EquationsOfMotion.EditorTools
             haptics.comfort = comfort; audioFx.comfort = comfort;
             modeVis.router = router; modeVis.xrOnly = new[] { gloveL, gloveR }; modeVis.desktopOnly = new[] { desktopHands };
             stations.xrOrigin = origin.transform; stations.cameraTransform = camGo.transform; stations.fader = fader; stations.desktop = desktop; stations.comfort = comfort;
+            // thumbstick walking and snap turning, so the learner can move around and explore in the headset
+            var loco = origin.AddComponent<EomThumbstickLocomotion>();
+            loco.xrOrigin = origin.transform; loco.head = camGo.transform;
             stations.anchors = stands; stations.adjustableHeights = new[] { l1.Board };
             xrBridge.router = router; xrBridge.leftController = left.transform; xrBridge.rightController = right.transform;
             desktop.router = router; desktop.viewCamera = camera; desktop.lookPivot = lookPivot.transform; desktop.eyeHeight = EyeHeight; desktop.startPitch = 8f;
