@@ -37,7 +37,7 @@ namespace SpeedTimeGraphFree
         {
             Debug.Log("[STGF] teacher mode");
             game.popup.Show("TEACHER MODE", "Jump to a part. (Desktop: F1–F4.)", "DEMO", () => game.TeacherJump(0), "Q1 / Q2", () =>
-                game.popup.Show("TEACHER MODE", "Choose the question.", "Q1 SHAPE", () => game.TeacherJump(1), "Q2 SLOPE", () => game.TeacherJump(2), "Q3 AREA", () => game.TeacherJump(3)),
+                game.popup.Show("TEACHER MODE", "Choose the question.", "Q1 SHAPE", () => game.TeacherJump(1), "Q2 SPEED", () => game.TeacherJump(2), "Q3 ALL 3", () => game.TeacherJump(3)),
                 "Q3", () => game.TeacherJump(3));
         }
     }

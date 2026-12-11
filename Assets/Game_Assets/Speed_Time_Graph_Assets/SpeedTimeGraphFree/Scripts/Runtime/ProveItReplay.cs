@@ -44,7 +44,9 @@ namespace SpeedTimeGraphFree
         {
             running = false;
             for (int i = 0; i < 3; i++) game.arena.vehicles[i].SetMotion(new[] { new GraphPoint(0, 0) }, 0);
-            game.message = item.explanation; game.finalCheck.Restore(); game.Refresh();
+            game.message = item.explanation; game.finalCheck.Restore();
+            if (game.finalCheck.explanation) game.finalCheck.explanation.text = item.explanation;   // on the card, not a second card over it
+            game.Refresh();
         }
     }
 }

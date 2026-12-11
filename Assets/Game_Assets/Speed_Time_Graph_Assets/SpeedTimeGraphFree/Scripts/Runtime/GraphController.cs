@@ -89,7 +89,46 @@ namespace SpeedTimeGraphFree
         public void Undo() { if (Editable && Selected.Undo()) game.GraphEdited(); }
         public void ClearGraph() { if (Editable) { Selected.Clear(); game.GraphEdited(); } }
 
-        void Update() { if (toast && toast.gameObject.activeSelf && Time.unscaledTime > toastUntil) toast.gameObject.SetActive(false); }
+        void Update()
+        {
+            if (toast && toast.gameObject.activeSelf && Time.unscaledTime > toastUntil) toast.gameObject.SetActive(false);
+            // The graph windows step aside while the vehicles drive (RUN) and while a popup asks for START, so neither is covered.
+            // A question shows only its own vehicles' windows (Question 1: CAR, Question 2: CAR + BIKE).
+            if (windows == null) { windows = new Canvas[panels.Length]; for (int i = 0; i < panels.Length; i++) windows[i] = panels[i] ? panels[i].canvas.rootCanvas : null; }
+            bool show = game.mode != Mode.Run && !game.popup.Blocking;
+            for (int i = 0; i < windows.Length; i++)
+            {
+                // The final check draws its graph in the middle window only; the empty side windows would crowd its card.
+                bool on = show && game.LaneActive(i) && (game.part != Part.FinalCheck || i == 1);
+                if (windows[i] && windows[i].enabled != on) windows[i].enabled = on;
+            }
+            CentreWindows();
+            // A popup opened after the last refresh: the review card would sit on top of it in front of the eyes.
+            var card = game.feedback ? game.feedback.reviewCard : null;
+            if (game.popup.Blocking && card && card.activeSelf) card.SetActive(false);
+        }
+        Canvas[] windows;   // cached while enabled: a disabled canvas is no longer found through its graphics
+        int placedMask = 7;  // lanes the windows are laid out for (bit per lane); the builder's layout is all three
+
+        /// <summary>The visible windows sit in the middle: one window (Question 1) takes the centre slot, two (Question 2)
+        /// sit either side of the centre, three keep the builder's slots.</summary>
+        void CentreWindows()
+        {
+            int mask = 0; for (int i = 0; i < 3; i++) if (game.LaneActive(i)) mask |= 1 << i;
+            if (mask == placedMask || windows.Length < 3) return;
+            var screens = new FloatingScreen[3];
+            for (int i = 0; i < 3; i++) { screens[i] = windows[i] ? windows[i].GetComponent<FloatingScreen>() : null; if (!screens[i]) return; }
+            placedMask = mask;
+            var active = new List<int>(); for (int i = 0; i < 3; i++) if ((mask & 1 << i) != 0) active.Add(i);
+            for (int k = 0; k < active.Count; k++)
+            {
+                // Slot k of n, on the builder's arc: n = 1 -> the middle slot; n = 2 -> halfway between neighbouring slots.
+                float s = active.Count == 1 ? 1 : active.Count == 2 ? .5f + k : k;
+                int a = Mathf.FloorToInt(s), b = Mathf.Min(2, a + 1); float f = s - a;
+                screens[active[k]].MoveTo(Vector3.Lerp(screens[a].AuthoredOffset, screens[b].AuthoredOffset, f),
+                                          Quaternion.Slerp(screens[a].AuthoredRotation, screens[b].AuthoredRotation, f));
+            }
+        }
 
         // ------------------------------------------------------------------ view
         public void Refresh()
@@ -114,7 +153,9 @@ namespace SpeedTimeGraphFree
                 {
                     if (i == 1) game.finalCheck.Draw(panel);
                     panel.Commit();
-                    if (stories[i]) stories[i].text = i == 1 ? game.finalCheck.Current?.prompt ?? "" : "";
+                    // The question (2-3 lines) is on the card in front of the eyes; here it would run over the graph's axis.
+                    if (names[i]) names[i].text = i == 1 ? "FINAL CHECK · " + game.finalCheck.Current?.concept : "";
+                    if (stories[i]) stories[i].text = "";
                     if (readouts[i]) readouts[i].text = ""; if (statuses[i] && game.Question == 0) statuses[i].text = "";
                     continue;
                 }

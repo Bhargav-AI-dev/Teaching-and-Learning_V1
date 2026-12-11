@@ -49,6 +49,10 @@ namespace SpeedTimeGraphFree
         public void Commit()
         {
             SetVerticesDirty();
+            // Labels saved with the scene (the builder commits once at edit time) are reused, not drawn over.
+            if (pool.Count == 0)
+                foreach (Transform child in transform)
+                    if (child.name == "Graph label" && child.TryGetComponent(out TextMeshProUGUI saved)) pool.Add(saved);
             int n = 0;
             if (numbers && !mini)
             {

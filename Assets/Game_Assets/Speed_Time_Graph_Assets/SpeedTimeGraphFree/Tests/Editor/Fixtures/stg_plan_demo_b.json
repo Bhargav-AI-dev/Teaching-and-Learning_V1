@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "module": "speed_time_graph",
+  "planId": "demo-b-20261110T002751",
+  "studentId": "demo-b",
+  "createdUtc": "2026-11-10T00:27:51+00:00",
+  "startLevel": 0,
+  "questionIds": [
+    "slope_b",
+    "area_b",
+    "crossing_b"
+  ],
+  "rationale": "Rule-based plan from recent sessions (Question 1 strong, Question 2 strong, Question 3 strong). Questions the student is still learning get more runs per variant, earlier hints and the tip for their most common mistake; strong questions keep the standard runs and show hints only when asked. Variants played least come first, and the final check uses the other wording from last time.",
+  "teacherNote": "Question 1 strong, Question 2 strong, Question 3 strong. Final check mistakes: crossing-means-same-place x1.",
+  "levels": [
+    {
+      "level": 0,
+      "variants": [
+        "1B",
+        "1C",
+        "1D",
+        "1A"
+      ],
+      "runs": 3,
+      "hintAfter": 3,
+      "tip": ""
+    },
+    {
+      "level": 1,
+      "variants": [
+        "2B",
+        "2C",
+        "2D",
+        "2A"
+      ],
+      "runs": 3,
+      "hintAfter": 3,
+      "tip": ""
+    },
+    {
+      "level": 2,
+      "variants": [
+        "3B",
+        "3C",
+        "3D",
+        "3A"
+      ],
+      "runs": 3,
+      "hintAfter": 3,
+      "tip": ""
+    }
+  ]
+}

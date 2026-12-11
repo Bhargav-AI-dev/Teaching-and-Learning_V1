@@ -122,7 +122,7 @@
     "zoneMax": 0.0
    }
   ],
-  "title": "DEMO · SAME GRAPH, DIFFERENT VEHICLES",
+  "title": "DEMO \u00b7 SAME GRAPH, DIFFERENT VEHICLES",
   "idea": "One graph drives all three vehicles.\nPut points on the hollow rings, then press RUN.",
   "banner": "Same graph, different vehicles.",
   "keySentence": "Same graph, same motion: all three stop at 256 m."
@@ -221,7 +221,7 @@
      "zoneMax": 0.0
     }
    ],
-   "title": "QUESTION 1 · GRAPH SHAPE",
+   "title": "QUESTION 1 \u00b7 GRAPH SHAPE",
    "idea": "Read each question and draw it.\nHigher line = faster.",
    "banner": "Higher line = faster. Flat = steady. Down = slowing.",
    "keySentence": "Higher line = faster. Flat = steady. Down = slowing."
@@ -323,7 +323,7 @@
      "zoneMax": 0.0
     }
    ],
-   "title": "QUESTION 1 · GRAPH SHAPE",
+   "title": "QUESTION 1 \u00b7 GRAPH SHAPE",
    "idea": "Read each question and draw it.\nHigher line = faster.",
    "banner": "Higher line = faster. Flat = steady. Down = slowing.",
    "keySentence": "Higher line = faster. Flat = steady. Down = slowing."
@@ -425,7 +425,7 @@
      "zoneMax": 0.0
     }
    ],
-   "title": "QUESTION 1 · GRAPH SHAPE",
+   "title": "QUESTION 1 \u00b7 GRAPH SHAPE",
    "idea": "Read each question and draw it.\nHigher line = faster.",
    "banner": "Higher line = faster. Flat = steady. Down = slowing.",
    "keySentence": "Higher line = faster. Flat = steady. Down = slowing."
@@ -523,7 +523,7 @@
      "zoneMax": 0.0
     }
    ],
-   "title": "QUESTION 1 · GRAPH SHAPE",
+   "title": "QUESTION 1 \u00b7 GRAPH SHAPE",
    "idea": "Read each question and draw it.\nHigher line = faster.",
    "banner": "Higher line = faster. Flat = steady. Down = slowing.",
    "keySentence": "Higher line = faster. Flat = steady. Down = slowing."
@@ -536,26 +536,22 @@
    "lanes": [
     {
      "vehicle": "Car",
-     "story": "Speed up at 6 m/s² to 24 m/s. Stay at 24 m/s. Brake at 6 m/s² and stop at 12 s.",
+     "story": "Start at 16 m/s. Keep 16 m/s until 8 s. Stop at 10 s.",
      "solution": [
       {
        "t": 0.0,
-       "v": 0.0
-      },
-      {
-       "t": 4.0,
-       "v": 24.0
+       "v": 16.0
       },
       {
        "t": 8.0,
-       "v": 24.0
+       "v": 16.0
       },
       {
-       "t": 12.0,
+       "t": 10.0,
        "v": 0.0
       }
      ],
-     "stop": 192.0,
+     "stop": 144.0,
      "timeLimit": 16.0,
      "speedLimit": 48.0,
      "gateDistance": 0.0,
@@ -566,18 +562,18 @@
     },
     {
      "vehicle": "Train",
-     "story": "Speed up at 4 m/s² to 24 m/s. Then brake at 4 m/s² and stop at 12 s.",
+     "story": "Start at 16 m/s. Keep 16 m/s until 8 s. Stop at 10 s.",
      "solution": [
       {
        "t": 0.0,
-       "v": 0.0
+       "v": 16.0
       },
       {
-       "t": 6.0,
-       "v": 24.0
+       "t": 8.0,
+       "v": 16.0
       },
       {
-       "t": 12.0,
+       "t": 10.0,
        "v": 0.0
       }
      ],
@@ -592,26 +588,22 @@
     },
     {
      "vehicle": "Bike",
-     "story": "Speed up at 12 m/s² to 24 m/s. Stay at 24 m/s. Brake at 12 m/s² and stop at 12 s.",
+     "story": "Go twice as fast as the car until 8 s. Stop at 10 s.",
      "solution": [
       {
        "t": 0.0,
-       "v": 0.0
+       "v": 32.0
       },
       {
-       "t": 2.0,
-       "v": 24.0
+       "t": 8.0,
+       "v": 32.0
       },
       {
        "t": 10.0,
-       "v": 24.0
-      },
-      {
-       "t": 12.0,
        "v": 0.0
       }
      ],
-     "stop": 240.0,
+     "stop": 288.0,
      "timeLimit": 16.0,
      "speedLimit": 48.0,
      "gateDistance": 0.0,
@@ -621,10 +613,10 @@
      "zoneMax": 0.0
     }
    ],
-   "title": "QUESTION 2 · SLOPE",
-   "idea": "Slope = acceleration.\nTime to speed up = speed ÷ acceleration (32 ÷ 8 = 4 s).",
-   "banner": "Steeper line = bigger acceleration.",
-   "keySentence": "Same top speed + different slopes → different areas → different stopping points."
+   "title": "QUESTION 2 \u00b7 FASTER OR SLOWER",
+   "idea": "Work out the bike's speed from the car's.\nSteady speed = a flat line. Higher line = faster.",
+   "banner": "Flat line = steady speed. Higher line = faster.",
+   "keySentence": "Faster = higher flat line. The faster bike went farther in the same time."
   },
   {
    "id": "2B",
@@ -634,26 +626,22 @@
    "lanes": [
     {
      "vehicle": "Car",
-     "story": "Speed up at 8 m/s² to 32 m/s. Stay at 32 m/s. Brake at 8 m/s² and stop at 12 s.",
+     "story": "Start at 14 m/s. Keep 14 m/s until 10 s. Stop at 12 s.",
      "solution": [
       {
        "t": 0.0,
-       "v": 0.0
+       "v": 14.0
       },
       {
-       "t": 4.0,
-       "v": 32.0
-      },
-      {
-       "t": 8.0,
-       "v": 32.0
+       "t": 10.0,
+       "v": 14.0
       },
       {
        "t": 12.0,
        "v": 0.0
       }
      ],
-     "stop": 256.0,
+     "stop": 154.0,
      "timeLimit": 16.0,
      "speedLimit": 48.0,
      "gateDistance": 0.0,
@@ -664,18 +652,600 @@
     },
     {
      "vehicle": "Train",
-     "story": "Speed up at 4 m/s² to 32 m/s. Then brake at 8 m/s² and stop at 12 s.",
+     "story": "Start at 14 m/s. Keep 14 m/s until 10 s. Stop at 12 s.",
+     "solution": [
+      {
+       "t": 0.0,
+       "v": 14.0
+      },
+      {
+       "t": 10.0,
+       "v": 14.0
+      },
+      {
+       "t": 12.0,
+       "v": 0.0
+      }
+     ],
+     "stop": 154.0,
+     "timeLimit": 16.0,
+     "speedLimit": 48.0,
+     "gateDistance": 0.0,
+     "gateMin": 0.0,
+     "zoneStart": 0.0,
+     "zoneEnd": 0.0,
+     "zoneMax": 0.0
+    },
+    {
+     "vehicle": "Bike",
+     "story": "Go 10 m/s faster than the car until 10 s. Stop at 12 s.",
+     "solution": [
+      {
+       "t": 0.0,
+       "v": 24.0
+      },
+      {
+       "t": 10.0,
+       "v": 24.0
+      },
+      {
+       "t": 12.0,
+       "v": 0.0
+      }
+     ],
+     "stop": 264.0,
+     "timeLimit": 16.0,
+     "speedLimit": 48.0,
+     "gateDistance": 0.0,
+     "gateMin": 0.0,
+     "zoneStart": 0.0,
+     "zoneEnd": 0.0,
+     "zoneMax": 0.0
+    }
+   ],
+   "title": "QUESTION 2 \u00b7 FASTER OR SLOWER",
+   "idea": "Work out the bike's speed from the car's.\nSteady speed = a flat line. Higher line = faster.",
+   "banner": "Flat line = steady speed. Higher line = faster.",
+   "keySentence": "Faster = higher flat line. The faster bike went farther in the same time."
+  },
+  {
+   "id": "2C",
+   "question": 2,
+   "snap": 1.0,
+   "snapV": 2.0,
+   "lanes": [
+    {
+     "vehicle": "Car",
+     "story": "Start at 24 m/s. Keep 24 m/s until 6 s. Stop at 8 s.",
+     "solution": [
+      {
+       "t": 0.0,
+       "v": 24.0
+      },
+      {
+       "t": 6.0,
+       "v": 24.0
+      },
+      {
+       "t": 8.0,
+       "v": 0.0
+      }
+     ],
+     "stop": 168.0,
+     "timeLimit": 16.0,
+     "speedLimit": 48.0,
+     "gateDistance": 0.0,
+     "gateMin": 0.0,
+     "zoneStart": 0.0,
+     "zoneEnd": 0.0,
+     "zoneMax": 0.0
+    },
+    {
+     "vehicle": "Train",
+     "story": "Start at 24 m/s. Keep 24 m/s until 6 s. Stop at 8 s.",
+     "solution": [
+      {
+       "t": 0.0,
+       "v": 24.0
+      },
+      {
+       "t": 6.0,
+       "v": 24.0
+      },
+      {
+       "t": 8.0,
+       "v": 0.0
+      }
+     ],
+     "stop": 168.0,
+     "timeLimit": 16.0,
+     "speedLimit": 48.0,
+     "gateDistance": 0.0,
+     "gateMin": 0.0,
+     "zoneStart": 0.0,
+     "zoneEnd": 0.0,
+     "zoneMax": 0.0
+    },
+    {
+     "vehicle": "Bike",
+     "story": "Go half as fast as the car until 6 s. Stop at 8 s.",
+     "solution": [
+      {
+       "t": 0.0,
+       "v": 12.0
+      },
+      {
+       "t": 6.0,
+       "v": 12.0
+      },
+      {
+       "t": 8.0,
+       "v": 0.0
+      }
+     ],
+     "stop": 84.0,
+     "timeLimit": 16.0,
+     "speedLimit": 48.0,
+     "gateDistance": 0.0,
+     "gateMin": 0.0,
+     "zoneStart": 0.0,
+     "zoneEnd": 0.0,
+     "zoneMax": 0.0
+    }
+   ],
+   "title": "QUESTION 2 \u00b7 FASTER OR SLOWER",
+   "idea": "Work out the bike's speed from the car's.\nSteady speed = a flat line. Higher line = faster.",
+   "banner": "Flat line = steady speed. Higher line = faster.",
+   "keySentence": "Faster = higher flat line. The faster bike went farther in the same time."
+  },
+  {
+   "id": "2D",
+   "question": 2,
+   "snap": 1.0,
+   "snapV": 2.0,
+   "lanes": [
+    {
+     "vehicle": "Car",
+     "story": "Start at 10 m/s. Keep 10 m/s until 8 s. Stop at 10 s.",
+     "solution": [
+      {
+       "t": 0.0,
+       "v": 10.0
+      },
+      {
+       "t": 8.0,
+       "v": 10.0
+      },
+      {
+       "t": 10.0,
+       "v": 0.0
+      }
+     ],
+     "stop": 90.0,
+     "timeLimit": 16.0,
+     "speedLimit": 48.0,
+     "gateDistance": 0.0,
+     "gateMin": 0.0,
+     "zoneStart": 0.0,
+     "zoneEnd": 0.0,
+     "zoneMax": 0.0
+    },
+    {
+     "vehicle": "Train",
+     "story": "Start at 10 m/s. Keep 10 m/s until 8 s. Stop at 10 s.",
+     "solution": [
+      {
+       "t": 0.0,
+       "v": 10.0
+      },
+      {
+       "t": 8.0,
+       "v": 10.0
+      },
+      {
+       "t": 10.0,
+       "v": 0.0
+      }
+     ],
+     "stop": 90.0,
+     "timeLimit": 16.0,
+     "speedLimit": 48.0,
+     "gateDistance": 0.0,
+     "gateMin": 0.0,
+     "zoneStart": 0.0,
+     "zoneEnd": 0.0,
+     "zoneMax": 0.0
+    },
+    {
+     "vehicle": "Bike",
+     "story": "Go three times as fast as the car until 8 s. Stop at 10 s.",
+     "solution": [
+      {
+       "t": 0.0,
+       "v": 30.0
+      },
+      {
+       "t": 8.0,
+       "v": 30.0
+      },
+      {
+       "t": 10.0,
+       "v": 0.0
+      }
+     ],
+     "stop": 270.0,
+     "timeLimit": 16.0,
+     "speedLimit": 48.0,
+     "gateDistance": 0.0,
+     "gateMin": 0.0,
+     "zoneStart": 0.0,
+     "zoneEnd": 0.0,
+     "zoneMax": 0.0
+    }
+   ],
+   "title": "QUESTION 2 \u00b7 FASTER OR SLOWER",
+   "idea": "Work out the bike's speed from the car's.\nSteady speed = a flat line. Higher line = faster.",
+   "banner": "Flat line = steady speed. Higher line = faster.",
+   "keySentence": "Faster = higher flat line. The faster bike went farther in the same time."
+  },
+  {
+   "id": "3A",
+   "question": 3,
+   "snap": 0.5,
+   "snapV": 1.0,
+   "lanes": [
+    {
+     "vehicle": "Car",
+     "story": "Speed up to 20 m/s by 2 s. Keep 20 m/s until 8 s. Stop at 10 s.",
      "solution": [
       {
        "t": 0.0,
        "v": 0.0
       },
       {
+       "t": 2.0,
+       "v": 20.0
+      },
+      {
        "t": 8.0,
-       "v": 32.0
+       "v": 20.0
+      },
+      {
+       "t": 10.0,
+       "v": 0.0
+      }
+     ],
+     "stop": 160.0,
+     "timeLimit": 16.0,
+     "speedLimit": 48.0,
+     "gateDistance": 0.0,
+     "gateMin": 0.0,
+     "zoneStart": 0.0,
+     "zoneEnd": 0.0,
+     "zoneMax": 0.0
+    },
+    {
+     "vehicle": "Train",
+     "story": "Start at 16 m/s. Keep 16 m/s until 12 s. Stop at 14 s.",
+     "solution": [
+      {
+       "t": 0.0,
+       "v": 16.0
       },
       {
        "t": 12.0,
+       "v": 16.0
+      },
+      {
+       "t": 14.0,
+       "v": 0.0
+      }
+     ],
+     "stop": 208.0,
+     "timeLimit": 16.0,
+     "speedLimit": 48.0,
+     "gateDistance": 0.0,
+     "gateMin": 0.0,
+     "zoneStart": 0.0,
+     "zoneEnd": 0.0,
+     "zoneMax": 0.0
+    },
+    {
+     "vehicle": "Bike",
+     "story": "Speed up to 40 m/s by 4 s. Then slow down and stop at 8 s.",
+     "solution": [
+      {
+       "t": 0.0,
+       "v": 0.0
+      },
+      {
+       "t": 4.0,
+       "v": 40.0
+      },
+      {
+       "t": 8.0,
+       "v": 0.0
+      }
+     ],
+     "stop": 160.0,
+     "timeLimit": 16.0,
+     "speedLimit": 48.0,
+     "gateDistance": 0.0,
+     "gateMin": 0.0,
+     "zoneStart": 0.0,
+     "zoneEnd": 0.0,
+     "zoneMax": 0.0
+    }
+   ],
+   "title": "QUESTION 3 \u00b7 ALL THREE",
+   "idea": "Draw all three stories.\nArea under the line = distance.",
+   "banner": "Height = speed. Area under the line = distance.",
+   "keySentence": "Each graph is its own ride: the area under it is where it stops."
+  },
+  {
+   "id": "3B",
+   "question": 3,
+   "snap": 0.5,
+   "snapV": 1.0,
+   "lanes": [
+    {
+     "vehicle": "Car",
+     "story": "Speed up to 24 m/s by 3 s. Keep 24 m/s until 9 s. Stop at 12 s.",
+     "solution": [
+      {
+       "t": 0.0,
+       "v": 0.0
+      },
+      {
+       "t": 3.0,
+       "v": 24.0
+      },
+      {
+       "t": 9.0,
+       "v": 24.0
+      },
+      {
+       "t": 12.0,
+       "v": 0.0
+      }
+     ],
+     "stop": 216.0,
+     "timeLimit": 16.0,
+     "speedLimit": 48.0,
+     "gateDistance": 0.0,
+     "gateMin": 0.0,
+     "zoneStart": 0.0,
+     "zoneEnd": 0.0,
+     "zoneMax": 0.0
+    },
+    {
+     "vehicle": "Train",
+     "story": "Start at 20 m/s. Keep 20 m/s until 10 s. Stop at 14 s.",
+     "solution": [
+      {
+       "t": 0.0,
+       "v": 20.0
+      },
+      {
+       "t": 10.0,
+       "v": 20.0
+      },
+      {
+       "t": 14.0,
+       "v": 0.0
+      }
+     ],
+     "stop": 240.0,
+     "timeLimit": 16.0,
+     "speedLimit": 48.0,
+     "gateDistance": 0.0,
+     "gateMin": 0.0,
+     "zoneStart": 0.0,
+     "zoneEnd": 0.0,
+     "zoneMax": 0.0
+    },
+    {
+     "vehicle": "Bike",
+     "story": "Speed up to 30 m/s by 3 s. Then slow down and stop at 6 s.",
+     "solution": [
+      {
+       "t": 0.0,
+       "v": 0.0
+      },
+      {
+       "t": 3.0,
+       "v": 30.0
+      },
+      {
+       "t": 6.0,
+       "v": 0.0
+      }
+     ],
+     "stop": 90.0,
+     "timeLimit": 16.0,
+     "speedLimit": 48.0,
+     "gateDistance": 0.0,
+     "gateMin": 0.0,
+     "zoneStart": 0.0,
+     "zoneEnd": 0.0,
+     "zoneMax": 0.0
+    }
+   ],
+   "title": "QUESTION 3 \u00b7 ALL THREE",
+   "idea": "Draw all three stories.\nArea under the line = distance.",
+   "banner": "Height = speed. Area under the line = distance.",
+   "keySentence": "Each graph is its own ride: the area under it is where it stops."
+  },
+  {
+   "id": "3C",
+   "question": 3,
+   "snap": 0.5,
+   "snapV": 1.0,
+   "lanes": [
+    {
+     "vehicle": "Car",
+     "story": "Speed up to 16 m/s by 2 s. Keep 16 m/s until 10 s. Stop at 12 s.",
+     "solution": [
+      {
+       "t": 0.0,
+       "v": 0.0
+      },
+      {
+       "t": 2.0,
+       "v": 16.0
+      },
+      {
+       "t": 10.0,
+       "v": 16.0
+      },
+      {
+       "t": 12.0,
+       "v": 0.0
+      }
+     ],
+     "stop": 160.0,
+     "timeLimit": 16.0,
+     "speedLimit": 48.0,
+     "gateDistance": 0.0,
+     "gateMin": 0.0,
+     "zoneStart": 0.0,
+     "zoneEnd": 0.0,
+     "zoneMax": 0.0
+    },
+    {
+     "vehicle": "Train",
+     "story": "Start at 12 m/s. Keep 12 m/s until 14 s. Stop at 16 s.",
+     "solution": [
+      {
+       "t": 0.0,
+       "v": 12.0
+      },
+      {
+       "t": 14.0,
+       "v": 12.0
+      },
+      {
+       "t": 16.0,
+       "v": 0.0
+      }
+     ],
+     "stop": 180.0,
+     "timeLimit": 16.0,
+     "speedLimit": 48.0,
+     "gateDistance": 0.0,
+     "gateMin": 0.0,
+     "zoneStart": 0.0,
+     "zoneEnd": 0.0,
+     "zoneMax": 0.0
+    },
+    {
+     "vehicle": "Bike",
+     "story": "Speed up to 36 m/s by 3 s. Then slow down and stop at 9 s.",
+     "solution": [
+      {
+       "t": 0.0,
+       "v": 0.0
+      },
+      {
+       "t": 3.0,
+       "v": 36.0
+      },
+      {
+       "t": 9.0,
+       "v": 0.0
+      }
+     ],
+     "stop": 162.0,
+     "timeLimit": 16.0,
+     "speedLimit": 48.0,
+     "gateDistance": 0.0,
+     "gateMin": 0.0,
+     "zoneStart": 0.0,
+     "zoneEnd": 0.0,
+     "zoneMax": 0.0
+    }
+   ],
+   "title": "QUESTION 3 \u00b7 ALL THREE",
+   "idea": "Draw all three stories.\nArea under the line = distance.",
+   "banner": "Height = speed. Area under the line = distance.",
+   "keySentence": "Each graph is its own ride: the area under it is where it stops."
+  },
+  {
+   "id": "3D",
+   "question": 3,
+   "snap": 0.5,
+   "snapV": 1.0,
+   "lanes": [
+    {
+     "vehicle": "Car",
+     "story": "Speed up to 30 m/s by 3 s. Keep 30 m/s until 7 s. Stop at 10 s.",
+     "solution": [
+      {
+       "t": 0.0,
+       "v": 0.0
+      },
+      {
+       "t": 3.0,
+       "v": 30.0
+      },
+      {
+       "t": 7.0,
+       "v": 30.0
+      },
+      {
+       "t": 10.0,
+       "v": 0.0
+      }
+     ],
+     "stop": 210.0,
+     "timeLimit": 16.0,
+     "speedLimit": 48.0,
+     "gateDistance": 0.0,
+     "gateMin": 0.0,
+     "zoneStart": 0.0,
+     "zoneEnd": 0.0,
+     "zoneMax": 0.0
+    },
+    {
+     "vehicle": "Train",
+     "story": "Start at 24 m/s. Keep 24 m/s until 8 s. Stop at 12 s.",
+     "solution": [
+      {
+       "t": 0.0,
+       "v": 24.0
+      },
+      {
+       "t": 8.0,
+       "v": 24.0
+      },
+      {
+       "t": 12.0,
+       "v": 0.0
+      }
+     ],
+     "stop": 240.0,
+     "timeLimit": 16.0,
+     "speedLimit": 48.0,
+     "gateDistance": 0.0,
+     "gateMin": 0.0,
+     "zoneStart": 0.0,
+     "zoneEnd": 0.0,
+     "zoneMax": 0.0
+    },
+    {
+     "vehicle": "Bike",
+     "story": "Speed up to 48 m/s by 4 s. Then slow down and stop at 8 s.",
+     "solution": [
+      {
+       "t": 0.0,
+       "v": 0.0
+      },
+      {
+       "t": 4.0,
+       "v": 48.0
+      },
+      {
+       "t": 8.0,
        "v": 0.0
       }
      ],
@@ -687,678 +1257,12 @@
      "zoneStart": 0.0,
      "zoneEnd": 0.0,
      "zoneMax": 0.0
-    },
-    {
-     "vehicle": "Bike",
-     "story": "Speed up at 16 m/s² to 32 m/s. Stay at 32 m/s. Brake at 16 m/s² and stop at 12 s.",
-     "solution": [
-      {
-       "t": 0.0,
-       "v": 0.0
-      },
-      {
-       "t": 2.0,
-       "v": 32.0
-      },
-      {
-       "t": 10.0,
-       "v": 32.0
-      },
-      {
-       "t": 12.0,
-       "v": 0.0
-      }
-     ],
-     "stop": 320.0,
-     "timeLimit": 16.0,
-     "speedLimit": 48.0,
-     "gateDistance": 0.0,
-     "gateMin": 0.0,
-     "zoneStart": 0.0,
-     "zoneEnd": 0.0,
-     "zoneMax": 0.0
     }
    ],
-   "title": "QUESTION 2 · SLOPE",
-   "idea": "Slope = acceleration.\nTime to speed up = speed ÷ acceleration (32 ÷ 8 = 4 s).",
-   "banner": "Steeper line = bigger acceleration.",
-   "keySentence": "Same top speed + different slopes → different areas → different stopping points."
-  },
-  {
-   "id": "2C",
-   "question": 2,
-   "snap": 1.0,
-   "snapV": 2.0,
-   "lanes": [
-    {
-     "vehicle": "Car",
-     "story": "Speed up at 10 m/s² to 20 m/s. Stay at 20 m/s. Brake at 10 m/s² and stop at 10 s.",
-     "solution": [
-      {
-       "t": 0.0,
-       "v": 0.0
-      },
-      {
-       "t": 2.0,
-       "v": 20.0
-      },
-      {
-       "t": 8.0,
-       "v": 20.0
-      },
-      {
-       "t": 10.0,
-       "v": 0.0
-      }
-     ],
-     "stop": 160.0,
-     "timeLimit": 16.0,
-     "speedLimit": 48.0,
-     "gateDistance": 0.0,
-     "gateMin": 0.0,
-     "zoneStart": 0.0,
-     "zoneEnd": 0.0,
-     "zoneMax": 0.0
-    },
-    {
-     "vehicle": "Train",
-     "story": "Speed up at 4 m/s² to 20 m/s. Then brake at 4 m/s² and stop at 10 s.",
-     "solution": [
-      {
-       "t": 0.0,
-       "v": 0.0
-      },
-      {
-       "t": 5.0,
-       "v": 20.0
-      },
-      {
-       "t": 10.0,
-       "v": 0.0
-      }
-     ],
-     "stop": 100.0,
-     "timeLimit": 16.0,
-     "speedLimit": 48.0,
-     "gateDistance": 0.0,
-     "gateMin": 0.0,
-     "zoneStart": 0.0,
-     "zoneEnd": 0.0,
-     "zoneMax": 0.0
-    },
-    {
-     "vehicle": "Bike",
-     "story": "Speed up at 20 m/s² to 20 m/s. Stay at 20 m/s. Brake at 20 m/s² and stop at 10 s.",
-     "solution": [
-      {
-       "t": 0.0,
-       "v": 0.0
-      },
-      {
-       "t": 1.0,
-       "v": 20.0
-      },
-      {
-       "t": 9.0,
-       "v": 20.0
-      },
-      {
-       "t": 10.0,
-       "v": 0.0
-      }
-     ],
-     "stop": 180.0,
-     "timeLimit": 16.0,
-     "speedLimit": 48.0,
-     "gateDistance": 0.0,
-     "gateMin": 0.0,
-     "zoneStart": 0.0,
-     "zoneEnd": 0.0,
-     "zoneMax": 0.0
-    }
-   ],
-   "title": "QUESTION 2 · SLOPE",
-   "idea": "Slope = acceleration.\nTime to speed up = speed ÷ acceleration (32 ÷ 8 = 4 s).",
-   "banner": "Steeper line = bigger acceleration.",
-   "keySentence": "Same top speed + different slopes → different areas → different stopping points."
-  },
-  {
-   "id": "2D",
-   "question": 2,
-   "snap": 1.0,
-   "snapV": 2.0,
-   "lanes": [
-    {
-     "vehicle": "Car",
-     "story": "Speed up at 4 m/s² to 16 m/s. Stay at 16 m/s. Brake at 4 m/s² and stop at 12 s.",
-     "solution": [
-      {
-       "t": 0.0,
-       "v": 0.0
-      },
-      {
-       "t": 4.0,
-       "v": 16.0
-      },
-      {
-       "t": 8.0,
-       "v": 16.0
-      },
-      {
-       "t": 12.0,
-       "v": 0.0
-      }
-     ],
-     "stop": 128.0,
-     "timeLimit": 16.0,
-     "speedLimit": 48.0,
-     "gateDistance": 0.0,
-     "gateMin": 0.0,
-     "zoneStart": 0.0,
-     "zoneEnd": 0.0,
-     "zoneMax": 0.0
-    },
-    {
-     "vehicle": "Train",
-     "story": "Speed up at 2 m/s² to 16 m/s. Then brake at 4 m/s² and stop at 12 s.",
-     "solution": [
-      {
-       "t": 0.0,
-       "v": 0.0
-      },
-      {
-       "t": 8.0,
-       "v": 16.0
-      },
-      {
-       "t": 12.0,
-       "v": 0.0
-      }
-     ],
-     "stop": 96.0,
-     "timeLimit": 16.0,
-     "speedLimit": 48.0,
-     "gateDistance": 0.0,
-     "gateMin": 0.0,
-     "zoneStart": 0.0,
-     "zoneEnd": 0.0,
-     "zoneMax": 0.0
-    },
-    {
-     "vehicle": "Bike",
-     "story": "Speed up at 8 m/s² to 16 m/s. Stay at 16 m/s. Brake at 8 m/s² and stop at 12 s.",
-     "solution": [
-      {
-       "t": 0.0,
-       "v": 0.0
-      },
-      {
-       "t": 2.0,
-       "v": 16.0
-      },
-      {
-       "t": 10.0,
-       "v": 16.0
-      },
-      {
-       "t": 12.0,
-       "v": 0.0
-      }
-     ],
-     "stop": 160.0,
-     "timeLimit": 16.0,
-     "speedLimit": 48.0,
-     "gateDistance": 0.0,
-     "gateMin": 0.0,
-     "zoneStart": 0.0,
-     "zoneEnd": 0.0,
-     "zoneMax": 0.0
-    }
-   ],
-   "title": "QUESTION 2 · SLOPE",
-   "idea": "Slope = acceleration.\nTime to speed up = speed ÷ acceleration (32 ÷ 8 = 4 s).",
-   "banner": "Steeper line = bigger acceleration.",
-   "keySentence": "Same top speed + different slopes → different areas → different stopping points."
-  },
-  {
-   "id": "3A",
-   "question": 3,
-   "snap": 0.5,
-   "snapV": 1.0,
-   "lanes": [
-    {
-     "vehicle": "Car",
-     "story": "Stop at 160 m by 10 s. Never above 32 m/s.",
-     "solution": [
-      {
-       "t": 0.0,
-       "v": 0.0
-      },
-      {
-       "t": 4.0,
-       "v": 32.0
-      },
-      {
-       "t": 5.0,
-       "v": 32.0
-      },
-      {
-       "t": 9.0,
-       "v": 0.0
-      }
-     ],
-     "stop": 160.0,
-     "timeLimit": 10.0,
-     "speedLimit": 32.0,
-     "gateDistance": 0.0,
-     "gateMin": 0.0,
-     "zoneStart": 0.0,
-     "zoneEnd": 0.0,
-     "zoneMax": 0.0
-    },
-    {
-     "vehicle": "Train",
-     "story": "Stop at 240 m by 12 s. Never above 40 m/s.",
-     "solution": [
-      {
-       "t": 0.0,
-       "v": 0.0
-      },
-      {
-       "t": 4.0,
-       "v": 32.0
-      },
-      {
-       "t": 8.0,
-       "v": 32.0
-      },
-      {
-       "t": 11.0,
-       "v": 0.0
-      }
-     ],
-     "stop": 240.0,
-     "timeLimit": 12.0,
-     "speedLimit": 40.0,
-     "gateDistance": 0.0,
-     "gateMin": 0.0,
-     "zoneStart": 0.0,
-     "zoneEnd": 0.0,
-     "zoneMax": 0.0
-    },
-    {
-     "vehicle": "Bike",
-     "story": "Stop at 200 m by 12 s. Never above 40 m/s. Gate 60 m: at least 24 m/s. Slow zone 120–152 m: at most 16 m/s.",
-     "solution": [
-      {
-       "t": 0.0,
-       "v": 0.0
-      },
-      {
-       "t": 2.0,
-       "v": 32.0
-      },
-      {
-       "t": 4.0,
-       "v": 32.0
-      },
-      {
-       "t": 5.0,
-       "v": 16.0
-      },
-      {
-       "t": 9.0,
-       "v": 16.0
-      },
-      {
-       "t": 11.0,
-       "v": 0.0
-      }
-     ],
-     "stop": 200.0,
-     "timeLimit": 12.0,
-     "speedLimit": 40.0,
-     "gateDistance": 60.0,
-     "gateMin": 24.0,
-     "zoneStart": 120.0,
-     "zoneEnd": 152.0,
-     "zoneMax": 16.0
-    }
-   ],
-   "title": "QUESTION 3 · AREA",
-   "idea": "Area under the line = distance.\nMake each vehicle stop in its STOP box.",
-   "banner": "Area under the line = distance travelled.",
-   "keySentence": "Area under the line = distance travelled."
-  },
-  {
-   "id": "3B",
-   "question": 3,
-   "snap": 0.5,
-   "snapV": 1.0,
-   "lanes": [
-    {
-     "vehicle": "Car",
-     "story": "Stop at 120 m by 8 s. Never above 24 m/s.",
-     "solution": [
-      {
-       "t": 0.0,
-       "v": 0.0
-      },
-      {
-       "t": 3.0,
-       "v": 24.0
-      },
-      {
-       "t": 5.0,
-       "v": 24.0
-      },
-      {
-       "t": 8.0,
-       "v": 0.0
-      }
-     ],
-     "stop": 120.0,
-     "timeLimit": 8.0,
-     "speedLimit": 24.0,
-     "gateDistance": 0.0,
-     "gateMin": 0.0,
-     "zoneStart": 0.0,
-     "zoneEnd": 0.0,
-     "zoneMax": 0.0
-    },
-    {
-     "vehicle": "Train",
-     "story": "Stop at 288 m by 14 s. Never above 32 m/s.",
-     "solution": [
-      {
-       "t": 0.0,
-       "v": 0.0
-      },
-      {
-       "t": 4.0,
-       "v": 32.0
-      },
-      {
-       "t": 9.0,
-       "v": 32.0
-      },
-      {
-       "t": 13.0,
-       "v": 0.0
-      }
-     ],
-     "stop": 288.0,
-     "timeLimit": 14.0,
-     "speedLimit": 32.0,
-     "gateDistance": 0.0,
-     "gateMin": 0.0,
-     "zoneStart": 0.0,
-     "zoneEnd": 0.0,
-     "zoneMax": 0.0
-    },
-    {
-     "vehicle": "Bike",
-     "story": "Stop at 160 m by 12 s. Never above 48 m/s. Gate 48 m: at least 24 m/s. Slow zone 96–128 m: at most 16 m/s.",
-     "solution": [
-      {
-       "t": 0.0,
-       "v": 0.0
-      },
-      {
-       "t": 2.0,
-       "v": 32.0
-      },
-      {
-       "t": 3.0,
-       "v": 32.0
-      },
-      {
-       "t": 4.0,
-       "v": 16.0
-      },
-      {
-       "t": 8.0,
-       "v": 16.0
-      },
-      {
-       "t": 9.0,
-       "v": 0.0
-      }
-     ],
-     "stop": 160.0,
-     "timeLimit": 12.0,
-     "speedLimit": 48.0,
-     "gateDistance": 48.0,
-     "gateMin": 24.0,
-     "zoneStart": 96.0,
-     "zoneEnd": 128.0,
-     "zoneMax": 16.0
-    }
-   ],
-   "title": "QUESTION 3 · AREA",
-   "idea": "Area under the line = distance.\nMake each vehicle stop in its STOP box.",
-   "banner": "Area under the line = distance travelled.",
-   "keySentence": "Area under the line = distance travelled."
-  },
-  {
-   "id": "3C",
-   "question": 3,
-   "snap": 0.5,
-   "snapV": 1.0,
-   "lanes": [
-    {
-     "vehicle": "Car",
-     "story": "Stop at 180 m by 12 s. Never above 24 m/s.",
-     "solution": [
-      {
-       "t": 0.0,
-       "v": 0.0
-      },
-      {
-       "t": 4.0,
-       "v": 24.0
-      },
-      {
-       "t": 8.0,
-       "v": 24.0
-      },
-      {
-       "t": 11.0,
-       "v": 0.0
-      }
-     ],
-     "stop": 180.0,
-     "timeLimit": 12.0,
-     "speedLimit": 24.0,
-     "gateDistance": 0.0,
-     "gateMin": 0.0,
-     "zoneStart": 0.0,
-     "zoneEnd": 0.0,
-     "zoneMax": 0.0
-    },
-    {
-     "vehicle": "Train",
-     "story": "Stop at 224 m by 14 s. Never above 32 m/s.",
-     "solution": [
-      {
-       "t": 0.0,
-       "v": 0.0
-      },
-      {
-       "t": 4.0,
-       "v": 32.0
-      },
-      {
-       "t": 7.0,
-       "v": 32.0
-      },
-      {
-       "t": 11.0,
-       "v": 0.0
-      }
-     ],
-     "stop": 224.0,
-     "timeLimit": 14.0,
-     "speedLimit": 32.0,
-     "gateDistance": 0.0,
-     "gateMin": 0.0,
-     "zoneStart": 0.0,
-     "zoneEnd": 0.0,
-     "zoneMax": 0.0
-    },
-    {
-     "vehicle": "Bike",
-     "story": "Stop at 144 m by 14 s. Never above 48 m/s. Gate 40 m: at least 20 m/s. Slow zone 80–120 m: at most 12 m/s.",
-     "solution": [
-      {
-       "t": 0.0,
-       "v": 0.0
-      },
-      {
-       "t": 2.0,
-       "v": 24.0
-      },
-      {
-       "t": 3.0,
-       "v": 24.0
-      },
-      {
-       "t": 4.0,
-       "v": 12.0
-      },
-      {
-       "t": 9.5,
-       "v": 12.0
-      },
-      {
-       "t": 11.5,
-       "v": 0.0
-      }
-     ],
-     "stop": 144.0,
-     "timeLimit": 14.0,
-     "speedLimit": 48.0,
-     "gateDistance": 40.0,
-     "gateMin": 20.0,
-     "zoneStart": 80.0,
-     "zoneEnd": 120.0,
-     "zoneMax": 12.0
-    }
-   ],
-   "title": "QUESTION 3 · AREA",
-   "idea": "Area under the line = distance.\nMake each vehicle stop in its STOP box.",
-   "banner": "Area under the line = distance travelled.",
-   "keySentence": "Area under the line = distance travelled."
-  },
-  {
-   "id": "3D",
-   "question": 3,
-   "snap": 0.5,
-   "snapV": 1.0,
-   "lanes": [
-    {
-     "vehicle": "Car",
-     "story": "Stop at 140 m by 9 s. Never above 28 m/s.",
-     "solution": [
-      {
-       "t": 0.0,
-       "v": 0.0
-      },
-      {
-       "t": 2.0,
-       "v": 28.0
-      },
-      {
-       "t": 4.0,
-       "v": 28.0
-      },
-      {
-       "t": 8.0,
-       "v": 0.0
-      }
-     ],
-     "stop": 140.0,
-     "timeLimit": 9.0,
-     "speedLimit": 28.0,
-     "gateDistance": 0.0,
-     "gateMin": 0.0,
-     "zoneStart": 0.0,
-     "zoneEnd": 0.0,
-     "zoneMax": 0.0
-    },
-    {
-     "vehicle": "Train",
-     "story": "Stop at 264 m by 14 s. Never above 36 m/s.",
-     "solution": [
-      {
-       "t": 0.0,
-       "v": 0.0
-      },
-      {
-       "t": 4.0,
-       "v": 32.0
-      },
-      {
-       "t": 9.0,
-       "v": 32.0
-      },
-      {
-       "t": 11.5,
-       "v": 0.0
-      }
-     ],
-     "stop": 264.0,
-     "timeLimit": 14.0,
-     "speedLimit": 36.0,
-     "gateDistance": 0.0,
-     "gateMin": 0.0,
-     "zoneStart": 0.0,
-     "zoneEnd": 0.0,
-     "zoneMax": 0.0
-    },
-    {
-     "vehicle": "Bike",
-     "story": "Stop at 176 m by 12 s. Never above 48 m/s. Gate 56 m: at least 28 m/s. Slow zone 104–136 m: at most 16 m/s.",
-     "solution": [
-      {
-       "t": 0.0,
-       "v": 0.0
-      },
-      {
-       "t": 2.0,
-       "v": 32.0
-      },
-      {
-       "t": 3.0,
-       "v": 32.0
-      },
-      {
-       "t": 4.0,
-       "v": 16.0
-      },
-      {
-       "t": 9.0,
-       "v": 16.0
-      },
-      {
-       "t": 10.0,
-       "v": 0.0
-      }
-     ],
-     "stop": 176.0,
-     "timeLimit": 12.0,
-     "speedLimit": 48.0,
-     "gateDistance": 56.0,
-     "gateMin": 28.0,
-     "zoneStart": 104.0,
-     "zoneEnd": 136.0,
-     "zoneMax": 16.0
-    }
-   ],
-   "title": "QUESTION 3 · AREA",
-   "idea": "Area under the line = distance.\nMake each vehicle stop in its STOP box.",
-   "banner": "Area under the line = distance travelled.",
-   "keySentence": "Area under the line = distance travelled."
+   "title": "QUESTION 3 \u00b7 ALL THREE",
+   "idea": "Draw all three stories.\nArea under the line = distance.",
+   "banner": "Height = speed. Area under the line = distance.",
+   "keySentence": "Each graph is its own ride: the area under it is where it stops."
   }
  ],
  "finalCheck": [
@@ -1366,13 +1270,13 @@
    "id": "Q1A",
    "concept": "SLOPE",
    "wording": "A",
-   "prompt": "What is the acceleration in the first 4 s?",
-   "explanation": "Slope = Δv ÷ Δt = 48 ÷ 4 = 12 m/s².",
+   "prompt": "The car goes from 0 to 20 m/s in 4 s.\nAcceleration = change in speed \u00f7 time.\nWhat is the acceleration?",
+   "explanation": "Acceleration = 20 \u00f7 4 = 5 m/s\u00b2.",
    "options": [
-    "12 m/s²",
-    "48 m/s²",
-    "192 m/s²",
-    "0.08 m/s²"
+    "5 m/s\u00b2",
+    "20 m/s\u00b2",
+    "80 m/s\u00b2",
+    "0.2 m/s\u00b2"
    ],
    "tags": [
     "correct",
@@ -1388,11 +1292,11 @@
     },
     {
      "t": 4.0,
-     "v": 48.0
+     "v": 20.0
     },
     {
      "t": 8.0,
-     "v": 48.0
+     "v": 20.0
     }
    ],
    "b": [],
@@ -1406,13 +1310,13 @@
    "id": "Q2A",
    "concept": "AREA",
    "wording": "A",
-   "prompt": "What distance does the vehicle travel?",
-   "explanation": "Area = 40×6 + ½×4×40 = 320 m.",
+   "prompt": "The bike goes at a steady 15 m/s for 6 s.\nDistance = speed \u00d7 time.\nHow far does it go?",
+   "explanation": "Distance = 15 \u00d7 6 = 90 m.",
    "options": [
-    "320 m",
-    "400 m",
-    "240 m",
-    "40 m"
+    "90 m",
+    "21 m",
+    "2.5 m",
+    "15 m"
    ],
    "tags": [
     "correct",
@@ -1424,15 +1328,11 @@
    "a": [
     {
      "t": 0.0,
-     "v": 40.0
+     "v": 15.0
     },
     {
      "t": 6.0,
-     "v": 40.0
-    },
-    {
-     "t": 10.0,
-     "v": 0.0
+     "v": 15.0
     }
    ],
    "b": [],
@@ -1446,13 +1346,13 @@
    "id": "Q3A",
    "concept": "CROSSING",
    "wording": "A",
-   "prompt": "The lines cross at 5 s. What is true at 5 s?",
-   "explanation": "At 5 s the car has gone 50 m and the bike 100 m. The car only catches up at 10 s.",
+   "prompt": "The bike goes at a steady 20 m/s. The car starts at 0 m/s and speeds up by 4 m/s every second.\nThe lines cross when the speeds are equal: time = speed \u00f7 acceleration.\nWhen do the lines cross?",
+   "explanation": "Time = 20 \u00f7 4 = 5 s. At 5 s they have the same speed, not the same place: the bike is ahead.",
    "options": [
-    "Same speed",
-    "Same place",
-    "The car overtakes",
-    "Both are at rest"
+    "5 s",
+    "80 s",
+    "24 s",
+    "16 s"
    ],
    "tags": [
     "correct",
@@ -1491,13 +1391,13 @@
    "id": "Q1B",
    "concept": "SLOPE",
    "wording": "B",
-   "prompt": "What is the acceleration?",
-   "explanation": "Slope = Δv ÷ Δt = 40 ÷ 5 = 8 m/s².",
+   "prompt": "The bike goes from 0 to 30 m/s in 5 s.\nAcceleration = change in speed \u00f7 time.\nWhat is the acceleration?",
+   "explanation": "Acceleration = 30 \u00f7 5 = 6 m/s\u00b2.",
    "options": [
-    "8 m/s²",
-    "40 m/s²",
-    "200 m/s²",
-    "0.13 m/s²"
+    "6 m/s\u00b2",
+    "30 m/s\u00b2",
+    "150 m/s\u00b2",
+    "0.17 m/s\u00b2"
    ],
    "tags": [
     "correct",
@@ -1513,7 +1413,7 @@
     },
     {
      "t": 5.0,
-     "v": 40.0
+     "v": 30.0
     }
    ],
    "b": [],
@@ -1527,13 +1427,13 @@
    "id": "Q2B",
    "concept": "AREA",
    "wording": "B",
-   "prompt": "What distance does the vehicle travel?",
-   "explanation": "Area = 32×5 + ½×4×32 = 224 m.",
+   "prompt": "The train goes at a steady 25 m/s for 8 s.\nDistance = speed \u00d7 time.\nHow far does it go?",
+   "explanation": "Distance = 25 \u00d7 8 = 200 m.",
    "options": [
-    "224 m",
-    "288 m",
-    "160 m",
-    "32 m"
+    "200 m",
+    "33 m",
+    "3.1 m",
+    "25 m"
    ],
    "tags": [
     "correct",
@@ -1545,15 +1445,11 @@
    "a": [
     {
      "t": 0.0,
-     "v": 32.0
+     "v": 25.0
     },
     {
-     "t": 5.0,
-     "v": 32.0
-    },
-    {
-     "t": 9.0,
-     "v": 0.0
+     "t": 8.0,
+     "v": 25.0
     }
    ],
    "b": [],
@@ -1567,13 +1463,13 @@
    "id": "Q3B",
    "concept": "CROSSING",
    "wording": "B",
-   "prompt": "The lines cross at 6 s. What is true at 6 s?",
-   "explanation": "At 6 s the car has gone 72 m and the train 144 m. The car only catches up at 12 s.",
+   "prompt": "The train goes at a steady 24 m/s. The car starts at 0 m/s and speeds up by 4 m/s every second.\nThe lines cross when the speeds are equal: time = speed \u00f7 acceleration.\nWhen do the lines cross?",
+   "explanation": "Time = 24 \u00f7 4 = 6 s. At 6 s they have the same speed, not the same place: the train is ahead.",
    "options": [
-    "Same speed",
-    "Same place",
-    "The car overtakes",
-    "Both are at rest"
+    "6 s",
+    "96 s",
+    "28 s",
+    "20 s"
    ],
    "tags": [
     "correct",

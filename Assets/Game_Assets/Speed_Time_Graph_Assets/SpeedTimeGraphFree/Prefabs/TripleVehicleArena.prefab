@@ -15436,8 +15436,8 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1351758342195631006}
-  m_LocalRotation: {x: 0.10997474, y: -0.36795074, z: 0.04387547, w: 0.9222759}
-  m_LocalPosition: {x: 0, y: 0, z: -17.07404}
+  m_LocalRotation: {x: 0.31767, y: -0.34821, z: 0.12674, w: 0.87279}
+  m_LocalPosition: {x: 0, y: 0, z: -17.30675}
   m_LocalScale: {x: 0.0006352972, y: 0.0006352972, z: 0.0006352972}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -15455,10 +15455,10 @@ RectTransform:
   - {fileID: 1225856069737226175}
   - {fileID: 1732565026116950744}
   m_Father: {fileID: 4296516981696934817}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 40, y: -43.5, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 38.71109, y: 10.670311}
+  m_AnchoredPosition: {x: 38.93192, y: 10.9}
   m_SizeDelta: {x: 2000, y: 261.08466}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!223 &8636035334187405351

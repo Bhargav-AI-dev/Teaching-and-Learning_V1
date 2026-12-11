@@ -8,7 +8,7 @@ namespace SpeedTimeGraphFree
     /// <summary>
     /// The one persistent arena: three lanes, Car / Train / Motorcycle, their ghosts, START, STOP gantries,
     /// the bike speed gate and slow zone. Applying a question only changes DATA (targets, gate positions);
-    /// vehicles are never destroyed, re-created or hidden.
+    /// vehicles are never destroyed or re-created, only hidden while a question does not use them.
     /// </summary>
     public class TripleVehicleArena : MonoBehaviour
     {
@@ -32,10 +32,12 @@ namespace SpeedTimeGraphFree
             for (int i = 0; i < 3; i++)
             {
                 var lane = v.lanes[i];
-                if (vehicles[i]) { vehicles[i].k = k; vehicles[i].offCourseMetres = (float)course.offCourse; vehicles[i].gameObject.SetActive(true); }
+                bool active = QuestionRules.LaneActive(v.question, i);   // Question 1: car only, Question 2: car + bike
+                if (vehicles[i]) { vehicles[i].k = k; vehicles[i].offCourseMetres = (float)course.offCourse; vehicles[i].gameObject.SetActive(active); }
+                if (!active) { if (ghosts[i]) ghosts[i].Hide(); if (ribbons[i]) ribbons[i].Hide(); }
                 if (stopGantries[i])
                 {
-                    stopGantries[i].gameObject.SetActive(true);
+                    stopGantries[i].gameObject.SetActive(active);
                     var p = stopGantries[i].localPosition; p.x = (float)(k * lane.stop); stopGantries[i].localPosition = p;
                 }
                 if (stopLabels[i]) stopLabels[i].text = string.Format(ci, "{0:0.#} m", lane.stop);
@@ -69,7 +71,9 @@ namespace SpeedTimeGraphFree
             {
                 if (stopGantries[i]) stopGantries[i].gameObject.SetActive(false);
                 if (ghosts[i]) ghosts[i].Hide(); if (ribbons[i]) ribbons[i].Hide();
-                if (vehicles[i]) vehicles[i].SetMotion(new[] { new GraphPoint(0, 0) }, 0);
+                if (vehicles[i]) { vehicles[i].gameObject.SetActive(true); vehicles[i].SetMotion(new[] { new GraphPoint(0, 0) }, 0); }
+                if (vehicles[i] && vehicles[i].speedTag) vehicles[i].speedTag.gameObject.SetActive(false);   // drawn through the question card
+                if (stopResults[i]) stopResults[i].text = "";
             }
             if (speedGate) speedGate.gameObject.SetActive(false); if (slowZone) slowZone.gameObject.SetActive(false);
         }
@@ -88,6 +92,7 @@ namespace SpeedTimeGraphFree
             for (int i = 0; i < 3; i++) if (vehicles[i].speedTag) vehicles[i].speedTag.gameObject.SetActive(!edit || game.proof.running);
             for (int i = 0; i < 3; i++)
             {
+                if (!game.LaneActive(i)) { if (stopResults[i]) stopResults[i].text = ""; continue; }
                 var pts = game.graph.Graph(i).Points;
                 if (edit && !game.proof.running) vehicles[i].SetMotion(pts, 0);
                 if (ghosts[i]) ghosts[i].Refresh(pts, edit ? game.graph.HoverTime(i) : -1, edit && !game.proof.running);

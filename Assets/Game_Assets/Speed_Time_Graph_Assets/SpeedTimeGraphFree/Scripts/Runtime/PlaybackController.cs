@@ -18,7 +18,7 @@ namespace SpeedTimeGraphFree
         public void TogglePause()
         {
             if (game.mode != Mode.Run) return;
-            paused = !paused; game.message = paused ? "PAUSED: read the height, slope and area at the cursor." : "RUN: all three vehicles follow their graphs.";
+            paused = !paused; game.message = paused ? "PAUSED: read the height, slope and area at the cursor." : "RUN: every vehicle follows its own graph.";
             Debug.Log("[STGF] " + (paused ? "pause" : "resume")); game.Refresh();
         }
         public void CycleRate() { rate = rate == 1 ? 2 : rate == 2 ? .5f : 1; if (rateLabel) rateLabel.text = rate == .5f ? "0.5×" : rate + "×"; }

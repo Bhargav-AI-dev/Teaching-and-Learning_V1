@@ -6,7 +6,7 @@ namespace SpeedTimeGraphFree
 {
     public class SpeedTimeFreeLogicTests
     {
-        static QuestionCatalog Catalog() => QuestionCatalog.Load(File.ReadAllText("Assets/SpeedTimeGraphFree/Data/speed_time_free_questions.json"), s => JsonUtility.FromJson<QuestionCatalog>(s));
+        static QuestionCatalog Catalog() => QuestionCatalog.Load(File.ReadAllText("Assets/Game_Assets/Speed_Time_Graph_Assets/SpeedTimeGraphFree/Data/speed_time_free_questions.json"), s => JsonUtility.FromJson<QuestionCatalog>(s));
 
         [Test] public void FullSuite_AllAnswersFailuresEditingSelectionAndRouting() => StringAssert.StartsWith("PASS", LogicTestSuite.Run(Catalog()));
 

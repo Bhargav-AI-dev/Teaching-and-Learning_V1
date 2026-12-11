@@ -41,7 +41,7 @@ namespace SpeedTimeGraphFree
                     if (expanded.Count <= course.maxPoints) Require(Pass(v, lane, expanded), id + " equivalent graph must pass");
                     // Last speed > 0 fails.
                     var moving = Copy(s); moving[moving.Length - 1].v = 1; Require(!Pass(v, lane, moving), id + " last speed > 0 must fail");
-                    if (v.question <= 2)
+                    // Every question is a speed story (Q1 car, Q2 car + bike, Q3 all three).
                     {
                         // Key point changed by +-1 m/s fails.
                         double key = 4 * course.speedTolerance;
@@ -53,31 +53,6 @@ namespace SpeedTimeGraphFree
                         // Wrong slope (first corner one second late) fails.
                         var slope = Copy(s); slope[1].t += 1;
                         if (s.Length > 2 && slope[1].t < s[2].t) Require(!Pass(v, lane, slope), id + " wrong slope must fail");
-                    }
-                    if (v.question == 3)
-                    {
-                        var lanedata = v.lanes[lane]; double area = MotionMath.Distance(s);
-                        // +3 tolerance-widths of area fails (stretch time).
-                        var stretched = Copy(s); for (int i = 0; i < stretched.Length; i++) stretched[i].t *= 1 + 3 * course.stopTolerance / area;
-                        Require(!Pass(v, lane, stretched), id + " +3 m must fail");
-                        // Over the time limit fails.
-                        var late = Copy(s); late[late.Length - 1].t = lanedata.timeLimit + 1; Require(!Pass(v, lane, late), id + " time limit must fail");
-                        // Over the speed limit fails.
-                        var fast = Copy(s); int peak = Array.FindIndex(fast, p => p.v == fast.Max(q => q.v)); fast[peak].v = lanedata.speedLimit + 1;
-                        Require(!Pass(v, lane, fast), id + " speed limit must fail");
-                        if (lanedata.HasGate)
-                        {
-                            // Missing the gate speed: a slow triangle that still stops in the box.
-                            double T = 2 * lanedata.stop / (lanedata.gateMin - 1) ;
-                            var slowGate = new[] { new GraphPoint(0, 0), new GraphPoint(T / 2, lanedata.gateMin - 1), new GraphPoint(T, 0) };
-                            var r = QuestionRules.Evaluate(3, lane, lanedata, slowGate, course);
-                            Require(r.checklist.Any(c => !c.ok && c.text.StartsWith("speed gate")), id + " gate breach not detected");
-                            // Slow-zone breach: cruise above the zone limit through the zone.
-                            double vz = lanedata.zoneMax + 1, tAcc = 2, tz = (lanedata.zoneEnd + 1 - vz * tAcc / 2) / vz + tAcc;
-                            var breach = new[] { new GraphPoint(0, 0), new GraphPoint(tAcc, vz), new GraphPoint(tz, vz), new GraphPoint(tz + 2, 0) };
-                            var rz = QuestionRules.Evaluate(3, lane, lanedata, breach, course);
-                            Require(rz.checklist.Any(c => !c.ok && c.text.StartsWith("slow zone")), id + " slow-zone breach not detected");
-                        }
                     }
                     // TimeAtDistance matches bisection.
                     double total = MotionMath.Distance(s);
@@ -141,8 +116,8 @@ namespace SpeedTimeGraphFree
             }
 
             // Final-check content: slope, area, crossing facts.
-            Require(MotionMath.Acceleration(catalog.Item(0, false).a, 1) == 12 && MotionMath.Acceleration(catalog.Item(0, true).a, 1) == 8, "final slope answers (12, 8 m/s²)");
-            Require(MotionMath.Distance(catalog.Item(1, false).a) == 320 && MotionMath.Distance(catalog.Item(1, true).a) == 224, "final area answers (320, 224 m)");
+            Require(MotionMath.Acceleration(catalog.Item(0, false).a, 1) == 5 && MotionMath.Acceleration(catalog.Item(0, true).a, 1) == 6, "final slope answers (20 ÷ 4 = 5, 30 ÷ 5 = 6 m/s²)");
+            Require(MotionMath.Distance(catalog.Item(1, false).a) == 90 && MotionMath.Distance(catalog.Item(1, true).a) == 200, "final area answers (15 × 6 = 90, 25 × 8 = 200 m)");
             foreach (bool b in new[] { false, true })
             {
                 var cross = catalog.Item(2, b); double tc = MotionMath.CrossingTime(cross.a, cross.b);
@@ -152,7 +127,7 @@ namespace SpeedTimeGraphFree
                 Require(Math.Abs(MotionMath.Distance(cross.a, 2 * tc) - MotionMath.Distance(cross.b, 2 * tc)) < 1e-9, "catch-up at twice the crossing time");
             }
 
-            return $"PASS: {checks} pure-logic assertions (all answers and sample solutions for 3 vehicles, equivalent graphs, ±1 m/s, wrong slope, +3 m, slow zone, gate, last speed, time and speed limits, snap/ordering/P0, TimeAtDistance vs bisection, adaptive selection, all 8 final-check routes).";
+            return $"PASS: {checks} pure-logic assertions (all answers and sample solutions for 3 vehicles, equivalent graphs, ±1 m/s, wrong slope, last speed, snap/ordering/P0, TimeAtDistance vs bisection, adaptive selection, all 8 final-check routes).";
         }
     }
 }

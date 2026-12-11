@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "module": "speed_time_graph",
+  "planId": "demo-a-20261110T002751",
+  "studentId": "demo-a",
+  "createdUtc": "2026-11-10T00:27:51+00:00",
+  "startLevel": 0,
+  "questionIds": [
+    "slope_b",
+    "area_b",
+    "crossing_b"
+  ],
+  "rationale": "Rule-based plan from recent sessions (Question 1 struggling, Question 2 struggling, Question 3 struggling). Questions the student is still learning get more runs per variant, earlier hints and the tip for their most common mistake; strong questions keep the standard runs and show hints only when asked. Variants played least come first, and the final check uses the other wording from last time.",
+  "teacherNote": "Question 1 struggling, Question 2 struggling, Question 3 struggling. Question 1 failed runs: shape mismatch x1, ends moving x1. Question 2 failed runs: speedup slope x3, brake slope x1. Question 3 failed runs: gate too slow x2. Final check mistakes: reads-the-height x1, whole-rectangle x1, crossing-means-same-place x1.",
+  "levels": [
+    {
+      "level": 0,
+      "variants": [
+        "1B",
+        "1C",
+        "1D",
+        "1A"
+      ],
+      "runs": 5,
+      "hintAfter": 0,
+      "tip": "height_is_speed"
+    },
+    {
+      "level": 1,
+      "variants": [
+        "2C",
+        "2D",
+        "2B",
+        "2A"
+      ],
+      "runs": 5,
+      "hintAfter": 0,
+      "tip": "slope_formula"
+    },
+    {
+      "level": 2,
+      "variants": [
+        "3B",
+        "3C",
+        "3D",
+        "3A"
+      ],
+      "runs": 5,
+      "hintAfter": 0,
+      "tip": "gate_and_zone"
+    }
+  ]
+}

@@ -27,6 +27,7 @@ namespace SpeedTimeGraphFree
             {
                 if (!columns[i]) continue;
                 if (!show) { columns[i].text = game.part == Part.Demo || game.part == Part.Intro ? "<color=#28DCFF>SHARED GRAPH</color>\n<size=28>same for all three</size>" : game.part == Part.DemoFree ? "<color=#28DCFF>OWN GRAPH</color>" : ""; continue; }
+                if (!game.LaneActive(i)) { columns[i].text = ""; continue; }
                 var r = QuestionRules.Evaluate(game.variant.question, i, game.variant.lanes[i], game.graph.Graph(i).Points, game.Course);
                 columns[i].text = string.Join("   ", r.checklist.Select(c => (c.ok ? "<color=#3CDC6E>✓</color> " : "<color=#8FA3B8>○</color> ") + Short(c.text)));
             }
