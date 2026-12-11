@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Motion Lab · Operator</title>
+  <link rel="icon" href="/img/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/motionlab.css">
+</head>
+<body>
+  <a class="skip" href="#student-panel">Skip to student</a>
+  <header class="bar">
+    <a class="brand" href="/">
+      <img class="brand-mark" src="/img/mark.svg" alt="">
+      <span class="brand-name">Motion Lab</span>
+      <span class="brand-sub">kinematics · VR</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="/">Check-in</a>
+      <a href="/operator" aria-current="page">Operator</a>
+    </nav>
+    <p class="indicator headset" data-headset-indicator data-tone="neutral" role="status">
+      <span class="dot" aria-hidden="true"></span><span class="label">Headset</span><span class="detail">checking…</span>
+    </p>
+  </header>
+
+  <main class="page">
+    <h1>Operator view</h1>
+    <p class="lede">Choose a student, fix their concepts, then launch each one on the headset for this visit.</p>
+    <div class="banner" id="folder-banner" role="alert"></div>
+
+    <section class="card student-bar" aria-label="Choose student and visit">
+      <div class="field">
+        <label for="pick-student">Student</label>
+        <select id="pick-student"><option value="">Choose a student…</option></select>
+      </div>
+      <div class="field">
+        <label for="pick-visit">Visit</label>
+        <select id="pick-visit" disabled><option value="">—</option></select>
+      </div>
+      <a class="btn" href="/">Check in a student</a>
+    </section>
+
+    <section class="card live" id="live-panel" aria-labelledby="live-title">
+      <div class="live-head">
+        <h2 id="live-title">Live view</h2>
+        <p class="rec-badge" id="rec-badge" role="status" aria-live="polite" hidden></p>
+        <div class="btn-row live-actions">
+          <button type="button" class="btn btn-small btn-cobalt" id="live-watch" aria-pressed="false">Watch live</button>
+          <button type="button" class="btn btn-small" id="live-full" disabled>Full screen</button>
+        </div>
+      </div>
+      <div class="live-screen" id="live-screen">
+        <img id="live-img" alt="What the student sees in the headset, live from Unity" hidden>
+        <p class="live-placeholder" id="live-placeholder">Checking Unity…</p>
+      </div>
+      <p class="hint">What the student sees in the headset (Unity's Game view), on this laptop only. Starts by itself while a
+        lesson runs; lessons launched for a student are also recorded to their folder.</p>
+    </section>
+
+    <div id="student-panel" tabindex="-1">
+      <p class="card empty" id="no-student">Choose a student above, or check one in.</p>
+
+      <div class="panels" id="student-work" hidden>
+        <section class="card panel" aria-labelledby="concepts-title">
+          <h2 id="concepts-title">Concepts</h2>
+          <form id="concepts-form">
+            <fieldset>
+              <legend class="hint">Tick the concepts this student will do. Saved per student, kept for later visits.</legend>
+              <ul class="concept-list" id="concept-list"></ul>
+            </fieldset>
+            <div class="btn-row">
+              <button type="submit" class="btn btn-cobalt" id="save-concepts">Save concepts</button>
+              <span class="hint" id="concepts-saved" role="status" aria-live="polite"></span>
+            </div>
+          </form>
+        </section>
+
+        <section class="card panel" aria-labelledby="visit-title">
+          <h2 id="visit-title">This visit</h2>
+          <p class="hint mono" id="student-folder"></p>
+          <div id="visit-body"></div>
+          <div class="banner" id="launch-banner" role="status" aria-live="polite"></div>
+        </section>
+      </div>
+
+      <section class="card panel recordings" id="recordings-panel" aria-labelledby="recordings-title" hidden>
+        <h2 id="recordings-title">Recordings</h2>
+        <p class="hint">Videos of what the student saw (no sound), saved in their folder under recordings/.</p>
+        <ul class="recording-list" id="recording-list"></ul>
+        <div class="recording-player" id="recording-player" hidden>
+          <p class="hint mono" id="recording-playing"></p>
+          <video id="recording-video" controls preload="metadata"></video>
+        </div>
+      </section>
+    </div>
+
+    <h2 class="section-title">All sessions</h2>
+    <div class="panels">
+      <section class="card panel" aria-labelledby="filters-title">
+        <h2 id="filters-title" class="visually-hidden">Filter sessions</h2>
+        <form class="filters" id="filters">
+          <div class="field">
+            <label for="f-student">Student</label>
+            <select id="f-student" name="studentId"><option value="">All students</option></select>
+          </div>
+          <div class="field">
+            <label for="f-date">Date</label>
+            <input id="f-date" name="date" type="date">
+          </div>
+          <div class="field">
+            <label for="f-lesson">Concept</label>
+            <select id="f-lesson" name="moduleId"><option value="">All concepts</option></select>
+          </div>
+          <div class="field">
+            <label for="f-status">Status</label>
+            <select id="f-status" name="status">
+              <option value="">Any status</option>
+              <optgroup label="Android launch">
+                <option value="not_attempted">Not attempted</option>
+                <option value="launched">Launched</option>
+                <option value="failed">Launch failed</option>
+              </optgroup>
+              <optgroup label="Study">
+                <option value="pending">Awaiting confirmation</option>
+                <option value="completed">Completed</option>
+                <option value="incomplete">Incomplete</option>
+              </optgroup>
+            </select>
+          </div>
+          <button type="reset" class="btn">Clear</button>
+        </form>
+      </section>
+
+      <section class="card panel" aria-labelledby="export-title">
+        <h2 id="export-title">CSV export</h2>
+        <p class="hint">Writes the columns set in config/study.json to the local data folder. Nothing leaves this laptop.</p>
+        <div class="btn-row"><button type="button" class="btn btn-cobalt" id="export">Export CSV</button></div>
+        <div class="banner" id="export-result" role="status" aria-live="polite"></div>
+        <p class="hint mono" id="data-dir"></p>
+      </section>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <caption>Sessions <span id="count" class="hint"></span></caption>
+        <thead>
+          <tr>
+            <th scope="col">Session</th><th scope="col">Student</th><th scope="col">Date</th><th scope="col">Place</th>
+            <th scope="col">Concept</th><th scope="col">Android launch</th><th scope="col">Study</th><th scope="col">Last launch error</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+
+    <section class="card panel" aria-labelledby="lessons-title" id="lessons-panel">
+      <h2 id="lessons-title">Concept availability</h2>
+      <ul class="lessons" id="lessons"></ul>
+    </section>
+  </main>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/operator.js"></script>
+</body>
+</html>

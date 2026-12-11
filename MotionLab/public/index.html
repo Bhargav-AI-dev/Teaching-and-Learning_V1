@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Motion Lab · Check-in</title>
+  <link rel="icon" href="/img/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/motionlab.css">
+</head>
+<body>
+  <a class="skip" href="#checkin-form">Skip to check-in form</a>
+  <header class="bar">
+    <a class="brand" href="/">
+      <img class="brand-mark" src="/img/mark.svg" alt="">
+      <span class="brand-name">Motion Lab</span>
+      <span class="brand-sub">kinematics · VR</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="/" aria-current="page">Check-in</a>
+      <a href="/operator">Operator</a>
+    </nav>
+    <p class="indicator headset" data-headset-indicator data-tone="neutral" role="status">
+      <span class="dot" aria-hidden="true"></span><span class="label">Headset</span><span class="detail">checking…</span>
+    </p>
+  </header>
+
+  <main class="checkin">
+    <figure class="plate" aria-labelledby="plate-title">
+      <div class="plate-head"><span class="plate-kicker">Visit</span><span class="plate-kicker mono" id="plate-date">—</span></div>
+      <h1 id="plate-title">Check in, then launch</h1>
+      <ol class="steps">
+        <li><b>Check in</b> the student by number, with today's date and place.</li>
+        <li>The operator <b>fixes the concepts</b> for that student.</li>
+        <li><b>Launch</b> each concept on the headset, then confirm it finished.</li>
+      </ol>
+      <svg id="plate-viz" viewBox="0 0 600 340" role="img" aria-labelledby="plate-viz-desc">
+        <desc id="plate-viz-desc">A motion trail: an object speeding up, then slowing down.</desc>
+      </svg>
+    </figure>
+
+    <section class="card" aria-labelledby="form-title">
+      <form id="checkin-form" novalidate>
+        <h2 id="form-title">Student check-in</h2>
+        <p class="lede">Type the student's number. No names are collected.</p>
+
+        <div class="field">
+          <label for="student-number">Student</label>
+          <div class="id-input">
+            <span class="prefix mono" aria-hidden="true">student_</span>
+            <input id="student-number" name="studentNumber" type="number" inputmode="numeric" min="1" max="999999" step="1"
+                   required aria-describedby="student-hint student-error" autocomplete="off">
+          </div>
+          <p class="hint" id="student-hint" aria-live="polite">Type 1 for student_01, 2 for student_02, and so on.</p>
+          <p class="error-text" id="student-error" aria-live="polite"></p>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="visit-date">Date</label>
+            <input id="visit-date" name="visitDate" type="date" required aria-describedby="date-hint date-error">
+            <p class="hint" id="date-hint">Today, from this laptop. Change it if needed.</p>
+            <p class="error-text" id="date-error" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label for="place">Place</label>
+            <input id="place" name="place" type="text" maxlength="60" required aria-describedby="place-error" autocomplete="off">
+            <p class="error-text" id="place-error" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <div class="headset-box">
+          <p class="indicator" data-headset-indicator data-tone="neutral">
+            <span class="dot" aria-hidden="true"></span>
+            <span><span class="label">Headset</span> <span class="detail">checking…</span></span>
+          </p>
+          <button type="button" class="btn btn-small" id="recheck">Check again</button>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="submit">Check in</button>
+        <div class="banner" id="form-banner" role="alert"></div>
+      </form>
+    </section>
+  </main>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/viz.js"></script>
+  <script src="/js/checkin.js"></script>
+</body>
+</html>
