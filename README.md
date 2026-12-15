@@ -2,6 +2,8 @@
 
 Eleven Unity games explore how motion depends on where you measure from, how long you observe and which direction you call positive. Start with a simple question **Can you travel 10 metres and end up 0 metres from where you started?** Follow the same journey through a number line, a train ride and a graph.
 
+[Jump to gameplay](#gameplay) · [Run locally](#run-a-lesson-locally) · [Tutor setup](Agent/README.md) · [Operator guide](MotionLab/README.md)
+
 ## From check-in to the next lesson
 
 ```mermaid
@@ -103,3 +105,59 @@ Choose a conveyor speed and sort parcels into bins. One belt becomes two, then m
 
 [Full video · 2:12](Docs/Gameplay/Speed.mp4) · [Unity scene](Assets/Scenes/Speed.unity)
 
+
+### 05 · Velocity · Train races
+
+Drive two trains through a race, a crossing and a head-on approach. Compare their directions before comparing the numbers. Along a straight track, trains at 8 and 5 m/s close a gap at 3 m/s when the faster train follows the slower one, or 13 m/s when they approach each other.
+
+[![Velocity · Train races gameplay](Docs/Gameplay/Velocity.webp)](Docs/Gameplay/Velocity.mp4)
+
+[Full video · 3:00](Docs/Gameplay/Velocity.mp4) · [Unity scene](Assets/Scenes/Velocity.unity)
+
+### 06 · Uniform motion
+
+Predict travel time, then aim a guided ball where the moving target will be when the ball arrives. At a constant +2 m/s, a target starting at 4 m reaches 10 m in 3 s. Watch how the required lead changes with flight time.
+
+[![Uniform motion gameplay](Docs/Gameplay/Unfirom_Motion.webp)](Docs/Gameplay/Unfirom_Motion.mp4)
+
+[Full video · 4:50](Docs/Gameplay/Unfirom_Motion.mp4) · [Unity scene](Assets/Scenes/Unfirom_Motion.unity)
+
+### 07 · Non-uniform motion
+
+Ride three roller-coaster courses. First time the gaps between equally spaced gates. Then compare distances between equal-time markers. Shorter times over the same distance and longer distances in the same time both indicate higher average speed. Use the ride readings in the final check.
+
+[![Non-uniform motion gameplay](Docs/Gameplay/Non_Unifrom_Motion.webp)](Docs/Gameplay/Non_Unifrom_Motion.mp4)
+
+[Full video · 4:48](Docs/Gameplay/Non_Unifrom_Motion.mp4) · [Unity scene](Assets/Scenes/Non_Unifrom_Motion.unity)
+
+### 08 · Acceleration and retardation
+
+Launch a rocket to a target height, climb steadily from a hover and brake for landing. For a steady acceleration from rest, average speed is half the final speed. A 20 m climb in 4 s therefore needs a final speed of 10 m/s. A failed run brings up a timed rescue question.
+
+[![Acceleration and retardation gameplay](Docs/Gameplay/Acceleration_Retardation.webp)](Docs/Gameplay/Acceleration_Retardation.mp4)
+
+[Full video · 2:22](Docs/Gameplay/Acceleration_Retardation.mp4) · [Unity scene](Assets/Scenes/Acceleration_Retardation.unity)
+
+### 09 · Distance–time graph
+
+Plot a line to drive the car forward, hold it still and bring it back. Read the vertical axis as distance from the starting point. A falling line means the car is returning. Its total path length continues to grow. A flat line means time passes while the car stays put.
+
+[![Distance–time graph gameplay](Docs/Gameplay/Distance_Time_Graph.webp)](Docs/Gameplay/Distance_Time_Graph.mp4)
+
+[Full video · 2:33](Docs/Gameplay/Distance_Time_Graph.mp4) · [Unity scene](Assets/Scenes/Distance_Time_Graph.unity)
+
+### 10 · Velocity–time graph
+
+Draw motion profiles for a car, a train and a bike. The scene uses speed–time tasks that progress from shape to slope to area. A rise from 0 to 6 m/s in 4 s gives a slope of 1.5 m/s² and a triangular area of 12 m. For signed velocity, area below zero subtracts from displacement.
+
+[![Velocity–time graph gameplay](Docs/Gameplay/Velocity_Time_Graph.webp)](Docs/Gameplay/Velocity_Time_Graph.mp4)
+
+[Full video · 3:40](Docs/Gameplay/Velocity_Time_Graph.mp4) · [Unity scene](Assets/Scenes/Velocity_Time_Graph.unity)
+
+### 11 · Equations of motion
+
+Assemble equations from symbol blocks, apply them in an escape room and choose the right equation in the final gallery. For constant acceleration, start with the quantity you can leave out. Use `v = u + at` without displacement, `s = ut + ½at²` without final velocity, or `v² = u² + 2as` without time. Here `u` and `v` are initial and final velocity, `a` is acceleration, `t` is elapsed time and `s` is displacement.
+
+[![Equations of motion gameplay](Docs/Gameplay/Equations_of_Motion.webp)](Docs/Gameplay/Equations_of_Motion.mp4)
+
+[Full video · 3:59](Docs/Gameplay/Equations_of_Motion.mp4) · [Unity scene](Assets/Scenes/Equations_of_Motion.unity)
