@@ -1,27 +1,29 @@
-# VR kinematics · Trial videos
+# VR Kinematics | Teaching and Learning
 
-Select a preview to open the original MP4.
+Eleven Unity games explore how motion depends on where you measure from, how long you observe and which direction you call positive. Start with a simple question **Can you travel 10 metres and end up 0 metres from where you started?** Follow the same journey through a number line, a train ride and a graph.
 
-| Direction and origin | Distance and displacement |
-| :---: | :---: |
-| [![Direction and origin](Docs/Walkthroughs/Direction_Origin.webp)](Recordings/Direction_Origin.mp4) | [![Distance and displacement](Docs/Walkthroughs/Distance_And_Displacement.webp)](Recordings/Distance_And_Displacement.mp4) |
+## From check-in to the next lesson
 
-| Rest and motion | Speed |
-| :---: | :---: |
-| [![Rest and motion](Docs/Walkthroughs/Rest_and_Motion.webp)](Recordings/Rest_and_Motion.mp4) | [![Speed](Docs/Walkthroughs/Speed.webp)](Recordings/Speed.mp4) |
+```mermaid
+flowchart TD
+  A[Student check-in] --> B[Motion Lab assigns a concept]
+  B --> C{Launch target}
+  C -->|Editor| D[Unity gateway opens the scene]
+  C -->|Quest| E[ADB starts the installed app]
+  D --> F[Play the lesson]
+  E --> F
+  F --> G[Record attempts and answers in supported lessons]
+  G --> H[Analyse performance by concept]
+  H --> I[Validate the next lesson plan]
+  H --> J[Summarise student and class progress]
+  I -->|Next session| F
+```
 
-| Velocity | Uniform motion |
-| :---: | :---: |
-| [![Velocity](Docs/Walkthroughs/Velocity.webp)](Recordings/Velocity.mp4) | [![Uniform motion](Docs/Walkthroughs/Unfirom_Motion.webp)](Recordings/Unfirom_Motion.mp4) |
+1. **Check in.** [Motion Lab](MotionLab/README.md) stores visits and assignments in local SQLite. The [module manifest](MotionLab/config/modules.json) translates the selected concept into a scene path or Android package and activity.
+2. **Launch.** In Editor mode, Motion Lab writes `Library/MotionLab/request.json`. The [Editor gateway](Assets/Editor/MotionLab/MotionLabGateway.cs) opens the scene, enters Play mode and reports progress in `status.json`. A linked headset enables VR. Desktop play is available without one. Quest mode starts an already installed app over USB.
+3. **Play and reflect.** Compare a prediction with the observed motion. In adaptive lessons, the game records attempts, failure reasons and quiz answers. The tutor uses that evidence to prepare the next session.
 
-| Non-uniform motion | Acceleration and braking |
-| :---: | :---: |
-| [![Non-uniform motion](Docs/Walkthroughs/Non_Unifrom_Motion.webp)](Recordings/Non_Unifrom_Motion.mp4) | [![Acceleration and braking](Docs/Walkthroughs/Acceleration_Retardation.webp)](Recordings/Acceleration_Retardation.mp4) |
+## Gameplay
 
-| Distance–time graph | Velocity–time graph |
-| :---: | :---: |
-| [![Distance–time graph](Docs/Walkthroughs/Distance_Time_Graph.webp)](Recordings/Distance_Time_Graph.mp4) | [![Velocity–time graph](Docs/Walkthroughs/Velocity_Time_Graph.webp)](Recordings/Velocity_Time_Graph.mp4) |
+Each silent preview loops for nine seconds. Select it to open the full run with audio. The videos are 540p copies of the 4K, 60 fps recordings. GitHub may offer a download for larger files.
 
-| Equations of motion |  |
-| :---: | :---: |
-| [![Equations of motion](Docs/Walkthroughs/Equations_of_Motion.webp)](Recordings/Equations_of_Motion.mp4) | |
